@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FarmEZ | Email verified</title>
+  <link rel="stylesheet" href="css/auth-portal.css">
+</head>
+<body class="auth-portal">
+  <div class="auth-shell">
+    <div class="auth-card">
+      <h1 style="font-size:1.4rem;color:#143024;margin-bottom:8px;">Email verification</h1>
+      <p id="status" style="color:#3d6b4f;line-height:1.5;">Checking your verification link...</p>
+      <p style="margin-top:16px;"><a id="backLink" href="Client_Registration.html" style="color:#1f7b3e;font-weight:700;">Back to registration</a></p>
+    </div>
+  </div>
+  <script type="module">
+    import { auth } from "./js/firebase-config.js";
+    import { applyActionCode } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+
+    const status = document.getElementById("status");
+    const params = new URLSearchParams(window.location.search);
+    const code = params.get("oobCode");
+    const back = document.getElementById("backLink");
+    if (document.referrer.includes("Agency_registration")) {
+      back.href = "Agency_registration.html";
+    }
+
+    try {
+      if (code) {
+        try {
+          await applyActionCode(auth, code);
+        } catch (err) {
+          const kind = err && err.code;
+          if (kind !== "auth/invalid-action-code") throw err;
+        }
+      }
+      if (auth.currentUser) {
+        await auth.currentUser.reload();
+        try { await auth.currentUser.getIdToken(true); } catch (e) { /* optional */ }
+      }
+      status.textContent = "Your email is verified. Go back to the registration tab, which should still be open, and press Verify code. If the box is empty, that button still accepts the link you just opened.";
+    } catch (err) {
+      const message = (err && err.message) || "This link could not be used.";
+      status.textContent = message + " Go back to registration and press Resend email.";
+    }
+  </script>
+</body>
+</html>

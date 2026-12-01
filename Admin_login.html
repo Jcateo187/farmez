@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>FarmEZ | Admin Login</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="css/auth-portal.css">
+</head>
+<body class="auth-portal">
+
+<div class="auth-shell">
+    <div class="auth-brand">
+        <div class="logo">Farm<span style="color:#c8e6b5;">EZ</span></div>
+        <p>Administrator access portal</p>
+    </div>
+
+    <div class="auth-card">
+        <div class="auth-title">Admin Login</div>
+        <div class="auth-sub">Admin dashboard — review and verify client &amp; agency applications</div>
+
+        <form id="loginForm">
+            <div class="form-group">
+                <label><i class="fas fa-envelope"></i> Email Address</label>
+                <input type="email" id="adminEmail" placeholder="admin@farmez.com" autocomplete="username">
+                <div class="error-msg" id="emailError">Please enter a valid email address</div>
+            </div>
+            <div class="form-group">
+                <label><i class="fas fa-lock"></i> Password</label>
+                <input type="password" id="adminPassword" placeholder="Enter your password" autocomplete="current-password">
+                <div class="error-msg" id="passwordError">Please enter your password</div>
+            </div>
+            <button type="submit" class="auth-btn" id="loginBtn">
+                SIGN IN <i class="fas fa-arrow-right"></i>
+            </button>
+        </form>
+
+        <div id="statusMsg" style="display:none; margin-top:12px; padding:10px; border-radius:6px; font-size:13px;"></div>
+
+        <div class="portal-note">
+            <strong>Admin</strong> — Need Super Admin instead?
+            <a href="Super_Admin_login.html" style="color:#1b7b44; font-weight:700;">Open Super Admin login</a>
+        </div>
+        <div class="portal-note" style="margin-top:8px;">
+            Need an account? Ask a super admin to create one for you.
+        </div>
+    </div>
+
+    <a href="index.html" class="back-link"><i class="fas fa-arrow-left"></i> Back to FarmEZ Home</a>
+</div>
+
+<script src="js/session-guard.js?v=20261002ab"></script>
+<script src="js/admin-auth.js?v=20261002g"></script>
+<script>FarmEZSession.noteEnded();</script>
+<script type="module">
+    import { staffLogin, friendlyAuthError } from './js/firebase-staff-login.js?v=20260304c';
+
+    const adminEmail = document.getElementById('adminEmail');
+    const adminPassword = document.getElementById('adminPassword');
+    const loginBtn = document.getElementById('loginBtn');
+    const loginForm = document.getElementById('loginForm');
+    const emailError = document.getElementById('emailError');
+    const passwordError = document.getElementById('passwordError');
+    const statusMsg = document.getElementById('statusMsg');
+
+    function showStatus(msg, isError) {
+        statusMsg.style.display = 'block';
+        statusMsg.style.background = isError ? '#fde8e8' : '#e8f5e9';
+        statusMsg.style.color = isError ? '#c62828' : '#2e7d32';
+        statusMsg.textContent = msg;
+    }
+
+    function showToast(message, isError) {
+        const existing = document.querySelector('.toast-notification');
+        if (existing) existing.remove();
+        const toast = document.createElement('div');
+        toast.className = 'toast-notification' + (isError ? ' error' : '');
+        toast.textContent = message;
+        document.body.appendChild(toast);
+        setTimeout(() => toast.remove(), 4000);
+    }
+
+    function validateLogin() {
+        let ok = true;
+        emailError.classList.remove('show');
+        passwordError.classList.remove('show');
+        if (!adminEmail.value.trim() || !/^[^\s@]+@([^\s@]+\.)+[^\s@]+$/.test(adminEmail.value.trim())) {
+            emailError.classList.add('show'); ok = false;
+        }
+        if (!adminPassword.value) {
+            passwordError.classList.add('show'); ok = false;
+        }
+        return ok;
+    }
+
+    loginForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!validateLogin()) return;
+
+        loginBtn.disabled = true;
+        loginBtn.innerHTML = '<i class="fas fa-spinner fa-pulse"></i> Verifying...';
+        showStatus('Signing in to Firebase...', false);
+
+        try {
+            // This page always opens the verification dashboard (admin.html)
+            const data = await staffLogin(adminEmail.value.trim(), adminPassword.value, null);
+            if (data.role !== 'admin' && data.role !== 'super_admin') {
+                throw Object.assign(new Error('This account is not a staff admin.'), { code: 'farmez/wrong-role' });
+            }
+            persistAdminSession(data.user, adminEmail.value.trim());
+            localStorage.setItem('farmez_role', data.role);
+            showStatus('Login successful! Opening Admin Dashboard...', false);
+            showToast('Login successful.');
+            setTimeout(() => { window.location.replace('admin.html'); }, 700);
+        } catch (err) {
+            const msg = friendlyAuthError(err);
+            showStatus(msg, true);
+            showToast(msg, true);
+            loginBtn.disabled = false;
+            loginBtn.innerHTML = 'SIGN IN <i class="fas fa-arrow-right"></i>';
+        }
+    });
+
+    adminEmail.addEventListener('input', () => emailError.classList.remove('show'));
+    adminPassword.addEventListener('input', () => passwordError.classList.remove('show'));
+
+    const existing = parseAdminSession();
+    if (existing && existing.role === 'admin') {
+        // Only auto-forward matching Admin sessions — never bounce Super Admin away from this page
+        window.location.href = 'admin.html';
+    } else if (existing && existing.role === 'super_admin') {
+        showStatus(
+            'You are logged in as Super Admin. Sign in below to open verification, or go to Super Admin / clear session.',
+            false
+        );
+        const note = document.createElement('div');
+        note.className = 'portal-note';
+        note.style.marginTop = '10px';
+        note.innerHTML =
+            '<a href="admin.html" style="color:#1b7b44;font-weight:700;">Open Admin Dashboard</a>' +
+            ' · <a href="Super_Admin.html" style="color:#1b7b44;font-weight:700;">Super Admin</a>' +
+            ' · <a href="#" id="clearStaffSessionLink" style="color:#c62828;font-weight:700;">Sign out &amp; stay here</a>';
+        statusMsg.parentNode.insertBefore(note, statusMsg.nextSibling);
+        document.getElementById('clearStaffSessionLink')?.addEventListener('click', (e) => {
+            e.preventDefault();
+            clearAdminSession();
+            if (localStorage.getItem('farmez_agency_logged_in') === 'true') localStorage.setItem('farmez_role', 'agency');
+            else if (localStorage.getItem('farmez_logged_in') === 'true') localStorage.setItem('farmez_role', 'client');
+            else localStorage.removeItem('farmez_role');
+            window.location.reload();
+        });
+    } else {
+        showStatus('Ready. Sign in with the admin account a super admin created for you.', false);
+    }
+</script>
+</body>
+</html>

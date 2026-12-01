@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FarmEZ Firebase Diagnose</title>
+  <style>
+    body { font-family: Segoe UI, sans-serif; background:#f4f7f4; padding:24px; }
+    .card { max-width:720px; margin:0 auto; background:#fff; border-radius:12px; padding:24px; box-shadow:0 2px 10px rgba(0,0,0,.08); }
+    h1 { color:#1b5e20; margin:0 0 8px; }
+    p { color:#555; margin:0 0 16px; }
+    button { background:#2e7d32; color:#fff; border:0; border-radius:8px; padding:12px 16px; cursor:pointer; font-size:15px; }
+    button:disabled { background:#9e9e9e; }
+    pre { background:#111; color:#9fe870; padding:14px; border-radius:8px; min-height:220px; white-space:pre-wrap; margin-top:16px; font-size:13px; }
+    .step { background:#f7faf7; border:1px solid #e0ebe0; border-radius:8px; padding:12px; margin-bottom:12px; font-size:14px; }
+    code { background:#eee; padding:1px 4px; border-radius:4px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Firebase Diagnose</h1>
+    <p>This checks why your Firestore looks empty even though the database exists.</p>
+
+    <div class="step">
+      <strong>Important:</strong> Creating the database does <em>not</em> add data by itself.
+      Data only appears after Auth is enabled and a seed/login write succeeds.
+    </div>
+
+    <button id="runBtn" type="button">Run Full Diagnosis</button>
+    <pre id="out">Click the button to start...</pre>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+    import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+    import { getFirestore, doc, setDoc, getDoc, collection, getDocs, limit, query, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+
+    const out = document.getElementById("out");
+    const runBtn = document.getElementById("runBtn");
+    const L = (m) => { out.textContent += "\n" + m; };
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyC8inUbse5nMJGXCSpWvEO70L4Goy2cFK4",
+      authDomain: "farmez-c72cc.firebaseapp.com",
+      projectId: "farmez-c72cc",
+      storageBucket: "farmez-c72cc.firebasestorage.app",
+      messagingSenderId: "204329380702",
+      appId: "1:204329380702:web:ee417a221199d3beec7dcf",
+      measurementId: "G-PFS1TKW26L"
+    };
+
+    runBtn.addEventListener("click", async () => {
+      out.textContent = "Starting diagnosis...";
+      runBtn.disabled = true;
+      try {
+        L("URL: " + location.href);
+        if (location.protocol === "file:") {
+          L("❌ You opened this as a file:// page.");
+          L("   Open via XAMPP instead, e.g. http://localhost/farmez-main/farmez/firebase-diagnose.html");
+        } else {
+          L("✅ Page served over http (good)");
+        }
+
+        L("\n1) Init Firebase app...");
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        L("✅ App connected to project: farmez-c72cc");
+
+        L("\n2) Read Firestore admins collection...");
+        try {
+          const snap = await getDocs(query(collection(db, "admins"), limit(10)));
+          L("✅ Read OK. admins docs found: " + snap.size);
+          snap.forEach((d) => {
+            const x = d.data();
+            L("   - " + d.id + " | " + (x.email || "?") + " | " + (x.role || "?"));
+          });
+          if (snap.empty) L("   (empty is expected until seed succeeds)");
+        } catch (e) {
+          L("❌ Cannot read Firestore: " + e.message);
+          L("   Fix: Firestore → Rules → temporarily allow all (use firestore.rules.test-open), Publish");
+          throw e;
+        }
+
+        L("\n3) Test Auth Email/Password...");
+        const testEmail = "diagnose_" + Date.now() + "@farmez.test";
+        const testPass = "Test123456";
+        let uid = null;
+        try {
+          const cred = await createUserWithEmailAndPassword(auth, testEmail, testPass);
+          uid = cred.user.uid;
+          L("✅ Auth create OK. uid=" + uid);
+          L("   Email/Password IS enabled.");
+        } catch (e) {
+          if (e.code === "auth/operation-not-allowed") {
+            L("❌ Email/Password is NOT enabled.");
+            L("   Fix: Authentication → Sign-in method → Email/Password → Enable → Save");
+            throw e;
+          }
+          L("❌ Auth create failed: " + e.code + " " + e.message);
+          throw e;
+        }
+
+        L("\n4) Write test document to Firestore...");
+        try {
+          await setDoc(doc(db, "admins", uid), {
+            uid,
+            email: testEmail,
+            name: "Diagnose User",
+            role: "admin",
+            created_at: serverTimestamp(),
+            diagnose: true
+          });
+          L("✅ Write OK to admins/" + uid);
+        } catch (e) {
+          L("❌ Write blocked: " + e.message);
+          L("   This is why your console looks empty.");
+          L("   Fix: Firestore → Rules → paste contents of firestore.rules.test-open → Publish");
+          throw e;
+        }
+
+        L("\n5) Verify document...");
+        const verify = await getDoc(doc(db, "admins", uid));
+        if (verify.exists()) {
+          L("✅ Document visible. Refresh Firebase Console Data tab now.");
+          L("   You should see collection: admins");
+        } else {
+          L("❌ Write claimed success but document missing.");
+        }
+
+        L("\nDONE. Next: open firebase-seed.html and create your real Super Admin.");
+      } catch (e) {
+        L("\nStopped: " + (e.message || e));
+      } finally {
+        runBtn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

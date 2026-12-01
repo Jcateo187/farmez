@@ -1,0 +1,14 @@
+@media (max-width: 768px) {
+  body {
+    overflow-x: hidden;
+  }
+
+  .table-wrap {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .hero-sub {
+    font-size: 0.95rem;
+  }
+}

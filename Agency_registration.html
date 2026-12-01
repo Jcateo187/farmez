@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <!-- CSP removed for Firebase compatibility -->
+    <title>FarmEZ | Agency Registration - Negros Occidental</title>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- Leaflet CSS for Geomapping -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="css/auth-portal.css?v=20261028ad">
+    <style>
+        .reg-progress {
+            list-style: none;
+            display: flex;
+            align-items: center;
+            margin: 0 0 26px;
+            padding: 4px 8px 22px;
+            border-bottom: 1px solid #e6edf2;
+        }
+
+        .reg-progress li {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex: 1;
+            min-width: 0;
+            color: #94a3b8;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .reg-progress li:not(:last-child)::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            min-width: 28px;
+            margin-left: 8px;
+            background: #dbe3ea;
+        }
+
+        .reg-progress-num {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            border: 1.5px solid #cbd5e1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: #fff;
+            color: #64748b;
+            font-size: 13px;
+            font-weight: 700;
+            flex: 0 0 30px;
+        }
+
+        .reg-progress-name { white-space: nowrap; }
+
+        .reg-progress li.is-current { color: #0f172a; }
+
+        .reg-progress li.is-current .reg-progress-num {
+            color: #1f7b3e;
+            border: 2px solid #1f7b3e;
+            box-shadow: 0 0 0 4px rgba(31, 123, 62, 0.14);
+        }
+
+        .reg-progress li.is-done { color: #1f7b3e; }
+
+        .reg-progress li.is-done .reg-progress-num {
+            background: #1f7b3e;
+            border-color: #1f7b3e;
+            color: #fff;
+            box-shadow: none;
+        }
+
+        .reg-progress li.is-done:not(:last-child)::after { background: #1f7b3e; }
+
+        @media (max-width: 700px) {
+            .reg-progress { gap: 8px; }
+            .reg-progress li { font-size: 13px; }
+            .reg-progress-name { white-space: normal; }
+        }
+
+        .hero-text {
+            text-align: center;
+            margin-bottom: 18px;
+            color: rgba(255, 255, 255, 0.92);
+        }
+
+        .hero-text h1 {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .hero-text p {
+            font-size: 13px;
+            opacity: 0.85;
+        }
+
+        /* Job type multi-select (chips + dropdown) */
+        .job-types.job-type-picker {
+            display: block;
+            margin-top: 10px;
+        }
+
+        .job-picker-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            min-height: 44px;
+            padding: 10px 12px;
+            border: 1.5px solid #c8e6b5;
+            border-radius: 14px;
+            background: #f7fbf7;
+            margin-bottom: 10px;
+        }
+
+        .job-picker-chips[hidden] {
+            display: none !important;
+        }
+
+        .job-picker-empty {
+            color: #8aa79a;
+            font-size: 13px;
+            align-self: center;
+        }
+
+        .job-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #1f7b3e;
+            color: #fff;
+            border-radius: 999px;
+            padding: 6px 10px 6px 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .job-chip-remove {
+            border: none;
+            background: rgba(255,255,255,.22);
+            color: #fff;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            cursor: pointer;
+            line-height: 1;
+            font-size: 14px;
+            padding: 0;
+        }
+
+        .job-chip-remove:hover { background: rgba(255,255,255,.35); }
+
+        .job-picker-add {
+            display: flex;
+            gap: 8px;
+            align-items: stretch;
+        }
+
+        .job-picker-add select {
+            flex: 1;
+            padding: 11px 12px;
+            border: 1.5px solid #c8e6b5;
+            border-radius: 12px;
+            font-size: 14px;
+            background: #fff;
+            color: #2a4a38;
+        }
+
+        .job-picker-add-btn {
+            border: none;
+            background: #0f4b2b;
+            color: #fff;
+            border-radius: 12px;
+            padding: 0 16px;
+            font-weight: 600;
+            font-size: 13px;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .job-picker-add-btn:hover { background: #1f7b3e; }
+
+        .job-picker-hint {
+            margin-top: 8px;
+            font-size: 12px;
+            color: #6f9a7c;
+        }
+
+        /* Documentation Section */
+        .doc-section {
+            margin: 28px 0 24px;
+        }
+
+        .doc-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #1C3A2B;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid #e8f0e4;
+        }
+
+        /* Upload Area */
+        .upload-area {
+            border: 2px dashed #c2dbc8;
+            border-radius: 24px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: #fbfef9;
+            margin-bottom: 20px;
+        }
+
+        .upload-area:hover {
+            border-color: #1f7b3e;
+            background: #f4fbf0;
+        }
+
+        .upload-area i {
+            font-size: 32px;
+            color: #7fae8f;
+            margin-bottom: 8px;
+        }
+
+        .upload-area p {
+            font-size: 13px;
+            color: #6b8c7a;
+        }
+
+        .upload-area .file-name {
+            font-size: 12px;
+            color: #1f7b3e;
+            margin-top: 8px;
+            font-weight: 500;
+        }
+
+        .upload-area {
+            position: relative;
+        }
+
+        .upload-area input[type="file"] {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            cursor: pointer;
+            z-index: 3;
+        }
+
+        .upload-area .upload-content {
+            pointer-events: none;
+            position: relative;
+            z-index: 1;
+        }
+
+        #map {
+            position: relative;
+            z-index: 1;
+            overflow: hidden;
+            isolation: isolate;
+        }
+
+        #map .leaflet-container {
+            height: 100%;
+            width: 100%;
+        }
+
+        .upload-wrapper {
+            position: relative;
+            z-index: 5;
+        }
+
+        /* Register Button */
+        .register-btn {
+            width: 100%;
+            background: #1f7b3e;
+            border: none;
+            padding: 16px;
+            border-radius: 60px;
+            font-weight: 700;
+            font-size: 16px;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            cursor: pointer;
+            transition: 0.2s;
+            margin-top: 20px;
+        }
+
+        .register-btn:hover {
+            background: #0f6733;
+            transform: scale(1.01);
+        }
+
+        /* Login Link at the bottom */
+        .login-link {
+            text-align: center;
+            margin-top: 24px;
+        }
+
+        .login-link a {
+            color: #1f7b3e;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 14px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: 0.2s;
+        }
+
+        .login-link a:hover {
+            gap: 10px;
+            color: #0f6733;
+        }
+
+        /* Footer */
+        .footer-note {
+            text-align: center;
+            margin-top: 28px;
+            font-size: 12px;
+            color: #8aa79a;
+        }
+
+        .error-msg {
+            color: #d9534f;
+            font-size: 12px;
+            margin-top: 6px;
+            display: none;
+        }
+
+        .error-msg.show {
+            display: block;
+        }
+
+        .toast-notification {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: #1f7b3e;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 60px;
+            font-weight: 500;
+            z-index: 1100;
+            font-size: 14px;
+            animation: fadeInUp 0.3s ease;
+        }
+
+        .toast-notification.error {
+            background-color: #d9534f;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateX(-50%) translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(-50%) translateY(0);
+            }
+        }
+
+        @media (max-width: 700px) {
+            .reg-card {
+                padding: 28px 24px;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+                gap: 0;
+            }
+
+            .job-picker-add {
+                flex-direction: column;
+            }
+
+            .job-picker-add-btn {
+                padding: 12px 16px;
+            }
+        }
+    </style>
+</head>
+
+<body class="auth-portal auth-scroll">
+
+    <header class="reg-home-header">
+        <a href="index.html" class="brand" aria-label="Back to FarmEZ home">
+            <div class="brand-icon"><i class="fas fa-leaf"></i></div>
+            <div class="brand-name">Farm<span>EZ</span></div>
+        </a>
+    </header>
+
+    <div class="auth-shell auth-shell-wide">
+        <div class="hero-text">
+            <h1>Register as an agency</h1>
+            <p>Workforce management platform specifically for the agricultural industry</p>
+        </div>
+
+        <div class="reg-card">
+            <ol class="reg-progress" id="regStepper" aria-label="Registration steps">
+                <li class="is-current" data-reg-step="1"><span class="reg-progress-num">1</span><span class="reg-progress-name">Your details</span></li>
+                <li data-reg-step="2"><span class="reg-progress-num">2</span><span class="reg-progress-name">Verification</span></li>
+                <li data-reg-step="3"><span class="reg-progress-num">3</span><span class="reg-progress-name">Documents</span></li>
+            </ol>
+            <div class="reg-sub">Complete the form below to join the FarmEZ labor network</div>
+            <form id="registrationForm">
+                <!-- Step 1: Agency details -->
+                <div id="regStep1" class="reg-step reg-step-info reg-step-active">
+                <!-- Agency Name -->
+                <div class="form-group">
+                    <label><i class="fas fa-building"></i> Agency Name</label>
+                    <input type="text" id="agencyName" placeholder="e.g., Negros Harvest Pro">
+                    <div class="error-msg" id="nameError">Please enter agency name</div>
+                </div>
+
+                <!-- Contact Number & Email Row -->
+                <div class="form-row">
+                    <div class="form-group">
+                        <label><i class="fas fa-phone-alt"></i> Contact Number</label>
+                        <div class="phone-input">
+                            <span>+63</span>
+                            <input type="tel" id="contactNumber" placeholder="9123456789" maxlength="10">
+                        </div>
+                        <div class="error-msg" id="phoneError">Enter valid 10-digit number</div>
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-envelope"></i> Email Address</label>
+                        <input type="email" id="email" placeholder="admin@negrosagency.com">
+                        <div class="error-msg" id="emailError">Enter valid email</div>
+                    </div>
+                </div>
+
+                <!-- Password -->
+                <div class="form-group">
+                    <label><i class="fas fa-lock"></i> Password</label>
+                    <input type="password" id="password" placeholder="********">
+                    <div class="error-msg" id="passwordError">Password must be at least 6 characters</div>
+                </div>
+
+                <!-- Map Location -->
+                <div class="form-group" style="margin-bottom: 24px;">
+                    <label><i class="fas fa-map"></i> Pin Office Location on Map</label>
+                    <p style="font-size: 12px; color: #8aa79a; margin-bottom: 8px;">Click the map, drag the pin, or use GPS.</p>
+                    <p id="exactLocationLabel" style="font-size: 13px; color: #0f4b2b; margin-bottom: 8px;">Exact location will appear after you pin the map.</p>
+                    <input type="hidden" id="exactLocation" value="">
+                    <button type="button" id="gpsBtn" class="btn btn-secondary"
+                        style="margin-bottom: 10px; width: auto; padding: 8px 16px; font-size: 14px;"><i
+                            class="fas fa-crosshairs"></i> Use My GPS Location</button>
+                    <div id="map" style="height: 300px; border-radius: 12px; border: 2px solid #e2ede5; z-index: 1;">
+                    </div>
+                    <input type="hidden" id="latitude">
+                    <input type="hidden" id="longitude">
+                    <div class="error-msg" id="mapError">Please pin your location on the map</div>
+                </div>
+
+                <!-- Job Types Supported -->
+                <div class="form-group">
+                    <label><i class="fas fa-tasks"></i> Job Types Supported</label>
+                    <div class="job-types" id="agencyJobTypes"></div>
+                    <div class="error-msg" id="jobError">Please select at least one job type</div>
+                </div>
+
+                <button type="button" class="register-btn" id="continueBtn">
+                    <i class="fas fa-arrow-right"></i> Continue
+                </button>
+                </div>
+
+                <!-- Step 2: OTP verification -->
+                <div id="regStepOtp" class="reg-step reg-step-otp" hidden>
+                    <div class="otp-status-badge otp-pending" id="otpStatusBadge">OTP Pending</div>
+                    <div class="form-group">
+                        <label><i class="fas fa-shield-alt"></i> Verification code</label>
+                        <input type="text" id="otpInput" class="otp-input" inputmode="numeric" autocomplete="one-time-code" placeholder="6-digit code">
+                        <div class="error-msg" id="otpError">That code does not match the FarmEZ email.</div>
+                    </div>
+                    <button type="button" class="register-btn" id="verifyOtpBtn">
+                        <i class="fas fa-check-circle"></i> Verify code
+                    </button>
+                    <div class="otp-actions">
+                        <button type="button" class="otp-btn-link" id="resendOtpBtn">Resend email</button>
+                        <span id="otpCountdown"></span>
+                    </div>
+                    <button type="button" class="btn btn-secondary otp-back-btn" id="otpBackBtn">
+                        <i class="fas fa-arrow-left"></i> Back to Registration
+                    </button>
+                </div>
+
+                <!-- Step 3: Documents & submit -->
+                <div id="regStep2" class="reg-step reg-step-docs" hidden>
+                <div class="otp-verified-banner" id="otpVerifiedBanner">
+                    <i class="fas fa-check-circle"></i> Email verified
+                </div>
+
+                <!-- REQUIRED DOCUMENTATION Section -->
+                <div class="doc-section">
+                    <div class="doc-title">REQUIRED DOCUMENTATION</div>
+
+                    <!-- Business permit -->
+                    <div class="form-group upload-wrapper">
+                        <div class="field-label"><i class="fas fa-id-card"></i> Business Permit</div>
+                        <div class="upload-area" id="uploadIdArea">
+                            <input type="file" id="idUpload" accept="image/*,.pdf,.png,.jpg,.jpeg,.webp,application/pdf">
+                            <div class="upload-content">
+                                <i class="fas fa-cloud-upload-alt"></i>
+                                <p>Click to upload — PDF or JPG up to 5MB</p>
+                                <div class="file-name" id="idFileName">No file chosen</div>
+                            </div>
+                        </div>
+                        <div class="error-msg" id="idError">Please upload the business permit</div>
+                    </div>
+                </div>
+
+                <p style="font-size:13px;color:#3d6b4f;margin:0 0 10px;">Beta: your account and documents are used to verify you and match farm work. Data may be reset. Report problems from Help after you sign in.</p>
+                <div class="checkbox-group terms-checkbox">
+                    <input type="checkbox" id="termsCheckbox">
+                    <label for="termsCheckbox">I have read and agree to the <a href="#" id="termsLink" class="terms-link">Terms and Agreement</a>.</label>
+                </div>
+                <div class="error-msg" id="termsError" style="margin-bottom: 12px;">You must agree to the Terms and Agreement</div>
+
+                <button type="button" class="register-btn" id="registerBtn" disabled>
+                    <i class="fas fa-user-check"></i> Register Agency
+                </button>
+                </div>
+            </form>
+
+            <!-- Login Link at the bottom -->
+            <div class="login-link">
+                <a href="#" id="loginLink">
+                    Already have an account? <strong>Log in</strong> <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+
+        <a href="index.html" class="back-link"><i class="fas fa-arrow-left"></i> Back to FarmEZ Home</a>
+    </div>
+
+    <script src="js/firebase-shim.js"></script>
+    <script type="module" src="js/firebase-api-bridge.js?v=20261007b"></script>
+    <script src="js/session-guard.js?v=20261002ab"></script>
+    <script src="js/account-status.js?v=20261002aa"></script>
+    <script src="js/farmez-labor-types.js"></script>
+    <script>
+        if (window.FarmEZLaborTypes) {
+            FarmEZLaborTypes.renderJobTypeCheckboxes(document.getElementById('agencyJobTypes'));
+        }
+
+        // File upload handlers
+        const idUploadInput = document.getElementById('idUpload');
+        const idFileName = document.getElementById('idFileName');
+        let idFile = null;
+
+        const ALLOWED_UPLOAD_EXT = ['pdf', 'png', 'jpg', 'jpeg', 'webp', 'heic'];
+        const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
+
+        function isAllowedUploadFile(file) {
+            if (!file) return false;
+            const ext = (file.name.split('.').pop() || '').toLowerCase();
+            const extOk = ALLOWED_UPLOAD_EXT.includes(ext);
+            const mimeOk = !file.type
+                || file.type.startsWith('image/')
+                || file.type === 'application/pdf'
+                || file.type === 'application/x-pdf';
+            return (extOk || mimeOk) && file.size > 0 && file.size <= MAX_UPLOAD_BYTES;
+        }
+
+        function assignFileToInput(input, file) {
+            const dt = new DataTransfer();
+            dt.items.add(file);
+            input.files = dt.files;
+        }
+
+        function handleFileSelection(input, displayEl, errorId, setter) {
+            input.addEventListener('change', () => {
+                if (input.files.length === 0) {
+                    setter(null);
+                    displayEl.innerText = 'No file chosen';
+                    displayEl.style.color = '#6b8c7a';
+                    return;
+                }
+                const file = input.files[0];
+                if (isAllowedUploadFile(file)) {
+                    setter(file);
+                    displayEl.innerText = `✅ ${file.name}`;
+                    displayEl.style.color = '#1f7b3e';
+                    document.getElementById(errorId).classList.remove('show');
+                } else {
+                    setter(null);
+                    input.value = '';
+                    displayEl.innerText = '❌ Invalid file (use PDF, PNG, JPG, max 5MB)';
+                    displayEl.style.color = '#d9534f';
+                    document.getElementById(errorId).classList.add('show');
+                }
+            });
+        }
+
+        function bindDropZone(zoneEl, input, displayEl, errorId, setter) {
+            zoneEl.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                zoneEl.style.borderColor = '#1f7b3e';
+                zoneEl.style.background = '#eef6ea';
+            });
+            zoneEl.addEventListener('dragleave', () => {
+                zoneEl.style.borderColor = '#c2dbc8';
+                zoneEl.style.background = '#fbfef9';
+            });
+            zoneEl.addEventListener('drop', (e) => {
+                e.preventDefault();
+                zoneEl.style.borderColor = '#c2dbc8';
+                zoneEl.style.background = '#fbfef9';
+                if (e.dataTransfer.files.length > 0) {
+                    const file = e.dataTransfer.files[0];
+                    assignFileToInput(input, file);
+                    input.dispatchEvent(new Event('change', { bubbles: true }));
+                }
+            });
+        }
+
+        handleFileSelection(idUploadInput, idFileName, 'idError', (f) => { idFile = f; });
+        bindDropZone(document.getElementById('uploadIdArea'), idUploadInput, idFileName, 'idError', (f) => { idFile = f; });
+
+        // Show toast
+        function showToast(message, isError = false) {
+            const toast = document.createElement('div');
+            toast.className = 'toast-notification';
+            if (isError) toast.classList.add('error');
+            toast.innerHTML = isError ? `<i class="fas fa-exclamation-circle"></i> ${message}` : `<i class="fas fa-check-circle"></i> ${message}`;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 3500);
+        }
+
+        // Validation — step 1: account details (before OTP)
+        function validateStep1() {
+            let isValid = true;
+
+            const agencyName = document.getElementById('agencyName').value.trim();
+            if (!agencyName) {
+                document.getElementById('nameError').classList.add('show');
+                isValid = false;
+            } else {
+                document.getElementById('nameError').classList.remove('show');
+            }
+
+            const phone = document.getElementById('contactNumber').value.trim();
+            const phoneDigits = phone.replace(/\D/g, '');
+            if (!phoneDigits || phoneDigits.length !== 10 || !phoneDigits.startsWith('9')) {
+                document.getElementById('phoneError').classList.add('show');
+                isValid = false;
+            } else {
+                document.getElementById('phoneError').classList.remove('show');
+            }
+
+            const email = document.getElementById('email').value.trim();
+            const emailPattern = /^[^\s@]+@([^\s@]+\.)+[^\s@]+$/;
+            if (!email || !emailPattern.test(email)) {
+                document.getElementById('emailError').classList.add('show');
+                isValid = false;
+            } else {
+                document.getElementById('emailError').classList.remove('show');
+            }
+
+            const password = document.getElementById('password').value;
+            if (!password || password.length < 6) {
+                document.getElementById('passwordError').classList.add('show');
+                isValid = false;
+            } else {
+                document.getElementById('passwordError').classList.remove('show');
+            }
+
+            const jobs = window.FarmEZLaborTypes
+                ? FarmEZLaborTypes.getSelectedJobTypes(document.getElementById('agencyJobTypes'))
+                : [];
+            if (jobs.length === 0) {
+                document.getElementById('jobError').classList.add('show');
+                isValid = false;
+            } else {
+                document.getElementById('jobError').classList.remove('show');
+            }
+
+            const lat = document.getElementById('latitude').value;
+            const lng = document.getElementById('longitude').value;
+            if (!lat || !lng) {
+                document.getElementById('mapError').classList.add('show');
+                isValid = false;
+            } else {
+                document.getElementById('mapError').classList.remove('show');
+            }
+
+            return isValid;
+        }
+
+        // Validation — step 2: documents (after OTP)
+        function validateStep2() {
+            let isValid = true;
+
+            idFile = idFile || (idUploadInput.files[0] && isAllowedUploadFile(idUploadInput.files[0]) ? idUploadInput.files[0] : null);
+
+            if (!idFile) {
+                document.getElementById('idError').classList.add('show');
+                isValid = false;
+            } else {
+                document.getElementById('idError').classList.remove('show');
+            }
+
+            const termsCheck = document.getElementById('termsCheckbox');
+            if (!termsCheck || !termsCheck.checked) {
+                document.getElementById('termsError').classList.add('show');
+                isValid = false;
+            } else {
+                document.getElementById('termsError').classList.remove('show');
+            }
+
+            return isValid;
+        }
+
+        function validateForm() {
+            return validateStep1() && validateStep2();
+        }
+
+        // Registration submit - redirect to Agency_login.html
+        const registerBtn = document.getElementById('registerBtn');
+        const registrationForm = document.getElementById('registrationForm');
+
+        function handleAgencyRegister(e) {
+            if (e) e.preventDefault();
+
+            if (!agencyOtpFlow.isVerified()) {
+                showToast('Please verify your email first.', true);
+                agencyOtpFlow.showOtpStep();
+                return;
+            }
+
+            const validationOk = validateStep2();
+            if (!validationOk) {
+                showToast('Please complete all required fields and upload the business permit.', true);
+                const firstError = document.querySelector('.error-msg.show');
+                if (firstError) firstError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                return;
+            }
+            {
+                const selectedJobs = window.FarmEZLaborTypes
+                    ? FarmEZLaborTypes.getSelectedJobTypes(document.getElementById('agencyJobTypes'))
+                    : [];
+
+                registerBtn.innerHTML = '<i class="fas fa-spinner fa-pulse"></i> Registering...';
+                registerBtn.disabled = true;
+
+                const resetRegisterBtn = () => {
+                    registerBtn.innerHTML = '<i class="fas fa-user-check"></i> Register Agency';
+                    registerBtn.disabled = !document.getElementById('termsCheckbox')?.checked;
+                };
+
+                const officeAddress = (document.getElementById('exactLocation')?.value || document.getElementById('exactLocationLabel')?.textContent || '').trim();
+                const serviceArea = officeAddress && !/will appear after you pin/i.test(officeAddress) ? [officeAddress] : [];
+
+                const registerPromise = farmezAPI.registerAgency({
+                    agencyName: document.getElementById('agencyName').value.trim(),
+                    contactNumber: `+63${document.getElementById('contactNumber').value.trim().replace(/\D/g, '')}`,
+                    email: document.getElementById('email').value.trim(),
+                    password: document.getElementById('password').value,
+                    serviceAreas: serviceArea,
+                    jobTypes: selectedJobs,
+                    idDocument: idFile,
+                    clearanceDocument: null,
+                    latitude: document.getElementById('latitude').value,
+                    longitude: document.getElementById('longitude').value
+                });
+
+                Promise.race([
+                    registerPromise,
+                    new Promise((_, reject) => setTimeout(() => reject(new Error('Registration is taking too long. Please try again with a new email.')), 20000))
+                ])
+                    .then(data => {
+                        if (data.success) {
+                            try {
+                                if (typeof persistAgencySession === 'function') {
+                                    persistAgencySession({ id: data.uid || data.id, ...data }, document.getElementById('email').value.trim());
+                                }
+                                if (window.FarmEZEmailNotifications) {
+                                    FarmEZEmailNotifications.notifyApplicationStatusChange({
+                                        email: document.getElementById('email').value.trim(),
+                                        name: document.getElementById('agencyName').value.trim(),
+                                        accountType: 'agency',
+                                        status: 'pending_review',
+                                    });
+                                }
+                            } catch (e) { /* non-blocking */ }
+                            showToast('Registration submitted. Waiting for admin verification...');
+                            setTimeout(() => {
+                                window.location.href = 'Agency_Dashboard.html';
+                            }, 800);
+                        } else {
+                            showToast(data.message || 'Registration failed', true);
+                            resetRegisterBtn();
+                        }
+                    })
+                    .catch(error => {
+                        const msg = (error && error.message) ? error.message : 'An error occurred during registration. Please try again.';
+                        showToast(msg, true);
+                        resetRegisterBtn();
+                    });
+            }
+        }
+
+        if (registerBtn) registerBtn.addEventListener('click', handleAgencyRegister);
+        if (registrationForm) registrationForm.addEventListener('submit', handleAgencyRegister);
+
+        // Login link redirects to Agency_login.html
+        const loginLink = document.getElementById('loginLink');
+        if (loginLink) {
+            loginLink.addEventListener('click', (e) => {
+                e.preventDefault();
+                window.location.href = 'Agency_login.html';
+            });
+        }
+
+        document.getElementById('termsCheckbox')?.addEventListener('change', () => {
+            document.getElementById('termsError')?.classList.remove('show');
+            if (registerBtn) registerBtn.disabled = !document.getElementById('termsCheckbox').checked;
+        });
+    </script>
+    <script src="js/farmez-otp-config.js"></script>
+    <script src="js/farmez-email-config.js"></script>
+    <script src="js/farmez-email-notifications.js?v=20261002m"></script>
+    <script src="js/farmez-otp-verification.js?v=20261028t"></script>
+    <script>
+        const agencyOtpFlow = FarmEZOtpVerification.create({
+            stepInfo: document.getElementById('regStep1'),
+            stepOtp: document.getElementById('regStepOtp'),
+            stepDocuments: document.getElementById('regStep2'),
+            continueBtn: document.getElementById('continueBtn'),
+            emailInput: document.getElementById('email'),
+            passwordInput: document.getElementById('password'),
+            role: 'agency',
+            recipientName: function () {
+                var name = document.getElementById('agencyName');
+                return name ? name.value.trim() : '';
+            },
+            validateStep1: validateStep1,
+            defaultSubtitle: 'Complete the form below to join the FarmEZ labor network',
+            documentsSubtitle: 'Upload your business permit to complete your application',
+            onVerified: function () {
+                try { sessionStorage.setItem('farmez_agency_otp_verified', '1'); } catch (e) {}
+            },
+            onShowInfo: function () {
+                if (placeMap && placeMap.invalidate) {
+                    setTimeout(function () { placeMap.invalidate(); }, 150);
+                }
+            }
+        });
+    </script>
+    <script src="js/registration-terms.js"></script>
+    <script>
+        initRegistrationTerms('agency');
+    </script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="js/farmez-place-map.js?v=20261028aa"></script>
+    <script>
+        let placeMap = null;
+        FarmEZPlaceMap.mount({ elementId: 'map', addressInputId: 'exactLocation', labelId: 'exactLocationLabel', gpsButtonId: 'gpsBtn' })
+          .then((api) => { placeMap = api; });
+    </script>
+</body>
+
+</html>

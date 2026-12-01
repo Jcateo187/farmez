@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FarmEZ Matching Test</title>
+  <style>
+    body { font-family: Segoe UI, sans-serif; background:#f4f7f4; padding:24px; }
+    .card { max-width:760px; margin:0 auto; background:#fff; border-radius:12px; padding:24px; box-shadow:0 2px 10px rgba(0,0,0,.08); }
+    h1 { color:#1b5e20; }
+    button { background:#2e7d32; color:#fff; border:0; border-radius:8px; padding:12px 16px; cursor:pointer; }
+    pre { background:#111; color:#9fe870; padding:14px; border-radius:8px; white-space:pre-wrap; min-height:180px; margin-top:14px; }
+    .hint { color:#555; font-size:14px; margin:8px 0 16px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Auto-Matching &amp; Profiling Check</h1>
+    <p class="hint">
+      This runs the Firebase matching engine against open labor requests.
+      You need at least one verified agency in Firestore and one labor request.
+      Livestock skills (Cattle Care, Poultry Care, etc.) are included in the skill catalog.
+    </p>
+    <button id="runBtn" type="button">Run Matching Now</button>
+    <pre id="out">Click the button...</pre>
+  </div>
+
+  <script src="js/farmez-labor-types.js"></script>
+  <script src="js/firebase-shim.js"></script>
+  <script type="module" src="js/firebase-api-bridge.js?v=20261002aa"></script>
+  <script>
+    const out = document.getElementById('out');
+    const L = (m) => { out.textContent += '\n' + m; };
+
+    document.getElementById('runBtn').addEventListener('click', async () => {
+      out.textContent = 'Waiting for Firebase API...';
+      const wait = () => new Promise((resolve, reject) => {
+        const start = Date.now();
+        const t = setInterval(() => {
+          if (window.farmezAPI && farmezAPI.rematchAllOpenRequests) {
+            clearInterval(t); resolve();
+          } else if (Date.now() - start > 10000) {
+            clearInterval(t); reject(new Error('Firebase API did not load'));
+          }
+        }, 100);
+      });
+
+      try {
+        await wait();
+        out.textContent = 'Labor catalog loaded.';
+        const LT = window.FarmEZLaborTypes;
+        L('Crop skills: ' + LT.CROP_LABOR.length);
+        L('Livestock skills: ' + LT.LIVESTOCK_LABOR.length);
+        L('Sample livestock: ' + LT.LIVESTOCK_LABOR.slice(0, 5).join(', '));
+        L('');
+        L('Running rematchAllOpenRequests()...');
+        const results = await farmezAPI.rematchAllOpenRequests();
+        if (!results.length) {
+          L('No open labor requests found.');
+          L('Create one from Client Verified Dashboard → Post Job Request (pick livestock tags to test).');
+        } else {
+          results.forEach((r) => {
+            L('Request: ' + (r.title || r.request_id));
+            (r.matches || []).forEach((m, i) => {
+              L('  #' + (i + 1) + ' ' + (m.agency_name || m.agency_id) + ' score=' + m.score);
+            });
+          });
+        }
+        L('');
+        L('Done. Check Firestore collections: labor_requests, job_matches');
+      } catch (e) {
+        L('Error: ' + e.message);
+      }
+    });
+  </script>
+</body>
+</html>

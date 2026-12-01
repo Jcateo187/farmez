@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FarmEZ beta checklist</title>
+  <link rel="stylesheet" href="css/beta-mobile.css">
+  <style>
+    body { font-family: Inter, Segoe UI, sans-serif; margin: 0; background: #f4faf6; color: #143024; }
+    main { max-width: 720px; margin: 0 auto; padding: 28px 18px 48px; }
+    h1 { font-size: 1.6rem; margin-bottom: 8px; }
+    p { line-height: 1.5; }
+    ol { line-height: 1.55; padding-left: 1.2rem; }
+    li { margin: 8px 0; }
+    a { color: #1f7b3e; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>FarmEZ closed-beta checklist</h1>
+    <p>Use two browsers (or one browser and a private window): one farm owner, one agency, plus an admin. Publish <code>firestore.rules</code> and <code>storage.rules</code> before anyone outside the team signs up.</p>
+    <ol>
+      <li>Register a farm owner and an agency. Open the email link, then continue. Confirm the privacy note is on the form.</li>
+      <li>Sign in as admin and approve both accounts. Each person should land on the verified dashboard.</li>
+      <li>As the farm owner, post a labor request. Ranked agencies should appear, or a clear note if none are verified yet.</li>
+      <li>Send the request to the agency. On the agency browser, open the request, send an offer, and confirm workers.</li>
+      <li>On the farm owner browser, confirm the offer and the agreement. Mark the job deployed, completed, and rated.</li>
+      <li>Refresh both browsers. The same status, messages, and rating should still be there.</li>
+      <li>As admin, open job monitoring. The same job should be listed, with an empty state when there are no jobs.</li>
+      <li>Use Forgot Password and confirm the page sends an email link and does not show a code on screen.</li>
+    </ol>
+    <p><a href="index.html">Back to FarmEZ</a></p>
+  </main>
+</body>
+</html>

@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <!-- CSP removed for Firebase compatibility -->
+    <title>FarmEZ | Client Login</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="css/auth-portal.css?v=20261028bc">
+    <style>
+        .security-footer {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+    </style>
+</head>
+<body class="auth-portal auth-scroll">
+
+<header class="reg-home-header">
+    <a href="index.html" class="brand" aria-label="FarmEZ home">
+        <div class="brand-icon"><i class="fas fa-leaf"></i></div>
+        <div class="brand-name">Farm<span>EZ</span></div>
+    </a>
+</header>
+
+<div class="auth-shell">
+    <div class="auth-card">
+        <div class="auth-title">Client Login</div>
+        <div class="auth-sub">Manage your farm labor requests with precision</div>
+
+        <form id="loginForm">
+            <div class="form-group">
+                <label><i class="fas fa-envelope"></i> Client Email</label>
+                <input type="email" id="clientEmail" placeholder="name@company.com" autocomplete="username">
+                <div class="error-msg" id="emailError">Please enter a valid email address</div>
+            </div>
+            <div class="form-group">
+                <label><i class="fas fa-lock"></i> Password</label>
+                <input type="password" id="clientPassword" placeholder="Enter your password" autocomplete="current-password">
+                <div class="error-msg" id="passwordError">Please enter your password</div>
+            </div>
+            <div class="options-row">
+                <div class="checkbox-group">
+                    <input type="checkbox" id="rememberSession">
+                    <label for="rememberSession">Remember this session</label>
+                </div>
+                <a href="#" class="forgot-link" id="forgotPasswordLink">Forgot Password?</a>
+            </div>
+            <button type="submit" class="auth-btn" id="loginBtn">
+                SIGN IN TO PORTAL <i class="fas fa-arrow-right"></i>
+            </button>
+        </form>
+
+        <div class="create-account">
+            <p>New to FarmEZ?</p>
+            <a href="javascript:void(0)" id="createAccountLink" class="create-link">
+                Create Account <i class="fas fa-arrow-right"></i>
+            </a>
+        </div>
+
+        <div class="security-footer">
+            <span><i class="fas fa-shield-alt"></i> Secure login</span>
+            <span><i class="fas fa-lock"></i> Encrypted session</span>
+        </div>
+    </div>
+
+    <a href="index.html" class="back-link"><i class="fas fa-arrow-left"></i> Back to FarmEZ Home</a>
+</div>
+
+<script src="js/firebase-shim.js"></script>
+<script type="module" src="js/firebase-api-bridge.js?v=20261007d"></script>
+<script src="js/session-guard.js?v=20261007d"></script>
+<script src="js/account-status.js?v=20261106p"></script>
+<script>FarmEZSession.noteEnded();</script>
+<script>
+    if (typeof isClientLoggedIn === 'function' && isClientLoggedIn()) {
+        var signedInClient = typeof parseStoredClient === 'function' ? parseStoredClient() : null;
+        var clientDest = typeof getClientDashboardUrl === 'function'
+            ? getClientDashboardUrl(signedInClient && signedInClient.status, signedInClient && signedInClient.is_verified)
+            : 'Client_Verified_Dashboard.html';
+        window.location.replace(clientDest);
+    }
+    window.addEventListener('farmez-auth-resume', function () {
+        if (typeof isClientLoggedIn !== 'function' || !isClientLoggedIn()) return;
+        var resumedClient = typeof parseStoredClient === 'function' ? parseStoredClient() : null;
+        var resumedDest = typeof getClientDashboardUrl === 'function'
+            ? getClientDashboardUrl(resumedClient && resumedClient.status, resumedClient && resumedClient.is_verified)
+            : 'Client_Verified_Dashboard.html';
+        window.location.replace(resumedDest);
+    });
+</script>
+<script>
+    const clientEmail = document.getElementById('clientEmail');
+    const clientPassword = document.getElementById('clientPassword');
+    const loginBtn = document.getElementById('loginBtn');
+    const loginForm = document.getElementById('loginForm');
+    const emailError = document.getElementById('emailError');
+    const passwordError = document.getElementById('passwordError');
+    const createAccountLink = document.getElementById('createAccountLink');
+    const forgotPasswordLink = document.getElementById('forgotPasswordLink');
+
+    function showToast(message, isError = false) {
+        const existingToast = document.querySelector('.toast-notification');
+        if (existingToast) existingToast.remove();
+        const toast = document.createElement('div');
+        toast.className = 'toast-notification' + (isError ? ' error' : '');
+        toast.innerHTML = isError ? `<i class="fas fa-exclamation-circle"></i> ${message}` : `<i class="fas fa-check-circle"></i> ${message}`;
+        document.body.appendChild(toast);
+        setTimeout(() => toast.remove(), 3000);
+    }
+
+    function hideErrors() {
+        emailError.classList.remove('show');
+        passwordError.classList.remove('show');
+    }
+
+    function validateLogin() {
+        let isValid = true;
+        hideErrors();
+        const email = clientEmail.value.trim();
+        if (!email || !/^[^\s@]+@([^\s@]+\.)+[^\s@]+$/.test(email)) {
+            emailError.classList.add('show');
+            isValid = false;
+        }
+        if (!clientPassword.value) {
+            passwordError.classList.add('show');
+            isValid = false;
+        }
+        return isValid;
+    }
+
+    loginForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (!validateLogin()) return;
+
+        loginBtn.innerHTML = '<i class="fas fa-spinner fa-pulse"></i> Verifying...';
+        loginBtn.disabled = true;
+
+        farmezAPI.login(clientEmail.value.trim(), clientPassword.value, 'client')
+        .then(data => {
+            if (data.success && data.user && data.user.role === 'agency') {
+                persistAgencySession(data.user, clientEmail.value.trim());
+                const dest = typeof getAgencyDashboardUrl === 'function'
+                  ? getAgencyDashboardUrl(data.user.status, data.user.is_verified)
+                  : 'Agency_Verified_Dashboard.html';
+                showToast('This email is an agency account. Opening the agency portal...');
+                window.location.replace(dest);
+            } else if (data.success && data.user && data.user.role === 'client') {
+                persistClientSession(data.user, clientEmail.value.trim());
+                try { sessionStorage.setItem('farmez_just_logged_in_client', '1'); } catch (e) {}
+                const dest = typeof getClientDashboardUrl === 'function'
+                  ? getClientDashboardUrl(data.user.status, data.user.is_verified)
+                  : 'Client_Dashboard.html';
+                showToast(dest.indexOf('Verified') !== -1
+                  ? 'Login successful! Opening your client portal...'
+                  : 'Login successful! Your account is pending admin verification...');
+                window.location.replace(dest);
+            } else {
+                showToast(data.message || 'Invalid email or password.', true);
+                loginBtn.disabled = false;
+                loginBtn.innerHTML = 'SIGN IN TO PORTAL <i class="fas fa-arrow-right"></i>';
+            }
+        })
+        .catch((err) => {
+            const msg = (err && err.message) ? err.message : 'Login failed. Please try again.';
+            showToast(msg, true);
+            loginBtn.disabled = false;
+            loginBtn.innerHTML = 'SIGN IN TO PORTAL <i class="fas fa-arrow-right"></i>';
+        });
+    });
+
+    createAccountLink.addEventListener('click', (e) => {
+        e.preventDefault();
+        window.location.href = 'Client_Registration.html';
+    });
+
+    forgotPasswordLink.addEventListener('click', (e) => {
+        e.preventDefault();
+        const email = clientEmail.value.trim();
+        window.location.href = 'Forgot_Password_Client.html' + (email ? `?email=${encodeURIComponent(email)}` : '');
+    });
+
+    clientEmail.addEventListener('input', () => emailError.classList.remove('show'));
+    clientPassword.addEventListener('input', () => passwordError.classList.remove('show'));
+</script>
+</body>
+</html>

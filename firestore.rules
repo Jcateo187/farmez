@@ -1,0 +1,159 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn()
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function ownerKeepsVerification(userId) {
+      return isOwner(userId)
+        && !request.resource.data.diff(resource.data).affectedKeys()
+             .hasAny(['is_verified', 'status', 'decline_count', 'rejection_reason', 'role', 'uid', 'email', 'password_hash', 'password_marker']);
+    }
+
+    // Owner may delete leftover password copies. They may not write a new one.
+    function ownerStripsPassword(userId) {
+      return isOwner(userId)
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['password_hash', 'password_marker', 'password_updated_at'])
+        && !request.resource.data.keys().hasAny(['password_hash', 'password_marker']);
+    }
+
+    match /agencies/{agencyId} {
+      allow read: if isAdmin() || isOwner(agencyId)
+        || (isSignedIn() && resource.data.is_verified == true);
+      allow create: if isOwner(agencyId)
+        && !request.resource.data.keys().hasAny(['password_hash', 'password_marker']);
+      allow update: if isAdmin() || ownerKeepsVerification(agencyId) || ownerStripsPassword(agencyId);
+      allow delete: if isAdmin();
+    }
+
+    match /clients/{clientId} {
+      allow read: if isAdmin() || isOwner(clientId);
+      allow create: if isOwner(clientId)
+        && !request.resource.data.keys().hasAny(['password_hash', 'password_marker']);
+      allow update: if isAdmin() || ownerKeepsVerification(clientId) || ownerStripsPassword(clientId);
+      allow delete: if isAdmin();
+    }
+
+    match /workers/{workerId} {
+      allow read: if isSignedIn();
+      allow create: if isAdmin()
+        || (isSignedIn() && request.resource.data.agency_id == request.auth.uid);
+      allow update, delete: if isAdmin()
+        || (isSignedIn() && resource.data.agency_id == request.auth.uid);
+    }
+
+    // Self-serve admin create is disabled. The first admin is created in the
+    // Firebase console (Authentication user + admins/{uid}), then that admin
+    // can create the rest.
+    match /admins/{adminId} {
+      allow read: if isAdmin() || isOwner(adminId);
+      allow create: if isAdmin();
+      allow update: if isAdmin();
+      allow delete: if false;
+    }
+
+    match /labor_requests/{requestId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn()
+        && request.resource.data.client_id == request.auth.uid;
+      allow update: if isAdmin()
+        || (isSignedIn() && resource.data.client_id == request.auth.uid)
+        || (isSignedIn() && resource.data.selected_agency_id == request.auth.uid);
+      allow delete: if isAdmin()
+        || (isSignedIn() && resource.data.client_id == request.auth.uid);
+    }
+
+    match /agency_listings/{listingId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn()
+        && request.resource.data.agency_id == request.auth.uid;
+      allow update, delete: if isAdmin()
+        || (isSignedIn() && resource.data.agency_id == request.auth.uid);
+    }
+
+    match /job_matches/{matchId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn()
+        && request.resource.data.client_id == request.auth.uid;
+      allow update: if isAdmin();
+      allow delete: if isAdmin()
+        || (isSignedIn() && resource.data.client_id == request.auth.uid)
+        || (isSignedIn() && !('client_id' in resource.data));
+    }
+
+    match /job_flows/{flowId} {
+      allow read: if isAdmin()
+        || (isSignedIn() && resource.data.clientId == request.auth.uid)
+        || (isSignedIn() && resource.data.agencyId == request.auth.uid);
+      allow create: if isSignedIn()
+        && request.resource.data.clientId == request.auth.uid
+        && request.resource.data.agencyId is string
+        && request.resource.data.id == flowId;
+      allow update: if isAdmin()
+        || (isSignedIn()
+            && request.resource.data.clientId == resource.data.clientId
+            && request.resource.data.agencyId == resource.data.agencyId
+            && (resource.data.clientId == request.auth.uid
+                || resource.data.agencyId == request.auth.uid));
+      allow delete: if isAdmin();
+    }
+
+    match /agency_ratings/{ratingId} {
+      allow read: if isSignedIn();
+      allow create, update: if isSignedIn()
+        && request.resource.data.clientId == request.auth.uid
+        && request.resource.data.score is number
+        && request.resource.data.score >= 1
+        && request.resource.data.score <= 5;
+      allow delete: if isAdmin()
+        || (isSignedIn() && resource.data.clientId == request.auth.uid);
+    }
+
+    match /application_messages/{msgId} {
+      allow read: if isAdmin()
+        || (isSignedIn() && resource.data.user_id == request.auth.uid);
+      allow create: if isAdmin()
+        || (isSignedIn()
+            && request.resource.data.user_id == request.auth.uid
+            && request.resource.data.message is string
+            && request.resource.data.message.size() > 0
+            && request.resource.data.message.size() < 4000);
+      allow update: if false;
+      allow delete: if isAdmin();
+    }
+
+    match /notifications/{noteId} {
+      allow read: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow create: if isSignedIn()
+        && request.resource.data.userId is string
+        && request.resource.data.userId.size() > 0
+        && request.resource.data.userId.size() < 128
+        && request.resource.data.title is string
+        && request.resource.data.title.size() < 200
+        && request.resource.data.message is string
+        && request.resource.data.message.size() < 2000;
+      allow update: if isSignedIn()
+        && resource.data.userId == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read', 'readAt', 'updated_at']);
+      allow delete: if isAdmin()
+        || (isSignedIn() && resource.data.userId == request.auth.uid);
+    }
+
+    // Password reset uses Firebase Auth email links. This collection is closed.
+    match /password_reset_codes/{requestId} {
+      allow read, write: if false;
+    }
+  }
+}

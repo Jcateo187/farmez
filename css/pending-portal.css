@@ -1,0 +1,63 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: Inter, system-ui, sans-serif;
+  background: #f4fbf6;
+  color: #163325;
+  min-height: 100vh;
+}
+.pending-topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 28px;
+  background: #06351f;
+  color: #fff;
+}
+.pending-brand { font-size: 22px; font-weight: 800; }
+.pending-brand span { color: #c8e6b5; }
+.pending-user { display: flex; align-items: center; gap: 12px; }
+.user-name { font-weight: 700; font-size: 14px; }
+.user-role { font-size: 11px; opacity: 0.75; }
+.user-avatar {
+  width: 36px; height: 36px; border-radius: 50%;
+  background: #1b7b44; display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 700;
+}
+.pending-logout, .pending-refresh, .pending-btn {
+  border: 0; border-radius: 10px; cursor: pointer; font-weight: 600;
+}
+.pending-logout { background: transparent; color: #d7f3e2; border: 1px solid #2d6a45; padding: 8px 12px; }
+.pending-wrap { max-width: 980px; margin: 0 auto; padding: 32px 20px 64px; }
+.pending-wrap h1 { font-size: 28px; margin-bottom: 8px; }
+#welcomeSubtitle { color: #5a7f6a; margin-bottom: 22px; max-width: 720px; }
+.pending-badge-large {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: #fff6e5; color: #b7791f; border: 1px solid #f0d7a0;
+  padding: 10px 16px; border-radius: 999px; font-weight: 700; margin-right: 10px;
+}
+.pending-badge-large.rejected { background: #fdecea; border-color: #e74c3c; color: #c0392b; }
+.pending-badge-large.failed { background: #f3e8ff; border-color: #8e44ad; color: #6c3483; }
+.pending-badge-large.approved { background: #e7f8ed; border-color: #1b7b44; color: #1b7b44; }
+.pending-refresh { background: #fff; border: 1px solid #c2dbc8; padding: 10px 14px; color: #0f4b2b; }
+.rejected-panel, .failed-panel, .application-chat-panel { display: none; margin-top: 20px; background: #fff; border-radius: 16px; padding: 18px; border: 1px solid #e2ede5; }
+.rejected-panel.visible, .failed-panel.visible, .application-chat-panel.visible { display: block; }
+.rejected-panel h3, .failed-panel h3, .application-chat-panel h3, .pending-card h3 { margin-bottom: 8px; color: #0f4b2b; }
+.form-group { margin: 12px 0; }
+.form-group label { display: block; font-size: 13px; margin-bottom: 6px; }
+.pending-btn { background: #1b7b44; color: #fff; padding: 10px 16px; }
+.pending-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 22px; }
+.pending-card { background: #fff; border: 1px solid #e2ede5; border-radius: 16px; padding: 18px; }
+.progress-label { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 8px; }
+.progress-bar { height: 8px; background: #e8f0e4; border-radius: 99px; overflow: hidden; margin-bottom: 16px; }
+.progress-fill { height: 100%; background: #1b7b44; }
+.step-item { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 14px; font-size: 13px; }
+.step-icon { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.step-icon.done { background: #d7f3e2; color: #1b7b44; }
+.step-icon.waiting { background: #eef2ef; color: #8aa79a; }
+.roadmap { padding-left: 18px; color: #3d5c4a; line-height: 1.7; }
+.chat-hint { font-size: 13px; color: #5a7f6a; margin-bottom: 10px; }
+.chat-messages { max-height: 200px; overflow-y: auto; background: #f7fbf8; border-radius: 10px; padding: 10px; margin-bottom: 10px; min-height: 72px; }
+.chat-form { display: flex; gap: 8px; }
+.chat-form input { flex: 1; padding: 10px; border: 1px solid #d5e6da; border-radius: 10px; }
+.rejection-reason-box { background: #fff6e5; padding: 10px; border-radius: 10px; margin: 10px 0; }
+@media (max-width: 800px) { .pending-grid { grid-template-columns: 1fr; } }

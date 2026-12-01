@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FarmEZ — Firebase Setup</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', sans-serif; background: #f0f4f0; padding: 40px; }
+    .card { background: #fff; border-radius: 12px; padding: 32px; max-width: 640px; margin: 0 auto; box-shadow: 0 2px 12px rgba(0,0,0,.08); }
+    h1 { color: #2e7d32; margin-bottom: 8px; }
+    p { color: #666; margin-bottom: 16px; line-height: 1.5; }
+    .warn { background: #fff8e1; border: 1px solid #ffe082; border-radius: 8px; padding: 12px 14px; margin-bottom: 16px; font-size: 13px; color: #6d4c00; }
+    .step { background: #f9f9f9; border-radius: 8px; padding: 16px; margin-bottom: 16px; }
+    .step h3 { color: #333; margin-bottom: 10px; }
+    label { display: block; font-weight: 600; margin-bottom: 4px; color: #333; }
+    input, select { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px; margin-bottom: 12px; font-size: 14px; }
+    button { background: #2e7d32; color: #fff; border: none; padding: 12px 24px; border-radius: 8px; cursor: pointer; font-size: 15px; width: 100%; margin-bottom: 8px; }
+    button:hover { background: #1b5e20; }
+    button:disabled { background: #aaa; cursor: not-allowed; }
+    button.secondary { background: #1565c0; }
+    button.secondary:hover { background: #0d47a1; }
+    #log { margin-top: 16px; background: #1e1e1e; color: #4ec84e; padding: 16px; border-radius: 8px; font-family: monospace; font-size: 13px; max-height: 420px; overflow-y: auto; white-space: pre-wrap; display: none; }
+    .success { color: #4ec84e; }
+    .error { color: #ef5350; }
+    .info { color: #42a5f5; }
+    .links { margin-top: 12px; display: flex; gap: 8px; flex-wrap: wrap; }
+    .links a { color: #1565c0; font-size: 14px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>FarmEZ Firebase Setup</h1>
+    <p>This page is blocked for beta. Create the first super admin in the Firebase console, then sign in on Super Admin login.</p>
+
+    <div class="warn">
+      <strong>First admin (one time):</strong><br>
+      1. Firebase Console → Authentication → add a user with email and password.<br>
+      2. Firestore → add document <code>admins/{that user uid}</code> with fields <code>email</code>, <code>name</code>, and <code>role: super_admin</code>.<br>
+      3. Publish <code>firestore.rules</code> and <code>storage.rules</code> from this project. Self-serve admin create is turned off.<br>
+      4. Later admins are created by that super admin inside Super Admin.
+    </div>
+
+    <div class="step">
+      <h3>Create staff account</h3>
+      <label>Name</label>
+      <input id="adminName" value="FarmEZ Super Admin">
+      <label>Email</label>
+      <input id="adminEmail" type="email" placeholder="superadmin@farmez.com" value="superadmin@farmez.com">
+      <label>Password (min 6 chars)</label>
+      <input id="adminPassword" type="password" placeholder="••••••••">
+      <label>Role</label>
+      <select id="adminRole">
+        <option value="super_admin" selected>Super Admin</option>
+        <option value="admin">Admin</option>
+      </select>
+    </div>
+
+    <button type="button" id="seedBtn">Create Account &amp; Write to Firestore</button>
+    <button type="button" id="checkBtn" class="secondary">Check Firestore Connection</button>
+
+    <div class="links">
+      <a href="Super_Admin_login.html">Super Admin Login</a>
+      <a href="Admin_login.html">Admin Login</a>
+    </div>
+
+    <div id="log"></div>
+  </div>
+
+  <script type="module">
+    import { auth, db } from "./js/firebase-config.js";
+    import {
+      createUserWithEmailAndPassword,
+      signInWithEmailAndPassword
+    } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+    import {
+      doc, setDoc, getDoc, collection, getDocs, serverTimestamp, limit, query
+    } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+
+    const logEl = document.getElementById("log");
+    const seedBtn = document.getElementById("seedBtn");
+    const checkBtn = document.getElementById("checkBtn");
+
+    function log(msg, type = "info") {
+      logEl.style.display = "block";
+      const span = document.createElement("span");
+      span.className = type;
+      span.textContent = msg + "\n";
+      logEl.appendChild(span);
+      logEl.scrollTop = logEl.scrollHeight;
+    }
+
+    async function writeAdminDoc(uid, email, name, role) {
+      await setDoc(doc(db, "admins", uid), {
+        uid,
+        email,
+        name,
+        role,
+        created_at: serverTimestamp()
+      }, { merge: true });
+    }
+
+    checkBtn.addEventListener("click", async () => {
+      logEl.innerHTML = "";
+      try {
+        log("Testing Firebase Auth + Firestore...", "info");
+        log("Project: farmez-c72cc", "info");
+        const q = query(collection(db, "admins"), limit(5));
+        const snap = await getDocs(q);
+        log("Firestore connected. admins documents: " + snap.size, "success");
+        snap.forEach((d) => {
+          const data = d.data();
+          log(" - " + d.id + " | " + (data.email || "?") + " | " + (data.role || "?"), "info");
+        });
+        if (snap.empty) {
+          log("Collection is empty. Create an account below.", "error");
+        }
+      } catch (err) {
+        log("Connection failed: " + err.message, "error");
+        if (String(err.message).includes("permission")) {
+          log("Fix: Firestore rules are blocking reads. Use test mode OR publish updated firestore.rules.", "error");
+        }
+      }
+    });
+
+    seedBtn.addEventListener("click", async () => {
+      const name = document.getElementById("adminName").value.trim();
+      const email = document.getElementById("adminEmail").value.trim();
+      const password = document.getElementById("adminPassword").value;
+      const role = document.getElementById("adminRole").value;
+
+      logEl.innerHTML = "";
+
+      if (!email || !password) {
+        alert("Please fill in email and password.");
+        return;
+      }
+      if (password.length < 6) {
+        alert("Password must be at least 6 characters.");
+        return;
+      }
+
+      seedBtn.disabled = true;
+      seedBtn.textContent = "Working...";
+
+      try {
+        let uid = null;
+
+        log("1) Creating Firebase Auth user...", "info");
+        try {
+          const cred = await createUserWithEmailAndPassword(auth, email, password);
+          uid = cred.user.uid;
+          log("Auth user created: " + uid, "success");
+        } catch (err) {
+          if (err.code === "auth/email-already-in-use") {
+            log("Email already exists in Auth. Signing in instead...", "info");
+            const cred = await signInWithEmailAndPassword(auth, email, password);
+            uid = cred.user.uid;
+            log("Signed in existing Auth user: " + uid, "success");
+          } else if (err.code === "auth/operation-not-allowed") {
+            throw new Error("Email/Password sign-in is NOT enabled in Firebase Console → Authentication.");
+          } else {
+            throw err;
+          }
+        }
+
+        log("2) Writing document to Firestore collection 'admins'...", "info");
+        await writeAdminDoc(uid, email, name, role);
+        log("Firestore document written: admins/" + uid, "success");
+
+        log("3) Verifying document exists...", "info");
+        const verify = await getDoc(doc(db, "admins", uid));
+        if (!verify.exists()) {
+          throw new Error("Write seemed to succeed but document was not found. Check Firestore rules.");
+        }
+        log("Verified OK: " + JSON.stringify(verify.data()), "success");
+
+        log("", "info");
+        log("Setup complete!", "success");
+        log("Login page: " + (role === "super_admin" ? "Super_Admin_login.html" : "Admin_login.html"), "success");
+        log("Email: " + email, "success");
+        log("Role: " + role, "success");
+
+        seedBtn.textContent = "Done — Open Login";
+        seedBtn.disabled = false;
+        seedBtn.onclick = () => {
+          window.location.href = role === "super_admin"
+            ? "Super_Admin_login.html"
+            : "Admin_login.html";
+        };
+      } catch (err) {
+        log("Error: " + err.message, "error");
+        if (String(err.message).toLowerCase().includes("permission")) {
+          log("Firestore permission denied. Publish the updated firestore.rules OR set rules to test mode temporarily.", "error");
+        }
+        seedBtn.disabled = false;
+        seedBtn.textContent = "Retry";
+      }
+    });
+
+    log("Firebase SDK loaded. Ready.", "success");
+  </script>
+</body>
+</html>

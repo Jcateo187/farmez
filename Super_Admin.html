@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script src="js/session-guard.js?v=20261002ab"></script>
+  <script>FarmEZSession.guard('super_admin', 'Super_Admin_login.html');</script>
+  <!-- CSP removed for Firebase compatibility -->
+  <title>FarmEZ Super Admin</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/sweetalert2/11.14.5/sweetalert2.all.min.js"></script>
+  <style>
+    :root {
+      --forest: #06351f; --pine: #0f4b2b; --leaf: #1b7b44; --spring: #35b35f;
+      --lime: #d7f3e2; --white: #ffffff; --sage: #6f9a7c; --mint: #f5f7fb;
+      --sidebar-w: 280px; --sidebar-collapsed: 88px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', system-ui, sans-serif; }
+    body { background: var(--mint); color: var(--forest); height: 100vh; overflow: hidden; }
+    .admin-shell { min-height: 100vh; }
+
+    .sidebar {
+      position: fixed; top: 0; left: 0; height: 100%; width: var(--sidebar-w);
+      background: linear-gradient(180deg, #1a472a 0%, #0d2e1c 100%);
+      color: var(--white); z-index: 100; display: flex; flex-direction: column;
+      box-shadow: 4px 0 20px rgba(0,0,0,0.08); transition: all 0.3s ease; overflow: hidden;
+    }
+    .sidebar.close { width: var(--sidebar-collapsed); }
+    .sidebar .logo-details {
+      height: 70px; display: flex; align-items: center; padding: 0 24px;
+      border-bottom: 1px solid rgba(255,255,255,0.1); flex-shrink: 0;
+    }
+    .sidebar .logo-details i { font-size: 30px; color: #c8e6b5; min-width: 40px; text-align: center; }
+    .sidebar .logo-details .logo_name {
+      font-size: 22px; font-weight: 700; margin-left: 12px; white-space: nowrap;
+      background: linear-gradient(135deg, #fff, #c8e6b5);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    .sidebar.close .logo-details .logo_name { display: none; }
+    .sidebar.close .logo-details { padding: 0; justify-content: center; }
+    .sidebar .nav-links {
+      flex: 1; padding: 12px 0; display: flex; flex-direction: column; gap: 1px;
+      overflow-x: hidden; overflow-y: auto;
+      scrollbar-width: none; -ms-overflow-style: none;
+    }
+    .sidebar .nav-links::-webkit-scrollbar { display: none; }
+    .sidebar .nav-links li { list-style: none; }
+    .sidebar .nav-links li a {
+      display: flex; align-items: center; text-decoration: none; padding: 10px 24px;
+      color: rgba(255,255,255,0.85); cursor: pointer; border-radius: 12px;
+      margin: 0 8px; transition: 0.2s; font-size: 13px;
+    }
+    .sidebar .nav-links li a .icon { min-width: 40px; text-align: center; font-size: 18px; }
+    .sidebar .nav-links li.active a { background: rgba(200,230,181,0.2); color: white; }
+    .sidebar.close .nav-links li a .link_name { display: none; }
+    .sidebar.close .nav-links li a {
+      padding: 10px 0;
+      margin: 2px 10px;
+      justify-content: center;
+    }
+    .sidebar.close .nav-links li a .icon {
+      min-width: 40px;
+      width: 40px;
+      flex-shrink: 0;
+    }
+    .sidebar.close .nav-links li.active a {
+      box-shadow: inset 3px 0 0 #c8e6b5;
+    }
+    .sidebar .bottom-content {
+      flex-shrink: 0; border-top: 1px solid rgba(255,255,255,0.1);
+      padding: 10px 0; margin-top: auto; overflow: hidden;
+    }
+    .nav-section-label {
+      font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em;
+      color: rgba(255,255,255,0.45); padding: 14px 24px 6px; font-weight: 700;
+    }
+    .sidebar.close .nav-section-label { display: none; }
+
+    .home-section {
+      position: relative; background: var(--mint); height: 100vh;
+      left: var(--sidebar-collapsed); width: calc(100% - var(--sidebar-collapsed));
+      transition: all 0.3s ease; overflow-y: auto; overflow-x: hidden;
+    }
+    .sidebar:not(.close) ~ .home-section { left: var(--sidebar-w); width: calc(100% - var(--sidebar-w)); }
+
+    .home-section .header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 16px 32px; background: white; box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+      border-bottom: 1px solid #e8f0e4; position: sticky; top: 0; z-index: 10;
+      gap: 16px; flex-wrap: wrap;
+    }
+    .menu-toggle { font-size: 24px; cursor: pointer; color: #2c6e2f; flex-shrink: 0; }
+    .header-title-wrap { flex: 1; min-width: 200px; }
+    .header-title-wrap h1 { font-size: 1.35rem; color: var(--pine); }
+    .header-title-wrap p { font-size: 13px; color: var(--sage); margin-top: 4px; max-width: 680px; line-height: 1.5; }
+    .header-right { display: flex; align-items: center; gap: 16px; }
+    .user-chip { display: flex; align-items: center; gap: 12px; }
+    .user-avatar {
+      width: 44px; height: 44px; border: none; border-radius: 50%;
+      background: linear-gradient(135deg, #2c6e2f, #1e8840);
+      color: white; display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 14px; font-family: inherit; padding: 0; cursor: pointer;
+    }
+    .user-avatar:hover { filter: brightness(1.08); }
+    .user-menu { position: relative; }
+    .user-dropdown {
+      display: none; position: absolute; right: 0; top: calc(100% + 10px); min-width: 180px;
+      background: white; border: 1px solid #e8f0e4; border-radius: 14px;
+      box-shadow: 0 12px 40px rgba(0,0,0,0.12); z-index: 1200; padding: 8px;
+    }
+    .user-dropdown.open { display: flex; flex-direction: column; }
+    .user-dropdown button {
+      display: flex; align-items: center; gap: 10px; width: 100%;
+      border: none; background: transparent; padding: 10px 12px; border-radius: 10px;
+      cursor: pointer; color: #b33a3a; font-weight: 600; font-size: 14px; font-family: inherit; text-align: left;
+    }
+    .user-dropdown button:hover { background: #f4fbf6; }
+    .user-role { font-size: 11px; color: var(--sage); text-transform: uppercase; font-weight: 700; }
+
+    .dashboard-content { padding: 28px 32px 48px; }
+    .hero {
+      background: linear-gradient(135deg, #0f4b2b, #1b7b44); color: white;
+      border-radius: 24px; padding: 28px 32px; margin-bottom: 20px;
+    }
+    .hero h2 { font-size: 1.6rem; margin-bottom: 8px; }
+    .hero p { opacity: 0.92; line-height: 1.65; max-width: 760px; font-size: 14px; }
+
+    .hierarchy-banner {
+      display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 24px;
+    }
+    .hierarchy-step {
+      flex: 1; min-width: 180px; background: white; border: 1px solid #e8f0e4;
+      border-radius: 16px; padding: 14px 16px; position: relative;
+    }
+    .hierarchy-step .step-label {
+      font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em;
+      color: var(--sage); font-weight: 700; margin-bottom: 6px;
+    }
+    .hierarchy-step strong { color: var(--pine); font-size: 14px; display: block; }
+    .hierarchy-step span { font-size: 12px; color: var(--sage); line-height: 1.45; display: block; margin-top: 4px; }
+    .hierarchy-step.highlight { border-color: #c8e6b5; background: #f4fbf6; }
+    .hierarchy-arrow { display: none; }
+
+    .stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px; }
+    .stat-card {
+      background: white; border: 1px solid #e8f0e4; border-radius: 20px; padding: 18px;
+    }
+    .stat-card label { font-size: 11px; color: var(--sage); text-transform: uppercase; font-weight: 700; letter-spacing: 0.03em; }
+    .stat-card strong { display: block; font-size: 1.8rem; color: var(--pine); margin-top: 8px; }
+    .stat-card.warn strong { color: #c97e2a; }
+    .stat-card.danger strong { color: #c0392b; }
+
+    .panel {
+      background: white; border: 1px solid #e8f0e4; border-radius: 24px;
+      padding: 24px; margin-bottom: 24px;
+    }
+    .panel-head {
+      display: flex; justify-content: space-between; align-items: flex-start;
+      gap: 16px; margin-bottom: 20px; flex-wrap: wrap;
+    }
+    .panel-head h3 { font-size: 1.15rem; color: var(--pine); }
+    .panel-head p { font-size: 13px; color: var(--sage); margin-top: 4px; line-height: 1.5; max-width: 720px; }
+
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+    .quick-links { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .quick-card {
+      border: 1px solid #e8f0e4; border-radius: 20px; padding: 20px; background: #fafcfa;
+    }
+    .quick-card h4 { color: var(--pine); margin-bottom: 8px; font-size: 14px; }
+    .quick-card p { font-size: 13px; color: var(--sage); line-height: 1.5; margin-bottom: 14px; }
+
+    .activity-row {
+      display: flex; align-items: flex-start; gap: 14px; padding: 14px 0;
+      border-bottom: 1px solid #eef2ef;
+    }
+    .activity-row:last-child { border-bottom: none; }
+    .activity-icon {
+      width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center;
+      justify-content: center; flex-shrink: 0; font-size: 14px;
+    }
+    .activity-icon.admin { background: #f3e8ff; color: #6b46c1; }
+    .activity-icon.client { background: #e1f7e8; color: #1c6e3b; }
+    .activity-icon.agency { background: #d4f0ff; color: #2c5282; }
+    .activity-icon.super_admin { background: #fff3cd; color: #856404; }
+    .activity-body { flex: 1; min-width: 0; }
+    .activity-body strong { display: block; font-size: 13px; color: var(--pine); margin-bottom: 2px; }
+    .activity-body span { display: block; font-size: 12px; color: var(--sage); }
+    .activity-body time { display: block; font-size: 11px; color: #9aab9e; margin-top: 4px; }
+
+    .form-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 16px; }
+    .form-group label { display: block; font-size: 12px; font-weight: 700; color: var(--pine); margin-bottom: 6px; }
+    .form-group input, .form-group select, .form-group textarea {
+      width: 100%; padding: 11px 14px; border: 1px solid #e2ede5;
+      border-radius: 14px; font: inherit;
+    }
+    .form-group textarea { resize: vertical; min-height: 80px; }
+
+    .btn {
+      border: none; border-radius: 999px; padding: 11px 18px; font-weight: 700; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 8px; font-size: 13px;
+    }
+    .btn-primary { background: var(--leaf); color: white; }
+    .btn-secondary { background: #eef7f0; color: var(--pine); }
+    .btn-outline { background: white; border: 1.5px solid var(--leaf); color: var(--leaf); }
+    .btn-danger { background: #fdecea; color: #c0392b; border: 1px solid #f5c6c0; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .data-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .data-table th {
+      text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em;
+      color: var(--sage); padding: 12px; border-bottom: 2px solid #e8f0e4; white-space: nowrap;
+    }
+    .data-table td { padding: 12px; border-bottom: 1px solid #eef2ef; vertical-align: middle; }
+    .empty-cell { text-align: center; color: var(--sage); padding: 24px !important; }
+
+    .type-pill, .status-pill {
+      display: inline-block; padding: 4px 10px; border-radius: 999px;
+      font-size: 10px; font-weight: 700; text-transform: capitalize; white-space: nowrap;
+    }
+    .type-client { background: #e1f7e8; color: #1c6e3b; }
+    .type-agency { background: #d4f0ff; color: #2c5282; }
+    .type-admin { background: #f3e8ff; color: #6b46c1; }
+    .pill-active { background: #e8f5e5; color: #1f5c32; }
+    .pill-inactive { background: #eef2ef; color: #6f7f72; }
+    .pill-suspended { background: #fdecea; color: #c0392b; }
+    .pill-pending { background: #fff8e6; color: #b7791f; }
+    .pill-flagged { background: #fdecea; color: #922b21; }
+
+    .toolbar { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; align-items: center; }
+    .toolbar input, .toolbar select { padding: 10px 14px; border: 1px solid #e2ede5; border-radius: 14px; font: inherit; }
+    .toolbar input { flex: 1; min-width: 220px; }
+
+    .load-status { padding: 10px 14px; border-radius: 12px; font-size: 13px; margin-bottom: 16px; display: none; }
+    .load-status.show { display: block; }
+    .load-status.error { background: #fde8e8; color: #b83232; }
+    .load-status.ok { background: #e8f5e5; color: #1f5c32; }
+
+    .assign-success {
+      display: none; margin-top: 16px; padding: 16px 18px; border-radius: 16px;
+      background: #e8f5e5; border: 1px solid #c8e6b5; color: #1f5c32; font-size: 13px; line-height: 1.6;
+    }
+    .assign-success.show { display: block; }
+    .assign-success strong { display: block; margin-bottom: 8px; font-size: 14px; }
+
+    .action-group { display: flex; gap: 6px; flex-wrap: wrap; }
+    .btn-action {
+      width: 32px; height: 32px; border: 1px solid #e2ede5; border-radius: 10px;
+      background: white; color: var(--pine); cursor: pointer; display: inline-flex;
+      align-items: center; justify-content: center; font-size: 12px;
+    }
+    .btn-action:hover { background: #f4fbf6; border-color: #c8e6b5; }
+    .btn-action.warn { color: #c0392b; }
+    .btn-action.ok { color: #1f7b3e; }
+    .perm-preview { font-size: 12px; color: var(--sage); max-width: 180px; display: inline-block; }
+    .muted-note { font-size: 11px; color: var(--sage); font-style: italic; }
+
+    .monitor-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 20px; }
+    .monitor-card {
+      background: #fafcfa; border: 1px solid #e8f0e4; border-radius: 16px; padding: 16px;
+    }
+    .monitor-card label { font-size: 10px; text-transform: uppercase; color: var(--sage); font-weight: 700; }
+    .monitor-card strong { display: block; font-size: 1.5rem; color: var(--pine); margin-top: 6px; }
+    .monitor-card.danger { border-color: #f5c6c0; background: #fffafa; }
+    .monitor-card.danger strong { color: #c0392b; }
+    .monitor-card.warn { border-color: #f0d78c; background: #fffdf5; }
+    .monitor-card.warn strong { color: #b7791f; }
+
+    .monitor-log {
+      display: flex; gap: 12px; padding: 12px 0; border-bottom: 1px solid #eef2ef; align-items: flex-start;
+    }
+    .monitor-log:last-child { border-bottom: none; }
+    .monitor-log-icon { width: 32px; text-align: center; flex-shrink: 0; padding-top: 2px; }
+    .monitor-log.info .monitor-log-icon { color: #1b7b44; }
+    .monitor-log.warn .monitor-log-icon { color: #c97e2a; }
+    .monitor-log.danger .monitor-log-icon { color: #c0392b; }
+    .monitor-log strong { display: block; font-size: 13px; color: var(--pine); margin-bottom: 4px; }
+    .monitor-log time { font-size: 11px; color: var(--sage); }
+
+    .perm-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .perm-card {
+      border: 1px solid #e8f0e4; border-radius: 20px; padding: 20px; background: #fafcfa;
+    }
+    .perm-card-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; }
+    .perm-card h4 { color: var(--pine); font-size: 14px; }
+    .perm-card p { font-size: 12px; color: var(--sage); line-height: 1.5; margin-bottom: 14px; }
+    .perm-toggles { display: flex; flex-direction: column; gap: 8px; }
+    .perm-toggle {
+      display: flex; align-items: center; gap: 10px; padding: 8px 10px;
+      border-radius: 12px; border: 1px solid #e8f0e4; background: white; cursor: pointer; font-size: 12px;
+    }
+    .perm-toggle.on { border-color: #c8e6b5; background: #f4fbf6; }
+    .perm-toggle input { accent-color: var(--leaf); }
+
+    .settings-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .settings-card {
+      border: 1px solid #e8f0e4; border-radius: 20px; padding: 20px; background: #fafcfa;
+    }
+    .settings-card h4 { color: var(--pine); margin-bottom: 12px; font-size: 14px; }
+    .settings-check { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--forest); margin-bottom: 10px; cursor: pointer; }
+
+    .pw-action-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+
+    @media (max-width: 1200px) {
+      .stat-grid, .monitor-grid { grid-template-columns: repeat(2, 1fr); }
+      .perm-grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 900px) {
+      .two-col, .quick-links, .settings-grid, .form-grid { grid-template-columns: 1fr; }
+      .perm-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 700px) {
+      .stat-grid, .monitor-grid { grid-template-columns: 1fr; }
+      .home-section, .sidebar:not(.close) ~ .home-section { left: 0; width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="admin-shell">
+    <div class="sidebar close" id="sidebar">
+      <div class="logo-details"><i class="fas fa-crown"></i><span class="logo_name">Super Admin</span></div>
+      <div class="nav-section-label">Governance</div>
+      <ul class="nav-links">
+        <li class="active" data-view="dashboard"><a href="#"><i class="fas fa-gauge-high icon"></i><span class="link_name">Dashboard</span></a></li>
+        <li data-view="admins"><a href="#"><i class="fas fa-user-shield icon"></i><span class="link_name">Admin Accounts</span></a></li>
+        <li data-view="logs"><a href="#"><i class="fas fa-list-ul icon"></i><span class="link_name">Activity Logs</span></a></li>
+        <li data-view="monitoring"><a href="#"><i class="fas fa-server icon"></i><span class="link_name">System Monitoring</span></a></li>
+        <li data-view="permissions"><a href="#"><i class="fas fa-sliders-h icon"></i><span class="link_name">Permissions</span></a></li>
+        <li data-view="settings"><a href="#"><i class="fas fa-cog icon"></i><span class="link_name">Settings</span></a></li>
+      </ul>
+      <div class="bottom-content">
+        <ul class="nav-links">
+          <li id="logoutBtn"><a href="#"><i class="fas fa-sign-out-alt icon"></i><span class="link_name">Logout</span></a></li>
+        </ul>
+      </div>
+    </div>
+
+    <section class="home-section">
+      <div class="header">
+        <div class="menu-toggle" id="menuToggle"><i class="fas fa-bars"></i></div>
+        <div class="header-title-wrap">
+          <h1 id="pageTitle">Super Admin Dashboard</h1>
+          <p id="pageSubtitle">Manage administrator access, monitor system activity, and oversee platform-level operations for FarmEZ.</p>
+        </div>
+        <div class="header-right">
+          <div class="user-menu" id="userMenu">
+            <div class="user-chip">
+              <div>
+                <div id="adminUserName">Super Admin</div>
+                <div class="user-role" id="adminUserRole">Super Admin</div>
+              </div>
+              <button type="button" class="user-avatar" id="adminUserAvatar" aria-label="Account menu" aria-haspopup="true" aria-expanded="false">SA</button>
+            </div>
+            <div class="user-dropdown" id="userDropdown">
+              <button type="button" id="adminUserMenuLogout"><i class="fas fa-sign-out-alt"></i> Logout</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="dashboard-content">
+        <div id="loadStatus" class="load-status"></div>
+
+        <!-- DASHBOARD -->
+        <div id="dashboardView" data-view-panel="dashboard">
+          <section class="hero">
+            <h2>Platform governance overview</h2>
+            <p>Manage administrator access, monitor system activity, and oversee platform-level operations for FarmEZ. Super admins control admin accounts, security, and audit visibility — not direct client-agency transactions.</p>
+          </section>
+
+          <div class="hierarchy-banner">
+            <div class="hierarchy-step highlight">
+              <div class="step-label">Level 1 — Super Admin</div>
+              <strong>System governance</strong>
+              <span>Creates admins, sets permissions, monitors security logs, and oversees platform health.</span>
+            </div>
+            <div class="hierarchy-step">
+              <div class="step-label">Level 2 — Admin</div>
+              <strong>Operations &amp; verification</strong>
+              <span>Approves agency and client applications inside the Admin Dashboard (Agency / Client Management).</span>
+            </div>
+            <div class="hierarchy-step">
+              <div class="step-label">Level 3 — End users</div>
+              <strong>Clients &amp; agencies</strong>
+              <span>Farm owners post jobs; agencies match workers. Workers remain internal agency records only.</span>
+            </div>
+          </div>
+
+          <div class="stat-grid">
+            <div class="stat-card"><label>Total Admins</label><strong id="statAdmins">0</strong></div>
+            <div class="stat-card"><label>Total Clients</label><strong id="statClients">0</strong></div>
+            <div class="stat-card"><label>Total Agencies</label><strong id="statAgencies">0</strong></div>
+            <div class="stat-card"><label>Total Users</label><strong id="statTotal">0</strong></div>
+            <div class="stat-card warn"><label>Pending Admin Requests</label><strong id="statPendingRequests">0</strong></div>
+            <div class="stat-card danger"><label>Suspended Accounts</label><strong id="statSuspended">0</strong></div>
+            <div class="stat-card"><label>Active Sessions</label><strong id="statActiveSessions">0</strong></div>
+            <div class="stat-card warn"><label>Flagged (24h)</label><strong id="monFlagged">0</strong></div>
+          </div>
+
+          <div class="two-col">
+            <div class="panel">
+              <div class="panel-head"><div><h3>Recent activity</h3><p>Latest platform, admin, and security events across FarmEZ.</p></div></div>
+              <div id="dashboardRecentActivity"></div>
+            </div>
+            <div class="quick-links">
+              <article class="quick-card">
+                <h4><i class="fas fa-user-check"></i> Client &amp; agency verification</h4>
+                <p>Open the Admin operations portal to approve or decline pending client and agency applications. Super admin oversees admins; admins verify end users.</p>
+                <a class="btn btn-primary" href="admin.html">Open Admin Dashboard</a>
+              </article>
+              <article class="quick-card">
+                <h4><i class="fas fa-user-shield"></i> Admin accounts</h4>
+                <p>Create and control administrator access. Admins manage client and agency operations on admin.html.</p>
+                <button type="button" class="btn btn-primary" data-go="admins">Manage Admins</button>
+              </article>
+              <article class="quick-card">
+                <h4><i class="fas fa-server"></i> System monitoring</h4>
+                <p>Review flagged accounts, failed logins, disputes, and admin approval activity.</p>
+                <button type="button" class="btn btn-primary" data-go="monitoring">Open Monitoring</button>
+              </article>
+              <article class="quick-card">
+                <h4><i class="fas fa-list-ul"></i> Activity logs</h4>
+                <p>Audit trail of client, agency, admin, and super admin actions with timestamps.</p>
+                <button type="button" class="btn btn-outline" data-go="logs">View Logs</button>
+              </article>
+            </div>
+          </div>
+        </div>
+
+        <!-- ADMIN ACCOUNTS -->
+        <div id="adminsView" data-view-panel="admins" style="display:none;">
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h3>Create administrator account</h3>
+                <p>Manage administrator accounts, access levels, and account statuses. Super admins create <strong>admin</strong> accounts only — admins then manage client and agency verification on the operations portal.</p>
+              </div>
+            </div>
+            <form id="createAdminForm">
+              <div class="form-grid">
+                <div class="form-group"><label>Full Name</label><input type="text" id="newAdminName" required placeholder="Jane Admin"></div>
+                <div class="form-group"><label>Email</label><input type="email" id="newAdminEmail" required placeholder="admin@farmez.com"></div>
+                <div class="form-group"><label>Initial Password</label><input type="password" id="newAdminPassword" required minlength="6" placeholder="Min. 6 characters"></div>
+                <div class="form-group"><label>Admin Role Template</label>
+                  <select id="newAdminRole">
+                    <option value="verification admin">Verification Admin</option>
+                    <option value="monitoring admin">Monitoring Admin</option>
+                    <option value="reports admin">Reports Admin</option>
+                  </select>
+                </div>
+              </div>
+              <button type="submit" class="btn btn-primary" id="assignAdminBtn"><i class="fas fa-user-plus"></i> Create Admin Account</button>
+              <div class="assign-success" id="assignSuccessBox">
+                <strong><i class="fas fa-check-circle"></i> Administrator ready</strong>
+                <div id="assignSuccessText"></div>
+                <button type="button" class="btn btn-secondary" id="logoutToAdminLoginBtn" style="margin-top:12px;"><i class="fas fa-sign-out-alt"></i> Log out &amp; test admin login</button>
+              </div>
+            </form>
+          </div>
+          <div class="panel">
+            <div class="panel-head">
+              <div><h3>Administrator registry</h3><p>All platform administrators with roles, permissions, and session activity.</p></div>
+              <button type="button" class="btn btn-secondary" id="refreshAdminsBtn"><i class="fas fa-rotate-right"></i> Refresh</button>
+            </div>
+            <div style="overflow-x:auto;">
+              <table class="data-table">
+                <thead><tr>
+                  <th>Full Name</th><th>Email</th><th>Role</th><th>Status</th>
+                  <th>Permissions</th><th>Last Active</th><th>Created</th><th>Actions</th>
+                </tr></thead>
+                <tbody id="adminsTableBody"><tr><td colspan="8" class="empty-cell">Loading…</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ACTIVITY LOGS -->
+        <div id="logsView" data-view-panel="logs" style="display:none;">
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h3>Platform activity logs</h3>
+                <p>Track important platform and user actions for monitoring and accountability. Includes client, agency, admin, and super admin events.</p>
+              </div>
+            </div>
+            <div class="toolbar">
+              <select id="activityFilter">
+                <option value="all">All activity</option>
+                <option value="client">Client activity</option>
+                <option value="agency">Agency activity</option>
+                <option value="admin">Admin activity</option>
+                <option value="super_admin">Super admin activity</option>
+              </select>
+            </div>
+            <div style="overflow-x:auto;">
+              <table class="data-table">
+                <thead><tr>
+                  <th>User Name</th><th>Role</th><th>Action Performed</th>
+                  <th>Affected Record</th><th>Date / Time</th><th>Status</th>
+                </tr></thead>
+                <tbody id="activityLogsBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- PASSWORD MANAGEMENT removed: agencies & clients use Forgot_Password pages -->
+
+        <!-- SYSTEM MONITORING -->
+        <div id="monitoringView" data-view-panel="monitoring" style="display:none;">
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h3>System monitoring</h3>
+                <p>Monitor platform activity, admin operations, and system-level warnings. Data reflects admin actions on client/agency records — not direct super admin transaction management.</p>
+              </div>
+            </div>
+            <div class="monitor-grid">
+              <div class="monitor-card"><label>Admin approvals (today)</label><strong id="monApprovals">0</strong></div>
+              <div class="monitor-card warn"><label>Rejected applications</label><strong id="monRejected">0</strong></div>
+              <div class="monitor-card danger"><label>Flagged accounts</label><strong id="monFlaggedCard">0</strong></div>
+              <div class="monitor-card danger"><label>Suspicious activity</label><strong id="monSuspicious">0</strong></div>
+              <div class="monitor-card warn"><label>Unresolved disputes</label><strong id="monDisputes">0</strong></div>
+              <div class="monitor-card danger"><label>Failed logins (24h)</label><strong id="monFailedLogins">0</strong></div>
+              <div class="monitor-card"><label>Contract vault uploads</label><strong id="monContracts">0</strong></div>
+            </div>
+            <h4 style="font-size:14px;color:var(--pine);margin-bottom:12px;"><i class="fas fa-shield-halved"></i> Security &amp; audit feed</h4>
+            <div id="monitoringLogList"></div>
+          </div>
+        </div>
+
+        <!-- PERMISSIONS -->
+        <div id="permissionsView" data-view-panel="permissions" style="display:none;">
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h3>Role permissions &amp; access control</h3>
+                <p>Configure which modules each administrator role can access. Admins inherit these templates when assigned — clients and agencies never receive admin module access.</p>
+              </div>
+            </div>
+            <div class="perm-grid" id="permissionsGrid"></div>
+          </div>
+        </div>
+
+        <!-- SETTINGS -->
+        <div id="settingsView" data-view-panel="settings" style="display:none;">
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h3>Super admin settings</h3>
+                <p>Manage super admin account settings and platform preferences.</p>
+              </div>
+            </div>
+            <div class="settings-grid">
+              <div class="settings-card">
+                <h4><i class="fas fa-user"></i> Profile settings</h4>
+                <div class="form-group"><label>Full name</label><input type="text" id="settingsName" readonly></div>
+                <div class="form-group"><label>Email</label><input type="email" id="settingsEmail" readonly></div>
+                <div class="form-group"><label>Role</label><input type="text" value="Super Admin" readonly></div>
+              </div>
+              <div class="settings-card">
+                <h4><i class="fas fa-bell"></i> Notification preferences</h4>
+                <label class="settings-check"><input type="checkbox" checked> Email alert when new admin account is created</label>
+                <label class="settings-check"><input type="checkbox" checked> Email alert on suspicious login attempts</label>
+                <label class="settings-check"><input type="checkbox" checked> Email alert on flagged account activity</label>
+                <label class="settings-check"><input type="checkbox"> Weekly governance summary report</label>
+              </div>
+              <div class="settings-card">
+                <h4><i class="fas fa-server"></i> System preferences</h4>
+                <label class="settings-check"><input type="checkbox" checked> Require 2FA for new admin accounts (demo)</label>
+                <label class="settings-check"><input type="checkbox" checked> Auto-suspend after 5 failed admin logins</label>
+                <label class="settings-check"><input type="checkbox" checked> Retain activity logs for 90 days</label>
+                <div class="form-group" style="margin-top:12px;"><label>Session timeout (minutes)</label><input type="number" value="30" min="5" max="120"></div>
+              </div>
+            </div>
+            <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:8px;">
+              <button type="button" class="btn btn-primary" id="saveSettingsBtn"><i class="fas fa-save"></i> Save preferences</button>
+              <button type="button" class="btn btn-danger" id="settingsLogoutBtn"><i class="fas fa-sign-out-alt"></i> Logout</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="js/firebase-shim.js"></script>
+  <script type="module" src="js/firebase-api-bridge.js?v=20261002aa"></script>
+  <script src="js/admin-auth.js?v=20261002g"></script>
+  <script src="js/farmez-mock-registry.js"></script>
+  <script src="js/super-admin-portal.js"></script>
+  <script>
+    const session = requireAdminAuth(['super_admin']);
+    if (!session) throw new Error('Unauthorized');
+
+    fillAdminHeader(session);
+    bindAdminLogout('#logoutBtn a');
+    bindAdminLogout('#adminUserMenuLogout');
+
+    const userDropdown = document.getElementById('userDropdown');
+    const userAvatarBtn = document.getElementById('adminUserAvatar');
+    userAvatarBtn?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const open = userDropdown?.classList.toggle('open');
+      userAvatarBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+    document.getElementById('adminUserMenuLogout')?.addEventListener('click', () => {
+      userDropdown?.classList.remove('open');
+      userAvatarBtn?.setAttribute('aria-expanded', 'false');
+    });
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('#userMenu')) {
+        userDropdown?.classList.remove('open');
+        userAvatarBtn?.setAttribute('aria-expanded', 'false');
+      }
+    });
+
+    document.getElementById('settingsName').value = session.name || 'Super Admin';
+    document.getElementById('settingsEmail').value = session.email || 'superadmin@gmail.com';
+
+    if (location.protocol === 'file:') {
+      document.getElementById('loadStatus').textContent = 'Open via http://localhost/farmez-main/farmez/Super_Admin.html with XAMPP running.';
+      document.getElementById('loadStatus').className = 'load-status show error';
+    }
+
+    SuperAdminPortal.init(session);
+  </script>
+</body>
+</html>

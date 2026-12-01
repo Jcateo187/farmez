@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="css/beta-mobile.css">
+  <script src="js/session-guard.js?v=20261007d"></script>
+  <script>FarmEZSession.guard('agency', 'Agency_login.html');</script>
+  <title>FarmEZ | Agency Verification</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <link rel="stylesheet" href="css/pending-portal.css">
+</head>
+<body data-pending-role="agency">
+  <header class="pending-topbar">
+    <div class="pending-brand">Farm<span>EZ</span></div>
+    <div class="pending-user">
+      <div>
+        <div class="user-name" id="userName">Agency</div>
+        <div class="user-role">Unverified agency</div>
+      </div>
+      <div class="user-avatar" id="userAvatar">AG</div>
+      <button type="button" class="pending-logout" id="pendingLogoutBtn">Log out</button>
+    </div>
+  </header>
+
+  <main class="pending-wrap">
+    <h1>Welcome, <span id="welcomeName">Agency</span></h1>
+    <p id="welcomeSubtitle">Your agency verification is under review. An admin will approve or decline this application. Worker management and client requests stay locked until you are verified.</p>
+
+    <div id="accountPendingPanel" class="account-pending-panel">
+      <div class="pending-badge-large" id="statusBadge"><i class="fas fa-clock"></i> Pending Verification</div>
+      <button type="button" class="pending-refresh" id="refreshStatusBtn"><i class="fas fa-sync-alt"></i> Refresh status</button>
+
+      <div class="rejected-panel" id="rejectedPanel">
+        <h3><i class="fas fa-redo"></i> Needs Re-submission</h3>
+        <p>Your agency application was declined. Update your documents and re-submit.</p>
+        <div class="rejection-reason-slot"></div>
+        <form class="resubmit-form" id="agencyResubmitForm">
+          <div class="form-group">
+            <label for="resubmitIdUpload">Business Permit</label>
+            <input type="file" id="resubmitIdUpload" accept=".pdf,.jpg,.jpeg,.png" required>
+          </div>
+          <button type="submit" class="pending-btn" id="agencyResubmitBtn"><i class="fas fa-upload"></i> Re-submit Documents</button>
+        </form>
+      </div>
+
+      <div class="failed-panel" id="agencyFailedPanel">
+        <h3><i class="fas fa-ban"></i> Application Failed</h3>
+        <p>This application could not be approved after the final review. Use chat below to reach admin.</p>
+        <div class="rejection-reason-slot"></div>
+      </div>
+
+      <div class="application-chat-panel" id="applicationChatPanel">
+        <h3><i class="fas fa-comments"></i> Chat with Admin</h3>
+        <p class="chat-hint">Admin reviews this queue on the Admin Dashboard. Super admin oversees admin accounts.</p>
+        <div class="chat-messages" id="applicationChatMessages"></div>
+        <form class="chat-form" id="applicationChatForm">
+          <input type="text" id="applicationChatInput" placeholder="Message FarmEZ admin..." maxlength="2000">
+          <button type="submit" id="applicationChatSendBtn" class="pending-btn"><i class="fas fa-paper-plane"></i></button>
+        </form>
+      </div>
+
+      <div class="pending-grid">
+        <div class="pending-card">
+          <h3>Onboarding progress</h3>
+          <div class="progress-label"><span>Verification</span><span id="verificationProgressText">50% Complete</span></div>
+          <div class="progress-bar"><div class="progress-fill" id="verificationProgressBar" style="width:50%;"></div></div>
+          <div class="progress-steps">
+            <div class="step-item">
+              <div class="step-icon done" id="iconStep3"><i class="fas fa-check"></i></div>
+              <div><h4>Profile &amp; documents submitted</h4><p>Waiting for compliance review</p></div>
+              <span id="statusStep3">In review</span>
+            </div>
+            <div class="step-item">
+              <div class="step-icon waiting"><i class="fas fa-lock"></i></div>
+              <div><h4>Verified agency portal</h4><p>Workers, requests, and contracts unlock after approval</p></div>
+              <span>Locked</span>
+            </div>
+          </div>
+        </div>
+        <div class="pending-card">
+          <h3>What happens next</h3>
+          <ol class="roadmap">
+            <li>Admin opens <strong>Agency — Pending</strong> on the operations dashboard.</li>
+            <li>They review the business permit, then <strong>Approve</strong> or <strong>Decline</strong>.</li>
+            <li>If approved, refresh this page — you will be moved to the verified agency dashboard.</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/firebase-shim.js"></script>
+  <script type="module" src="js/firebase-api-bridge.js?v=20261007d"></script>
+  <script src="js/account-status.js?v=20261002aa"></script>
+  <script src="js/application-support.js"></script>
+  <script src="js/pending-portal-init.js"></script>
+  <script src="js/pending-dashboard.boot.js?v=20261007d"></script>
+</body>
+</html>

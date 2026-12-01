@@ -1,0 +1,13 @@
+# Local database credentials and SMS keys
+db.local.php
+
+# Uploaded IDs and clearance documents
+uploads/*
+!uploads/.gitkeep
+
+# Local debug logs
+debug-*.log
+*.log
+
+# Editor
+.cursor/

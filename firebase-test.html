@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html><head><meta charset="UTF-8"><title>Firebase Test</title></head>
+<body>
+<h2>Firebase Connection Test</h2>
+<pre id="log" style="background:#111;color:#0f0;padding:16px;font-size:13px;min-height:300px;white-space:pre-wrap;">Starting tests...
+</pre>
+<script type="module">
+const log = document.getElementById('log');
+function L(msg) { log.textContent += '\n' + msg; console.log(msg); try{fetch('api/debug_log.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sessionId:'5515a3',message:msg,timestamp:Date.now()})}).catch(function(){});}catch(e){} }
+
+try {
+  L('1. Importing firebase-app...');
+  const { initializeApp } = await import('https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js');
+  L('   ✅ firebase-app loaded');
+
+  L('2. Importing firebase-auth...');
+  const { getAuth, signInWithEmailAndPassword } = await import('https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js');
+  L('   ✅ firebase-auth loaded');
+
+  L('3. Importing firebase-firestore...');
+  const { getFirestore, doc, getDoc } = await import('https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js');
+  L('   ✅ firebase-firestore loaded');
+
+  L('4. Importing firebase-storage...');
+  const { getStorage } = await import('https://www.gstatic.com/firebasejs/11.6.0/firebase-storage.js');
+  L('   ✅ firebase-storage loaded');
+
+  L('5. Initializing Firebase app...');
+  const app = initializeApp({
+    apiKey: "AIzaSyC8inUbse5nMJGXCSpWvEO70L4Goy2cFK4",
+    authDomain: "farmez-c72cc.firebaseapp.com",
+    projectId: "farmez-c72cc",
+    storageBucket: "farmez-c72cc.firebasestorage.app",
+    messagingSenderId: "204329380702",
+    appId: "1:204329380702:web:ee417a221199d3beec7dcf"
+  });
+  L('   ✅ App initialized');
+
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+  L('   ✅ Auth & Firestore ready');
+
+  L('6. Importing firebase-api-bridge.js...');
+  await import('./js/firebase-api-bridge.js?v=20261002aa');
+  L('   ✅ Bridge loaded. farmezAPI keys: ' + Object.keys(window.farmezAPI).length);
+
+  L('');
+  L('═══ ALL IMPORTS OK ═══');
+  L('');
+  L('7. Trying login... Enter credentials below and click Test Login');
+} catch(e) {
+  L('');
+  L('❌ ERROR: ' + e.message);
+  L('   Stack: ' + (e.stack||'').substring(0,500));
+}
+</script>
+
+<div style="margin-top:20px;padding:16px;background:#f5f5f5;border-radius:8px;">
+  <input id="email" placeholder="Email" style="padding:8px;width:250px;">
+  <input id="pass" type="password" placeholder="Password" style="padding:8px;width:200px;">
+  <select id="role"><option value="super_admin">Super Admin</option><option value="admin">Admin</option></select>
+  <button onclick="testLogin()">Test Login</button>
+</div>
+
+<script>
+async function testLogin() {
+  const log = document.getElementById('log');
+  const email = document.getElementById('email').value;
+  const pass = document.getElementById('pass').value;
+  const role = document.getElementById('role').value;
+  
+  function L(msg) { log.textContent += '\n' + msg; }
+  
+  if (!window.farmezAPI) {
+    L('❌ farmezAPI not loaded yet! Wait for imports above.');
+    return;
+  }
+  
+  L('Attempting adminLogin(' + email + ', ***, ' + role + ')...');
+  try {
+    const result = await farmezAPI.adminLogin(email, pass, role);
+    L('✅ Login result: ' + JSON.stringify(result, null, 2));
+  } catch(e) {
+    L('❌ Login failed: ' + e.message);
+    L('   Code: ' + (e.code || 'none'));
+  }
+}
+</script>
+</body>
+</html>

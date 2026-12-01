@@ -1,0 +1,23 @@
+<?php
+/**
+ * Copy this file to db.local.php and adjust for your machine.
+ * db.local.php is not committed — it overrides defaults in db.php.
+ */
+
+define('DB_HOST', '127.0.0.1');
+define('DB_PORT', '3306');
+define('DB_NAME', 'farmez_db');
+define('DB_USER', 'root');
+define('DB_PASS', ''); // Set your XAMPP MySQL password if you configured one
+
+// Show detailed connection errors in API responses (development only)
+define('FARMEZ_DB_DEV', true);
+
+// ── Semaphore SMS gateway (password-reset codes) ──
+// Get a key at https://semaphore.co, then uncomment and paste it here.
+// Until this is set, SMS codes fall back to being shown on screen.
+// define('SEMAPHORE_API_KEY', 'your-semaphore-api-key');
+//
+// Optional: an alphanumeric sender name approved in your Semaphore account.
+// Leave commented to use the shared default sender.
+// define('SEMAPHORE_SENDER', 'FarmEZ');

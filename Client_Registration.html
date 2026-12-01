@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <!-- CSP removed for Firebase compatibility -->
+    <title>FarmEZ | Create Account</title>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="css/auth-portal.css?v=20261028ad">
+     <style>
+        .reg-progress {
+            list-style: none;
+            display: flex;
+            align-items: center;
+            margin: 0 0 26px;
+            padding: 4px 8px 22px;
+            border-bottom: 1px solid #e6edf2;
+        }
+
+        .reg-progress li {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex: 1;
+            min-width: 0;
+            color: #94a3b8;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .reg-progress li:not(:last-child)::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            min-width: 28px;
+            margin-left: 8px;
+            background: #dbe3ea;
+        }
+
+        .reg-progress-num {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            border: 1.5px solid #cbd5e1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: #fff;
+            color: #64748b;
+            font-size: 13px;
+            font-weight: 700;
+            flex: 0 0 30px;
+        }
+
+        .reg-progress-name { white-space: nowrap; }
+
+        .reg-progress li.is-current { color: #0f172a; }
+
+        .reg-progress li.is-current .reg-progress-num {
+            color: #1f7b3e;
+            border: 2px solid #1f7b3e;
+            box-shadow: 0 0 0 4px rgba(31, 123, 62, 0.14);
+        }
+
+        .reg-progress li.is-done { color: #1f7b3e; }
+
+        .reg-progress li.is-done .reg-progress-num {
+            background: #1f7b3e;
+            border-color: #1f7b3e;
+            color: #fff;
+            box-shadow: none;
+        }
+
+        .reg-progress li.is-done:not(:last-child)::after { background: #1f7b3e; }
+
+        @media (max-width: 700px) {
+            .reg-progress { gap: 8px; }
+            .reg-progress li { font-size: 13px; }
+            .reg-progress-name { white-space: normal; }
+        }
+
+        .hero-text {
+            text-align: center;
+            margin-bottom: 18px;
+            color: rgba(255, 255, 255, 0.92);
+        }
+
+        .hero-text h1 {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .hero-text p {
+            font-size: 13px;
+            opacity: 0.85;
+        }
+
+        /* page-specific registration styles */
+        .social-buttons {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+        .social-btn {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            padding: 14px;
+            border: 1.5px solid #e2ede5;
+            border-radius: 60px;
+            background: white;
+            font-weight: 600;
+            font-size: 14px;
+            color: #2a4a38;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .social-btn:hover {
+            background: #f4fbf0;
+            border-color: #1f7b3e;
+            transform: translateY(-2px);
+        }
+        .social-btn i {
+            font-size: 20px;
+        }
+        .social-btn .fa-google {
+            color: #DB4437;
+        }
+        .social-btn .fa-linkedin {
+            color: #0077B5;
+        }
+
+        /* Footer text */
+        .footer-note {
+            text-align: center;
+            margin-top: 24px;
+            font-size: 12px;
+            color: #8aa79a;
+        }
+
+        .error-msg {
+            color: #d9534f;
+            font-size: 12px;
+            margin-top: 6px;
+            display: none;
+        }
+
+        .error-msg.show {
+            display: block;
+        }
+
+        /* Character counter for phone */
+        .char-counter {
+            text-align: right;
+            font-size: 11px;
+            color: #8aa79a;
+            margin-top: 4px;
+        }
+
+        .toast-notification {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: #1f7b3e;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 60px;
+            font-weight: 500;
+            z-index: 1100;
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+            font-size: 14px;
+            white-space: nowrap;
+            animation: fadeInUp 0.3s ease;
+        }
+
+        .toast-notification.error {
+            background-color: #d9534f;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateX(-50%) translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(-50%) translateY(0);
+            }
+        }
+
+        @media (max-width: 560px) {
+            .reg-card {
+                padding: 28px 22px;
+            }
+            .container {
+                padding: 24px 16px 40px;
+            }
+            .social-buttons {
+                flex-direction: column;
+            }
+            .toast-notification {
+                white-space: normal;
+                text-align: center;
+                max-width: 90%;
+            }
+        }
+    </style>
+</head>
+<body class="auth-portal auth-scroll">
+
+<header class="reg-home-header">
+    <a href="index.html" class="brand" aria-label="Back to FarmEZ home">
+        <div class="brand-icon"><i class="fas fa-leaf"></i></div>
+        <div class="brand-name">Farm<span>EZ</span></div>
+    </a>
+</header>
+
+<div class="auth-shell auth-shell-wide">
+    <div class="hero-text">
+        <h1>Register as a client</h1>
+        <p>Job request platform built specifically for farm clients in the agricultural industry</p>
+    </div>
+
+    <div class="reg-card">
+        <ol class="reg-progress" id="regStepper" aria-label="Registration steps">
+            <li class="is-current" data-reg-step="1"><span class="reg-progress-num">1</span><span class="reg-progress-name">Your details</span></li>
+            <li data-reg-step="2"><span class="reg-progress-num">2</span><span class="reg-progress-name">Verification</span></li>
+            <li data-reg-step="3"><span class="reg-progress-num">3</span><span class="reg-progress-name">Documents</span></li>
+        </ol>
+        <div class="reg-sub">Complete the form below to join the FarmEZ labor network</div>
+
+        <form id="registrationForm">
+            <!-- Step 1: Account details -->
+            <div id="regStep1" class="reg-step reg-step-info reg-step-active">
+            <!-- Full Name -->
+            <div class="form-group">
+                <label><i class="fas fa-user"></i> Full Name</label>
+                <input type="text" id="fullName" placeholder="e.g., Juan Dela Cruz">
+                <div class="error-msg" id="nameError">Please enter your full name</div>
+            </div>
+
+            <!-- Contact Number -->
+            <div class="form-group">
+                <label><i class="fas fa-phone-alt"></i> Contact Number</label>
+                <div class="phone-input">
+                    <span class="country-code">+63</span>
+                    <input type="tel" id="contactNumber" placeholder="9123456789" maxlength="10">
+                </div>
+                <div class="char-counter" id="phoneCounter">0 / 10 digits</div>
+                <div class="error-msg" id="phoneError">Please enter a valid 10-digit Philippine mobile number (e.g., 9123456789)</div>
+            </div>
+
+            <!-- Email or Username -->
+            <div class="form-group">
+                <label><i class="fas fa-envelope"></i> Email or Username</label>
+                <input type="email" id="email" placeholder="e.g., juan@farmez.com">
+                <div class="error-msg" id="emailError">Please enter a valid email address</div>
+            </div>
+
+            <!-- Password -->
+            <div class="form-group">
+                <label><i class="fas fa-lock"></i> Password</label>
+                <input type="password" id="password" placeholder="Create a strong password (min. 6 characters)">
+                <div class="error-msg" id="passwordError">Password must be at least 6 characters</div>
+            </div>
+
+            <!-- General residential address (not a verified farm location) -->
+            <div class="form-group" style="margin-bottom: 24px;">
+                <label><i class="fas fa-home"></i> Residential Address</label>
+                <p style="font-size: 12px; color: #8aa79a; margin-bottom: 8px;">Enter your general residential address. This is for contact purposes only and is not a verified farm location.</p>
+                <textarea id="residentialAddress" rows="3" placeholder="e.g., Sitio Mabini, Brgy. San Jose, Bacolod City, Negros Occidental" style="width:100%;resize:vertical;min-height:72px;"></textarea>
+                <div class="error-msg" id="addressError">Please enter your residential address</div>
+            </div>
+
+            <button type="button" class="register-btn" id="continueBtn">
+                <i class="fas fa-arrow-right"></i> Continue
+            </button>
+            </div>
+
+            <!-- Review before OTP -->
+            <div id="regStepReview" class="reg-step reg-step-review" hidden>
+                <div class="otp-status-badge otp-pending">Review your details</div>
+                <p class="otp-sent-msg">Check this information before FarmEZ emails you a verification link. You can go back and change anything.</p>
+                <div class="review-list">
+                    <div class="review-row"><span>Full name</span><strong id="reviewName"></strong></div>
+                    <div class="review-row"><span>Contact number</span><strong id="reviewPhone"></strong></div>
+                    <div class="review-row"><span>Email</span><strong id="reviewEmail"></strong></div>
+                    <div class="review-row"><span>Residential address</span><strong id="reviewLocation"></strong></div>
+                    <div class="review-row"><span>Password</span><strong>Saved and hidden</strong></div>
+                </div>
+                <button type="button" class="register-btn" id="confirmReviewBtn">
+                    <i class="fas fa-shield-alt"></i> Send verification code
+                </button>
+                <button type="button" class="btn btn-secondary otp-back-btn" id="editReviewBtn">
+                    <i class="fas fa-arrow-left"></i> Edit details
+                </button>
+            </div>
+
+            <!-- Step 2: OTP verification -->
+            <div id="regStepOtp" class="reg-step reg-step-otp" hidden>
+                <div class="otp-status-badge otp-pending" id="otpStatusBadge">OTP Pending</div>
+                <div class="form-group">
+                    <label><i class="fas fa-shield-alt"></i> Verification code</label>
+                    <input type="text" id="otpInput" class="otp-input" inputmode="numeric" autocomplete="one-time-code" placeholder="6-digit code">
+                    <div class="error-msg" id="otpError">That code does not match the FarmEZ email.</div>
+                </div>
+                <button type="button" class="register-btn" id="verifyOtpBtn">
+                    <i class="fas fa-check-circle"></i> Verify code
+                </button>
+                <div class="otp-actions">
+                    <button type="button" class="otp-btn-link" id="resendOtpBtn">Resend email</button>
+                    <span id="otpCountdown"></span>
+                </div>
+                <button type="button" class="btn btn-secondary otp-back-btn" id="otpBackBtn">
+                    <i class="fas fa-arrow-left"></i> Back to Registration
+                </button>
+            </div>
+
+            <!-- Step 3: Documents & submit -->
+            <div id="regStep2" class="reg-step reg-step-docs" hidden>
+            <div class="otp-verified-banner" id="otpVerifiedBanner">
+                <i class="fas fa-check-circle"></i> Email verified
+            </div>
+
+            <!-- Valid Identification Upload -->
+            <div class="form-group">
+                <label><i class="fas fa-id-card"></i> Valid Identification</label>
+                <div class="upload-area" id="uploadArea">
+                    <input type="file" id="idUpload" accept=".pdf,.png,.jpg,.jpeg,.webp,image/*,application/pdf">
+                    <div class="upload-content">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                        <p>Click to upload or drag and drop ID</p>
+                        <p style="font-size: 11px;">PDF, PNG, JPG (max 5MB)</p>
+                        <div class="file-name" id="fileNameDisplay">No file chosen</div>
+                    </div>
+                </div>
+                <div class="error-msg" id="fileError">Please upload a valid ID document</div>
+            </div>
+            <div class="form-group">
+                <label><i class="fas fa-camera"></i> Selfie holding your ID</label>
+                <p style="font-size: 12px; color: #8aa79a; margin-bottom: 8px;">Hold the same ID beside your face so admin can match it to you.</p>
+                <div class="upload-area" id="selfieUploadArea">
+                    <input type="file" id="selfieUpload" accept="image/*,.png,.jpg,.jpeg,.webp">
+                    <div class="upload-content">
+                        <i class="fas fa-camera"></i>
+                        <p>Upload a photo of you holding your ID</p>
+                        <div class="file-name" id="selfieFileName">No file chosen</div>
+                    </div>
+                </div>
+                <div class="error-msg" id="selfieError">Please upload a selfie holding your ID</div>
+            </div>
+
+            <!-- Land / farm title or supporting document -->
+            <div class="form-group">
+                <label><i class="fas fa-file-contract"></i> Land / Farm Title or Supporting Document</label>
+                <p style="font-size: 12px; color: #8aa79a; margin-bottom: 8px;">Upload a photo or scan of your land/farm title, lease, or another document that supports the farm you operate.</p>
+                <div class="upload-area" id="titleUploadArea">
+                    <input type="file" id="titleUpload" accept=".pdf,.png,.jpg,.jpeg,.webp,image/*,application/pdf">
+                    <div class="upload-content">
+                        <i class="fas fa-file-upload"></i>
+                        <p>Click to upload or drag and drop title / supporting document</p>
+                        <p style="font-size: 11px;">PDF, PNG, JPG (max 5MB)</p>
+                        <div class="file-name" id="titleFileName">No file chosen</div>
+                    </div>
+                </div>
+                <div class="error-msg" id="titleError">Please upload a land/farm title or supporting document</div>
+            </div>
+
+            <!-- Terms Checkbox -->
+            <p style="font-size:13px;color:#3d6b4f;margin:0 0 10px;">Beta: your account and documents are used to verify you and match farm work. Data may be reset. Report problems from Help after you sign in.</p>
+            <div class="checkbox-group terms-checkbox">
+                <input type="checkbox" id="termsCheckbox">
+                <label for="termsCheckbox">I have read and agree to the <a href="#" id="termsLink" class="terms-link">Terms and Agreement</a>.</label>
+            </div>
+            <div class="error-msg" id="termsError" style="margin-top: -12px; margin-bottom: 10px;">You must agree to the Terms and Agreement</div>
+
+            <!-- Register Button -->
+            <button type="button" class="register-btn" id="registerBtn" disabled>
+                <i class="fas fa-user-check"></i> Create Account
+            </button>
+            </div>
+        </form>
+
+        <!-- Login Link at the bottom -->
+        <div class="login-link">
+            <a href="javascript:void(0)" id="backToLogin">
+                Already have an account? <strong>Log in</strong> <i class="fas fa-arrow-right"></i>
+            </a>
+        </div>
+
+    </div>
+
+    <a href="index.html" class="back-link"><i class="fas fa-arrow-left"></i> Back to FarmEZ Home</a>
+</div>
+
+<script src="js/firebase-shim.js"></script>
+<script type="module" src="js/firebase-api-bridge.js?v=20261120a"></script>
+<script src="js/session-guard.js?v=20261002ab"></script>
+<script src="js/account-status.js?v=20261002aa"></script>
+<script>
+    // DOM elements
+    const fullNameInput = document.getElementById('fullName');
+    const contactInput = document.getElementById('contactNumber');
+    const emailInput = document.getElementById('email');
+    const passwordInput = document.getElementById('password');
+    const termsCheck = document.getElementById('termsCheckbox');
+    const fileInput = document.getElementById('idUpload');
+    const uploadArea = document.getElementById('uploadArea');
+    const fileNameDisplay = document.getElementById('fileNameDisplay');
+    const phoneCounter = document.getElementById('phoneCounter');
+    
+    // Error spans
+    const nameError = document.getElementById('nameError');
+    const phoneError = document.getElementById('phoneError');
+    const emailError = document.getElementById('emailError');
+    const passwordError = document.getElementById('passwordError');
+    const fileError = document.getElementById('fileError');
+    const termsError = document.getElementById('termsError');
+
+    // Show toast notification
+    function showToast(message, isError = false) {
+        const existingToast = document.querySelector('.toast-notification');
+        if (existingToast) existingToast.remove();
+        
+        const toast = document.createElement('div');
+        toast.className = 'toast-notification';
+        if (isError) toast.classList.add('error');
+        toast.innerHTML = isError ? `<i class="fas fa-exclamation-circle"></i> ${message}` : `<i class="fas fa-check-circle"></i> ${message}`;
+        document.body.appendChild(toast);
+        setTimeout(() => toast.remove(), 3500);
+    }
+
+    // Validate Philippine mobile number (10 digits, starts with 9)
+    function validatePhilippineNumber(number) {
+        const digitsOnly = number.replace(/\D/g, '');
+        return digitsOnly.length === 10 && /^9[0-9]{9}$/.test(digitsOnly);
+    }
+
+    // Phone input validation and counter
+    contactInput.addEventListener('input', (e) => {
+        let value = e.target.value.replace(/\D/g, '');
+        if (value.length > 10) {
+            value = value.slice(0, 10);
+        }
+        e.target.value = value;
+        
+        const length = value.length;
+        phoneCounter.textContent = `${length} / 10 digits`;
+        if (length === 10 && validatePhilippineNumber(value)) {
+            phoneCounter.style.color = '#1f7b3e';
+        } else if (length > 0) {
+            phoneCounter.style.color = '#f5a623';
+        } else {
+            phoneCounter.style.color = '#8aa79a';
+        }
+    });
+
+    function hideAllErrors() {
+        const errors = [nameError, phoneError, emailError, passwordError, fileError, termsError, document.getElementById('selfieError'), document.getElementById('addressError'), document.getElementById('titleError')];
+        errors.forEach(err => err?.classList.remove('show'));
+    }
+
+    const ALLOWED_UPLOAD_EXT = ['pdf', 'png', 'jpg', 'jpeg', 'webp'];
+    const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
+
+    function isAllowedUploadFile(file) {
+        if (!file) return false;
+        const ext = (file.name.split('.').pop() || '').toLowerCase();
+        const extOk = ALLOWED_UPLOAD_EXT.includes(ext);
+        const mimeOk = !file.type
+            || file.type.startsWith('image/')
+            || file.type === 'application/pdf'
+            || file.type === 'application/x-pdf';
+        return (extOk || mimeOk) && file.size > 0 && file.size <= MAX_UPLOAD_BYTES;
+    }
+
+    function assignFileToInput(input, file) {
+        const dt = new DataTransfer();
+        dt.items.add(file);
+        input.files = dt.files;
+    }
+
+    function applySelectedFile(file) {
+        if (isAllowedUploadFile(file)) {
+            fileNameDisplay.innerText = `✅ ${file.name}`;
+            fileNameDisplay.style.color = '#1f7b3e';
+            fileError.classList.remove('show');
+            return true;
+        }
+        fileNameDisplay.innerText = '❌ Invalid file (use PDF, PNG, JPG, max 5MB)';
+        fileNameDisplay.style.color = '#d9534f';
+        fileInput.value = '';
+        fileError.classList.add('show');
+        return false;
+    }
+
+    function validateStep1() {
+        let isValid = true;
+        hideAllErrors();
+
+        if (!fullNameInput.value.trim()) {
+            nameError.classList.add('show');
+            isValid = false;
+        }
+
+        const phoneValue = contactInput.value.trim();
+        if (!phoneValue || !validatePhilippineNumber(phoneValue)) {
+            phoneError.classList.add('show');
+            isValid = false;
+        }
+
+        const email = emailInput.value.trim();
+        const emailPattern = /^[^\s@]+@([^\s@]+\.)+[^\s@]+$/;
+        if (!email || !emailPattern.test(email)) {
+            emailError.classList.add('show');
+            isValid = false;
+        }
+
+        if (!passwordInput.value || passwordInput.value.length < 6) {
+            passwordError.classList.add('show');
+            isValid = false;
+        }
+
+        const address = document.getElementById('residentialAddress')?.value?.trim() || '';
+        if (!address) {
+            document.getElementById('addressError')?.classList.add('show');
+            isValid = false;
+        }
+
+        return isValid;
+    }
+
+    function validateStep2() {
+        let isValid = true;
+        hideAllErrors();
+
+        if (!fileInput.files || fileInput.files.length === 0) {
+            fileError.classList.add('show');
+            isValid = false;
+        } else if (!isAllowedUploadFile(fileInput.files[0])) {
+            fileError.classList.add('show');
+            isValid = false;
+        }
+        const selfieInput = document.getElementById('selfieUpload');
+        const selfieError = document.getElementById('selfieError');
+        if (!selfieInput?.files?.length) {
+            selfieError?.classList.add('show');
+            isValid = false;
+        }
+
+        const titleInput = document.getElementById('titleUpload');
+        const titleError = document.getElementById('titleError');
+        if (!titleInput?.files?.length) {
+            titleError?.classList.add('show');
+            isValid = false;
+        } else if (!isAllowedUploadFile(titleInput.files[0])) {
+            titleError?.classList.add('show');
+            isValid = false;
+        }
+
+        if (!termsCheck.checked) {
+            termsError.classList.add('show');
+            isValid = false;
+        }
+
+        return isValid;
+    }
+
+    function validateForm() {
+        return validateStep1() && validateStep2();
+    }
+
+    // File upload handler
+    fileInput.addEventListener('change', () => {
+        if (fileInput.files.length > 0) {
+            applySelectedFile(fileInput.files[0]);
+        } else {
+            fileNameDisplay.innerText = 'No file chosen';
+            fileNameDisplay.style.color = '#6b8c7a';
+        }
+    });
+
+    // Drag and drop
+    uploadArea.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        uploadArea.style.borderColor = '#1f7b3e';
+        uploadArea.style.background = '#eef6ea';
+    });
+    uploadArea.addEventListener('dragleave', () => {
+        uploadArea.style.borderColor = '#c2dbc8';
+        uploadArea.style.background = '#fbfef9';
+    });
+    uploadArea.addEventListener('drop', (e) => {
+        e.preventDefault();
+        uploadArea.style.borderColor = '#c2dbc8';
+        uploadArea.style.background = '#fbfef9';
+        const files = e.dataTransfer.files;
+        if (files.length > 0) {
+            const file = files[0];
+            assignFileToInput(fileInput, file);
+            applySelectedFile(file);
+        }
+    });
+
+    // Submit registration - redirect to Client_Login.html
+    const registerBtn = document.getElementById('registerBtn');
+
+    registerBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+
+        if (!clientOtpFlow.isVerified()) {
+            showToast('Please review your details and verify your email first.', true);
+            clientOtpFlow.showReviewStep();
+            return;
+        }
+        
+        if (validateStep2()) {
+            registerBtn.innerHTML = '<i class="fas fa-spinner fa-pulse"></i> Creating account...';
+            registerBtn.disabled = true;
+
+            farmezAPI.registerClient({
+                fullName: fullNameInput.value.trim(),
+                contact: `+63${contactInput.value.trim()}`,
+                email: emailInput.value.trim(),
+                password: passwordInput.value,
+                residentialAddress: document.getElementById('residentialAddress')?.value?.trim() || '',
+                idDocument: fileInput.files[0],
+                selfieDocument: document.getElementById('selfieUpload')?.files?.[0],
+                titleDocument: document.getElementById('titleUpload')?.files?.[0]
+            })
+            .then(data => {
+                if(data.success) {
+                    if (typeof persistClientSession === 'function') {
+                        persistClientSession({ id: data.uid || data.id, ...data }, data.email || emailInput.value.trim());
+                    }
+                    if (window.FarmEZEmailNotifications) {
+                        FarmEZEmailNotifications.notifyApplicationStatusChange({
+                            email: emailInput.value.trim(),
+                            name: fullNameInput.value.trim(),
+                            accountType: 'client',
+                            status: 'pending_review',
+                        });
+                    }
+                    showToast('Registration submitted. Waiting for admin verification...');
+                    setTimeout(() => {
+                        window.location.href = 'Client_Dashboard.html';
+                    }, 1200);
+                } else {
+                    showToast(data.message, true);
+                    registerBtn.innerHTML = '<i class="fas fa-user-check"></i> Create Account';
+                    registerBtn.disabled = !termsCheck.checked;
+                }
+            })
+            .catch(error => {
+                showToast((error && error.message) ? error.message : 'An error occurred during registration', true);
+                registerBtn.innerHTML = '<i class="fas fa-user-check"></i> Create Account';
+                registerBtn.disabled = !termsCheck.checked;
+            });
+        } else {
+            const firstError = document.querySelector('.error-msg.show');
+            if (firstError) {
+                firstError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        }
+    });
+
+    // Back to Login button
+    const backBtn = document.getElementById('backToLogin');
+    backBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        window.location.href = 'Client_login.html';
+    });
+    // Social sign-up handlers (removed)
+
+    // Real-time validation cleanup
+    fullNameInput.addEventListener('input', () => nameError.classList.remove('show'));
+    contactInput.addEventListener('input', () => phoneError.classList.remove('show'));
+    emailInput.addEventListener('input', () => emailError.classList.remove('show'));
+    passwordInput.addEventListener('input', () => passwordError.classList.remove('show'));
+    termsCheck.addEventListener('change', () => {
+        termsError.classList.remove('show');
+        registerBtn.disabled = !termsCheck.checked;
+    });
+
+    document.getElementById('registrationForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (!document.getElementById('regStep1').hidden) {
+            document.getElementById('continueBtn').click();
+        }
+    });
+</script>
+<script src="js/farmez-otp-config.js"></script>
+<script src="js/farmez-email-config.js"></script>
+<script src="js/farmez-email-notifications.js?v=20261002m"></script>
+<script src="js/farmez-otp-verification.js?v=20261028t"></script>
+<script>
+    const clientOtpFlow = FarmEZOtpVerification.create({
+        stepInfo: document.getElementById('regStep1'),
+        stepReview: document.getElementById('regStepReview'),
+        stepOtp: document.getElementById('regStepOtp'),
+        stepDocuments: document.getElementById('regStep2'),
+        continueBtn: document.getElementById('continueBtn'),
+        emailInput: emailInput,
+        passwordInput: passwordInput,
+        role: 'client',
+        recipientName: function () { return fullNameInput.value.trim(); },
+        validateStep1: validateStep1,
+        fillReview: function () {
+            const nameEl = document.getElementById('reviewName');
+            const phoneEl = document.getElementById('reviewPhone');
+            const emailEl = document.getElementById('reviewEmail');
+            const locationEl = document.getElementById('reviewLocation');
+            const address = document.getElementById('residentialAddress')?.value?.trim() || '';
+            if (nameEl) nameEl.textContent = fullNameInput.value.trim();
+            if (phoneEl) phoneEl.textContent = '+63 ' + contactInput.value.trim();
+            if (emailEl) emailEl.textContent = emailInput.value.trim();
+            if (locationEl) locationEl.textContent = address || '—';
+        },
+        defaultSubtitle: 'Complete the form below to join the FarmEZ labor network',
+        documentsSubtitle: 'Upload your ID and farm supporting documents to complete registration',
+        onVerified: function () {
+            try { sessionStorage.setItem('farmez_client_otp_verified', '1'); } catch (e) {}
+        }
+    });
+</script>
+<script src="js/registration-terms.js"></script>
+<script>
+    initRegistrationTerms('client');
+</script>
+<script>
+    document.getElementById('residentialAddress')?.addEventListener('input', () => {
+        document.getElementById('addressError')?.classList.remove('show');
+    });
+    document.getElementById('selfieUpload')?.addEventListener('change', () => {
+        const file = document.getElementById('selfieUpload').files[0];
+        const name = document.getElementById('selfieFileName');
+        if (name) name.textContent = file ? file.name : 'No file chosen';
+    });
+    (function setupTitleUpload() {
+        const titleInput = document.getElementById('titleUpload');
+        const titleArea = document.getElementById('titleUploadArea');
+        const titleName = document.getElementById('titleFileName');
+        const titleError = document.getElementById('titleError');
+        if (!titleInput || !titleArea) return;
+
+        function applyTitleFile(file) {
+            if (isAllowedUploadFile(file)) {
+                if (titleName) {
+                    titleName.innerText = `✅ ${file.name}`;
+                    titleName.style.color = '#1f7b3e';
+                }
+                titleError?.classList.remove('show');
+                return true;
+            }
+            if (titleName) {
+                titleName.innerText = '❌ Invalid file (use PDF, PNG, JPG, max 5MB)';
+                titleName.style.color = '#d9534f';
+            }
+            titleInput.value = '';
+            titleError?.classList.add('show');
+            return false;
+        }
+
+        titleInput.addEventListener('change', () => {
+            if (titleInput.files.length > 0) applyTitleFile(titleInput.files[0]);
+            else if (titleName) {
+                titleName.innerText = 'No file chosen';
+                titleName.style.color = '#6b8c7a';
+            }
+        });
+        titleArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            titleArea.style.borderColor = '#1f7b3e';
+            titleArea.style.background = '#eef6ea';
+        });
+        titleArea.addEventListener('dragleave', () => {
+            titleArea.style.borderColor = '#c2dbc8';
+            titleArea.style.background = '#fbfef9';
+        });
+        titleArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            titleArea.style.borderColor = '#c2dbc8';
+            titleArea.style.background = '#fbfef9';
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                assignFileToInput(titleInput, files[0]);
+                applyTitleFile(files[0]);
+            }
+        });
+    })();
+</script>
+</body>
+</html>

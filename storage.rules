@@ -1,0 +1,26 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    function isAdmin() {
+      return request.auth != null
+        && firestore.exists(/databases/(default)/documents/admins/$(request.auth.uid));
+    }
+
+    function allowedUpload() {
+      return request.resource.size < 5 * 1024 * 1024
+        && request.resource.contentType.matches('image/.*|application/pdf');
+    }
+
+    // Path: clients/{folder}/{uid}/{file} and agencies/{folder}/{uid}/{file}
+    match /{role}/{folder}/{userId}/{fileName} {
+      allow read: if request.auth != null
+        && (request.auth.uid == userId || isAdmin());
+      allow create: if request.auth != null
+        && request.auth.uid == userId
+        && (role == 'clients' || role == 'agencies')
+        && allowedUpload();
+      allow update, delete: if request.auth != null
+        && (request.auth.uid == userId || isAdmin());
+    }
+  }
+}

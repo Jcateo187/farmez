@@ -1,0 +1,13 @@
+# FarmEZ — Apache helpers (XAMPP)
+DirectoryIndex index.html index.php
+
+# Placeholder URL "..." from docs was sometimes opened literally → 403
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteRule ^\.\.\.?$ index.html [R=302,L]
+
+  # Beta: MySQL APIs, diagnostics, and unfinished roles are not part of the tester path.
+  RewriteRule ^api/ - [F,L]
+  RewriteRule ^(firebase-test|firebase-diagnose|firebase-seed|matching-test|laborer|field_manager|farmez-loginregister)\.html$ - [F,L]
+  RewriteRule ^(db_check|check_schema|check_fk_schema|migrate|migrate_posting|test_login|test_db|test_full|test_register_api)\.php$ - [F,L]
+</IfModule>

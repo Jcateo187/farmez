@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <!-- CSP removed for Firebase compatibility -->
+    <title>FarmEZ | Agency Login</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="css/auth-portal.css?v=20261028bc">
+</head>
+<body class="auth-portal auth-scroll">
+
+<header class="reg-home-header">
+    <a href="index.html" class="brand" aria-label="FarmEZ home">
+        <div class="brand-icon"><i class="fas fa-leaf"></i></div>
+        <div class="brand-name">Farm<span>EZ</span></div>
+    </a>
+</header>
+
+<div class="auth-shell">
+    <div class="auth-card">
+        <div class="auth-title">Agency Login</div>
+        <div class="auth-sub">Enter your credentials to access the labor management dashboard</div>
+
+        <form id="loginForm">
+            <div class="form-group">
+                <label><i class="fas fa-envelope"></i> Agency Email Address</label>
+                <input type="email" id="agencyEmail" placeholder="name@agency.com" autocomplete="username">
+                <div class="error-msg" id="emailError">Please enter a valid email address</div>
+            </div>
+            <div class="form-group">
+                <label><i class="fas fa-lock"></i> Password</label>
+                <input type="password" id="agencyPassword" placeholder="Enter your password" autocomplete="current-password">
+                <div class="error-msg" id="passwordError">Please enter your password</div>
+            </div>
+            <div class="options-row" style="justify-content:flex-end;">
+                <a href="#" class="forgot-link" id="forgotPasswordLink">Forgot Password?</a>
+            </div>
+            <button type="submit" class="auth-btn" id="loginBtn">
+                Sign In to Portal <i class="fas fa-arrow-right"></i>
+            </button>
+        </form>
+
+        <div class="register-link">
+            <p>NEW TO FARMEZ?</p>
+            <a href="#" id="registerAgencyLink">Register Your Agency <i class="fas fa-arrow-right"></i></a>
+        </div>
+
+        <div class="security-footer">
+            <i class="fas fa-shield-alt"></i> Authorized access only. All activity is logged and monitored.
+        </div>
+    </div>
+
+    <a href="index.html" class="back-link"><i class="fas fa-arrow-left"></i> Back to FarmEZ Home</a>
+</div>
+
+<script src="js/firebase-shim.js"></script>
+<script type="module" src="js/firebase-api-bridge.js?v=20261007d"></script>
+<script src="js/session-guard.js?v=20261007d"></script>
+<script src="js/account-status.js?v=20261106p"></script>
+<script>FarmEZSession.noteEnded();</script>
+<script>
+    if (typeof isAgencyLoggedIn === 'function' && isAgencyLoggedIn()) {
+        var signedInAgency = typeof parseStoredAgency === 'function' ? parseStoredAgency() : null;
+        var agencyDest = typeof getAgencyDashboardUrl === 'function'
+            ? getAgencyDashboardUrl(signedInAgency && signedInAgency.status, signedInAgency && signedInAgency.is_verified)
+            : 'Agency_Verified_Dashboard.html';
+        window.location.replace(agencyDest);
+    }
+    window.addEventListener('farmez-auth-resume', function () {
+        if (typeof isAgencyLoggedIn !== 'function' || !isAgencyLoggedIn()) return;
+        var resumedAgency = typeof parseStoredAgency === 'function' ? parseStoredAgency() : null;
+        var resumedDest = typeof getAgencyDashboardUrl === 'function'
+            ? getAgencyDashboardUrl(resumedAgency && resumedAgency.status, resumedAgency && resumedAgency.is_verified)
+            : 'Agency_Verified_Dashboard.html';
+        window.location.replace(resumedDest);
+    });
+</script>
+<script>
+    const agencyEmail = document.getElementById('agencyEmail');
+    const agencyPassword = document.getElementById('agencyPassword');
+    const loginBtn = document.getElementById('loginBtn');
+    const loginForm = document.getElementById('loginForm');
+    const emailError = document.getElementById('emailError');
+    const passwordError = document.getElementById('passwordError');
+    const forgotPasswordLink = document.getElementById('forgotPasswordLink');
+    const registerAgencyLink = document.getElementById('registerAgencyLink');
+
+    function showToast(message, isError = false) {
+        const existingToast = document.querySelector('.toast-notification');
+        if (existingToast) existingToast.remove();
+        const toast = document.createElement('div');
+        toast.className = 'toast-notification' + (isError ? ' error' : '');
+        toast.innerHTML = isError ? `<i class="fas fa-exclamation-circle"></i> ${message}` : `<i class="fas fa-check-circle"></i> ${message}`;
+        document.body.appendChild(toast);
+        setTimeout(() => toast.remove(), 3500);
+    }
+
+    function hideErrors() {
+        emailError.classList.remove('show');
+        passwordError.classList.remove('show');
+    }
+
+    function validateLogin() {
+        let isValid = true;
+        hideErrors();
+        const email = agencyEmail.value.trim();
+        if (!email || !/^[^\s@]+@([^\s@]+\.)+[^\s@]+$/.test(email)) {
+            emailError.classList.add('show');
+            isValid = false;
+        }
+        if (!agencyPassword.value) {
+            passwordError.classList.add('show');
+            isValid = false;
+        }
+        return isValid;
+    }
+
+    loginForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (!validateLogin()) return;
+
+        loginBtn.innerHTML = '<i class="fas fa-spinner fa-pulse"></i> Verifying...';
+        loginBtn.disabled = true;
+
+        farmezAPI.login(agencyEmail.value.trim(), agencyPassword.value, 'agency')
+        .then(data => {
+            if (data.success && data.user && data.user.role === 'agency') {
+                persistAgencySession(data.user, agencyEmail.value.trim());
+                try { sessionStorage.setItem('farmez_just_logged_in_agency', '1'); } catch (e) {}
+                const dest = typeof getAgencyDashboardUrl === 'function'
+                  ? getAgencyDashboardUrl(data.user.status, data.user.is_verified)
+                  : 'Agency_Dashboard.html';
+                showToast(dest.indexOf('Verified') !== -1
+                  ? 'Login successful! Opening your agency portal...'
+                  : 'Login successful! Your agency is pending admin verification...');
+                window.location.replace(dest);
+            } else {
+                showToast(data.message || 'Invalid email or password.', true);
+                loginBtn.disabled = false;
+                loginBtn.innerHTML = 'Sign In to Portal <i class="fas fa-arrow-right"></i>';
+            }
+        })
+        .catch((err) => {
+            const msg = (err && err.message) ? err.message : 'Login failed. Please try again.';
+            showToast(msg, true);
+            loginBtn.disabled = false;
+            loginBtn.innerHTML = 'Sign In to Portal <i class="fas fa-arrow-right"></i>';
+        });
+    });
+
+    registerAgencyLink.addEventListener('click', (e) => {
+        e.preventDefault();
+        window.location.href = 'Agency_registration.html';
+    });
+
+    forgotPasswordLink.addEventListener('click', (e) => {
+        e.preventDefault();
+        const email = agencyEmail.value.trim();
+        window.location.href = 'Forgot_Password_Agency.html' + (email ? `?email=${encodeURIComponent(email)}` : '');
+    });
+
+    agencyEmail.addEventListener('input', () => emailError.classList.remove('show'));
+    agencyPassword.addEventListener('input', () => passwordError.classList.remove('show'));
+</script>
+</body>
+</html>
