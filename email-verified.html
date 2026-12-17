@@ -3,27 +3,28 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/svg+xml" href="images/brand/farmez-favicon.svg">
   <title>FarmEZ | Email verified</title>
-  <link rel="stylesheet" href="css/auth-portal.css">
+  <link rel="stylesheet" href="auth/css/auth-portal.css">
 </head>
 <body class="auth-portal">
   <div class="auth-shell">
     <div class="auth-card">
       <h1 style="font-size:1.4rem;color:#143024;margin-bottom:8px;">Email verification</h1>
       <p id="status" style="color:#3d6b4f;line-height:1.5;">Checking your verification link...</p>
-      <p style="margin-top:16px;"><a id="backLink" href="Client_Registration.html" style="color:#1f7b3e;font-weight:700;">Back to registration</a></p>
+      <p style="margin-top:16px;"><a id="backLink" href="client/register.html" style="color:#1f7b3e;font-weight:700;">Back to registration</a></p>
     </div>
   </div>
   <script type="module">
-    import { auth } from "./js/firebase-config.js";
+    import { auth } from "./shared/js/services/firebase-config.js";
     import { applyActionCode } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
 
     const status = document.getElementById("status");
     const params = new URLSearchParams(window.location.search);
     const code = params.get("oobCode");
     const back = document.getElementById("backLink");
-    if (document.referrer.includes("Agency_registration")) {
-      back.href = "Agency_registration.html";
+    if (document.referrer.includes("/agency/")) {
+      back.href = "agency/register.html";
     }
 
     try {

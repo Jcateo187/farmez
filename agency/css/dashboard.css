@@ -1,0 +1,5 @@
+/* Modular stylesheet entry for agency/css/dashboard.css — organized into ./sections/ */
+@import url("./sections/01-base-layout.css");
+@import url("./sections/02-cards-tables.css");
+@import url("./sections/03-requests-workers.css");
+@import url("./sections/04-modals-matching-help.css");

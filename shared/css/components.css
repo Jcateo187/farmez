@@ -1,0 +1,476 @@
+/* ==========================================================================
+   FarmEZ Design System — Component & Interactive Language
+   Unified Buttons, Inputs, Badges, Cards, Brand Lockups, Grids & Empty States.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Display Typography & Brand Lockup Rules
+   -------------------------------------------------------------------------- */
+h1, h2, h3,
+.welcome-area h1,
+.hero h1,
+.hero h2,
+.section-title,
+.fz-header-title,
+.fz-header-context h1,
+.header-title-wrap h1 {
+  font-family: var(--fz-font-display);
+}
+
+.fz-brand-lockup {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  min-width: 96px;
+  user-select: none;
+}
+
+.fz-brand-mark {
+  width: 34px;
+  height: 34px;
+  min-width: 24px;
+  min-height: 24px;
+  display: block;
+  flex-shrink: 0;
+  border-radius: 9px;
+}
+
+.fz-brand-wordmark {
+  font-family: var(--fz-font-display);
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  color: var(--fz-forest);
+}
+
+.fz-brand-wordmark span {
+  color: var(--fz-leaf);
+}
+
+.fz-brand-lockup.is-dark .fz-brand-wordmark {
+  color: #ffffff;
+}
+
+.fz-brand-lockup.is-dark .fz-brand-wordmark span {
+  color: var(--fz-lime);
+}
+
+/* --------------------------------------------------------------------------
+   2. Buttons — Full 6-State Interactive System
+   States: default | hover | active | focus-visible | disabled | is-loading
+   -------------------------------------------------------------------------- */
+.fz-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--fz-space-2);
+  padding: 10px 16px;
+  min-height: 40px;
+  border-radius: var(--fz-radius-md);
+  border: 1px solid transparent;
+  font-family: var(--fz-font);
+  font-size: var(--fz-text-sm);
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+  user-select: none;
+  white-space: nowrap;
+  transition:
+    background var(--fz-dur-fast) var(--fz-ease),
+    border-color var(--fz-dur-fast) var(--fz-ease),
+    color var(--fz-dur-fast) var(--fz-ease),
+    box-shadow var(--fz-dur-base) var(--fz-ease),
+    transform var(--fz-dur-fast) var(--fz-ease);
+}
+
+.fz-btn.is-sm {
+  min-height: 34px;
+  padding: 6px 12px;
+  font-size: var(--fz-text-xs);
+  border-radius: var(--fz-radius-sm);
+}
+
+.fz-btn.is-lg {
+  min-height: 46px;
+  padding: 12px 22px;
+  font-size: var(--fz-text-base);
+}
+
+.fz-btn-primary {
+  background: var(--fz-leaf);
+  color: #ffffff;
+  box-shadow: 0 2px 6px rgba(27, 123, 68, 0.22);
+}
+
+.fz-btn-primary:hover:not(:disabled):not(.is-loading) {
+  background: var(--fz-leaf-hover);
+  box-shadow: 0 4px 12px rgba(27, 123, 68, 0.28);
+}
+
+.fz-btn-secondary {
+  background: var(--fz-surface);
+  color: var(--fz-ink-secondary);
+  border-color: var(--fz-border-strong);
+  box-shadow: var(--fz-shadow-xs);
+}
+
+.fz-btn-secondary:hover:not(:disabled):not(.is-loading) {
+  background: var(--fz-leaf-tint);
+  border-color: var(--fz-leaf);
+  color: var(--fz-pine);
+}
+
+.fz-btn-ghost {
+  background: transparent;
+  color: var(--fz-ink-secondary);
+}
+
+.fz-btn-ghost:hover:not(:disabled):not(.is-loading) {
+  background: var(--fz-surface-hover);
+  color: var(--fz-ink);
+}
+
+.fz-btn-danger {
+  background: var(--fz-danger-solid);
+  color: #ffffff;
+  box-shadow: 0 2px 6px rgba(180, 45, 32, 0.2);
+}
+
+.fz-btn-danger:hover:not(:disabled):not(.is-loading) {
+  background: var(--fz-danger);
+}
+
+/* Tactile press across both new and legacy portal buttons */
+.fz-btn:active:not(:disabled):not(.is-loading),
+.post-job-btn:active:not(:disabled),
+.btn-primary:active:not(:disabled),
+.btn-primary-sm:active:not(:disabled),
+.btn-outline-sm:active:not(:disabled) {
+  transform: translateY(0.5px) scale(0.985);
+}
+
+.fz-btn:focus-visible {
+  outline: none;
+  box-shadow: var(--fz-focus);
+}
+
+.fz-btn-danger:focus-visible {
+  outline: none;
+  box-shadow: var(--fz-focus-danger);
+}
+
+/* Disabled state */
+.fz-btn:disabled,
+.post-job-btn:disabled,
+.btn-primary:disabled,
+.btn-primary-sm:disabled,
+.btn-outline-sm:disabled {
+  opacity: 0.52;
+  cursor: not-allowed;
+  box-shadow: none;
+  transform: none;
+}
+
+/* Loading state with clean inline spinner */
+.fz-btn.is-loading,
+.post-job-btn.is-loading {
+  pointer-events: none;
+  opacity: 0.88;
+}
+
+.fz-btn.is-loading::before,
+.post-job-btn.is-loading::before {
+  content: '';
+  width: 14px;
+  height: 14px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  display: inline-block;
+  animation: fzSpin 0.65s linear infinite;
+}
+
+/* --------------------------------------------------------------------------
+   3. Form Controls & Validation States
+   -------------------------------------------------------------------------- */
+.fz-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.fz-label {
+  font-size: var(--fz-text-xs);
+  font-weight: 700;
+  color: var(--fz-ink-secondary);
+  letter-spacing: 0.01em;
+}
+
+.fz-input,
+.fz-select,
+.fz-textarea {
+  width: 100%;
+  min-height: 40px;
+  padding: 9px 12px;
+  border: 1px solid var(--fz-border-strong);
+  border-radius: var(--fz-radius-md);
+  background: var(--fz-surface);
+  color: var(--fz-ink);
+  font-family: var(--fz-font);
+  font-size: var(--fz-text-sm);
+  line-height: var(--fz-leading-snug);
+  transition:
+    border-color var(--fz-dur-fast) var(--fz-ease),
+    box-shadow var(--fz-dur-base) var(--fz-ease),
+    background var(--fz-dur-fast) var(--fz-ease);
+}
+
+.fz-input::placeholder,
+.fz-textarea::placeholder {
+  color: var(--fz-muted-light);
+}
+
+.fz-input:hover:not(:disabled),
+.fz-select:hover:not(:disabled),
+.fz-textarea:hover:not(:disabled) {
+  border-color: #9cb8a7;
+}
+
+.fz-input:focus,
+.fz-select:focus,
+.fz-textarea:focus {
+  outline: none;
+  border-color: var(--fz-leaf);
+  box-shadow: var(--fz-focus);
+}
+
+.fz-input.is-invalid,
+.fz-select.is-invalid,
+.fz-textarea.is-invalid {
+  border-color: var(--fz-danger);
+  background: #fffafa;
+}
+
+.fz-input.is-invalid:focus,
+.fz-select.is-invalid:focus,
+.fz-textarea.is-invalid:focus {
+  box-shadow: var(--fz-focus-danger);
+}
+
+.fz-input.is-valid,
+.fz-select.is-valid {
+  border-color: var(--fz-success-solid);
+}
+
+.fz-input:disabled,
+.fz-select:disabled,
+.fz-textarea:disabled {
+  background: #eff4f0;
+  color: var(--fz-muted);
+  cursor: not-allowed;
+}
+
+.fz-field-hint {
+  font-size: var(--fz-text-xs);
+  color: var(--fz-muted);
+}
+
+.fz-field-error {
+  font-size: var(--fz-text-xs);
+  font-weight: 600;
+  color: var(--fz-danger);
+}
+
+/* --------------------------------------------------------------------------
+   4. Semantic Badges, Status Dots & Icon Wells
+   -------------------------------------------------------------------------- */
+.fz-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: var(--fz-radius-pill);
+  font-size: var(--fz-text-xs);
+  font-weight: 700;
+  line-height: 1.25;
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+
+.fz-badge.is-success {
+  background: var(--fz-success-bg);
+  color: var(--fz-success);
+  border-color: var(--fz-success-border);
+}
+
+.fz-badge.is-warn {
+  background: var(--fz-warn-bg);
+  color: var(--fz-warn);
+  border-color: var(--fz-warn-border);
+}
+
+.fz-badge.is-danger {
+  background: var(--fz-danger-bg);
+  color: var(--fz-danger);
+  border-color: var(--fz-danger-border);
+}
+
+.fz-badge.is-info {
+  background: var(--fz-info-bg);
+  color: var(--fz-info);
+  border-color: var(--fz-info-border);
+}
+
+.fz-badge.is-earth {
+  background: var(--fz-earth-soft);
+  color: var(--fz-earth-ink);
+  border-color: var(--fz-earth-border);
+}
+
+.fz-badge.is-neutral {
+  background: #edf2ef;
+  color: var(--fz-ink-secondary);
+  border-color: var(--fz-border-strong);
+}
+
+.fz-status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  flex-shrink: 0;
+}
+
+.fz-icon-box {
+  width: 38px;
+  height: 38px;
+  border-radius: var(--fz-radius-md);
+  background: var(--fz-leaf-soft);
+  color: var(--fz-leaf);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--fz-icon-md);
+  flex-shrink: 0;
+}
+
+/* --------------------------------------------------------------------------
+   5. Cards, Field-Contour Brand Pattern & Spatial Grid Helpers
+   -------------------------------------------------------------------------- */
+.fz-card {
+  background: var(--fz-surface);
+  border: 1px solid var(--fz-border);
+  border-radius: var(--fz-radius-lg);
+  padding: var(--fz-space-5);
+  box-shadow: var(--fz-shadow-xs);
+}
+
+.fz-card-interactive {
+  transition:
+    border-color var(--fz-dur-base) var(--fz-ease),
+    box-shadow var(--fz-dur-base) var(--fz-ease),
+    transform var(--fz-dur-base) var(--fz-ease);
+}
+
+.fz-card-interactive:hover {
+  border-color: var(--fz-border-strong);
+  box-shadow: var(--fz-shadow-sm);
+  transform: translateY(-2px);
+}
+
+.fz-card-pattern {
+  background:
+    var(--fz-field-pattern) right center / 320px auto repeat,
+    linear-gradient(135deg, #0d3a22 0%, #165c34 100%);
+  color: #ffffff;
+  border: 1px solid rgba(200, 230, 181, 0.16);
+}
+
+.fz-stack { display: flex; flex-direction: column; gap: var(--fz-space-4); }
+.fz-cluster { display: flex; flex-wrap: wrap; align-items: center; gap: var(--fz-space-3); }
+.fz-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--fz-space-5); }
+.fz-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--fz-space-5); }
+.fz-grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--fz-space-4); }
+
+@media (max-width: 1024px) {
+  .fz-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fz-grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 640px) {
+  .fz-grid-2,
+  .fz-grid-3,
+  .fz-grid-4 {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   6. Empty State Spot Component
+   -------------------------------------------------------------------------- */
+.fz-empty-state {
+  text-align: center;
+  padding: var(--fz-space-10) var(--fz-space-6);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--fz-space-3);
+}
+
+.fz-empty-art {
+  width: 84px;
+  height: 84px;
+  border-radius: 22px;
+  background: var(--fz-leaf-tint);
+  border: 1px solid var(--fz-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.fz-empty-art svg {
+  width: 52px;
+  height: 52px;
+}
+
+.fz-empty-title {
+  font-family: var(--fz-font-display);
+  font-size: var(--fz-text-md);
+  font-weight: 700;
+  color: var(--fz-ink);
+  margin: 0;
+}
+
+.fz-empty-body {
+  font-size: var(--fz-text-sm);
+  color: var(--fz-muted);
+  max-width: 400px;
+  line-height: var(--fz-leading-normal);
+  margin: 0;
+}
+
+.fz-empty-actions {
+  margin-top: var(--fz-space-2);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--fz-space-2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fz-btn,
+  .fz-card-interactive,
+  .fz-input,
+  .fz-select,
+  .fz-textarea {
+    transition: none;
+  }
+  .fz-btn.is-loading::before,
+  .post-job-btn.is-loading::before {
+    animation-duration: 1.6s;
+  }
+}

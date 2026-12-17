@@ -1,0 +1,298 @@
+/* ==========================================================================
+   FarmEZ Spotify Midnight Glass — Overlays, Modals, Sheets & Popovers
+   Covers all modal backdrops, review dialogs, payment/settlement/scale sheets,
+   notification & action dropdowns, autocomplete menus, and SweetAlert2.
+   ========================================================================== */
+
+/* 1. Modal & Overlay Backdrops */
+body[data-portal-role] .modal,
+body[data-portal-role] .review-overlay,
+body[data-portal-role] .idle-overlay,
+body[data-portal-role] .swal2-container.swal2-backdrop-show {
+  background: rgba(3, 9, 7, 0.72) !important;
+  backdrop-filter: blur(12px) saturate(140%) !important;
+  -webkit-backdrop-filter: blur(12px) saturate(140%) !important;
+}
+
+/* 2. Frosted Glass Modal Dialogs, Cards & Sheets */
+body[data-portal-role] .modal-content,
+body[data-portal-role] .modal-content.crew-match-sheet,
+body[data-portal-role] .modal-content.confirm-sheet,
+body[data-portal-role] .review-dialog,
+body[data-portal-role] .idle-card,
+body[data-portal-role] .pay-phone,
+body[data-portal-role] .settle-card,
+body[data-portal-role] .scale-sheet,
+body[data-portal-role] .swal2-popup {
+  background:
+    linear-gradient(155deg, rgba(255, 255, 255, 0.085) 0%, rgba(255, 255, 255, 0.02) 45%, transparent 100%),
+    rgba(11, 23, 19, 0.92) !important;
+  backdrop-filter: blur(28px) saturate(175%) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(175%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  border-radius: 22px !important;
+  color: #f4faf7 !important;
+  box-shadow: 0 32px 72px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
+}
+
+body[data-portal-role] .modal-header,
+body[data-portal-role] .review-header,
+body[data-portal-role] .confirm-sheet-top,
+body[data-portal-role] .crew-match-sheet-top,
+body[data-portal-role] .pay-top {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
+  color: #f4faf7 !important;
+}
+
+body[data-portal-role] .modal-footer,
+body[data-portal-role] .review-footer,
+body[data-portal-role] .crew-match-sheet-actions,
+body[data-portal-role] .request-detail-actions {
+  border-top: 1px solid rgba(255, 255, 255, 0.1) !important;
+  background: transparent !important;
+}
+
+body[data-portal-role] .modal-content h2,
+body[data-portal-role] .modal-content h3,
+body[data-portal-role] .modal-content h4,
+body[data-portal-role] .review-dialog h2,
+body[data-portal-role] .review-dialog h3,
+body[data-portal-role] .review-dialog h4,
+body[data-portal-role] .pay-phone h2,
+body[data-portal-role] .pay-phone h3,
+body[data-portal-role] .settle-card h2,
+body[data-portal-role] .settle-card h3 {
+  color: #f4faf7 !important;
+}
+
+body[data-portal-role] .modal-content p,
+body[data-portal-role] .review-dialog p,
+body[data-portal-role] .pay-lead,
+body[data-portal-role] .settle-sub,
+body[data-portal-role] .idle-card p {
+  color: rgba(196, 224, 210, 0.8) !important;
+}
+
+/* Modal Close Buttons */
+body[data-portal-role] .review-close-btn,
+body[data-portal-role] .modal-close,
+body[data-portal-role] .close-modal,
+body[data-portal-role] #closeMatchResultsBtn,
+body[data-portal-role] #closeAgencyMatchResultsBtn,
+body[data-portal-role] #closeAddWorkerModal,
+body[data-portal-role] .pay-top button,
+body[data-portal-role] .settle-close {
+  background: rgba(255, 255, 255, 0.08) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  color: #eaf7f0 !important;
+  border-radius: 10px !important;
+}
+
+body[data-portal-role] .review-close-btn:hover,
+body[data-portal-role] .modal-close:hover,
+body[data-portal-role] #closeMatchResultsBtn:hover,
+body[data-portal-role] #closeAgencyMatchResultsBtn:hover,
+body[data-portal-role] .pay-top button:hover,
+body[data-portal-role] .settle-close:hover {
+  background: rgba(29, 185, 84, 0.2) !important;
+  border-color: rgba(30, 215, 96, 0.42) !important;
+  color: #ffffff !important;
+}
+
+/* 3. Payment, Settlement, Scale & Job Detail Modal Inner Cards */
+body[data-portal-role] .settle-sheet,
+body[data-portal-role] .pay-amount-card,
+body[data-portal-role] .pay-lines,
+body[data-portal-role] .scale-card,
+body[data-portal-role] .scale-item,
+body[data-portal-role] .crew-match-job,
+body[data-portal-role] .request-detail-grid,
+body[data-portal-role] .doc-block,
+body[data-portal-role] .doc-preview-wrap,
+body[data-portal-role] .admin-chat-block {
+  background: rgba(255, 255, 255, 0.045) !important;
+  border: 1px solid rgba(255, 255, 255, 0.11) !important;
+  border-radius: 14px !important;
+  color: #eaf7f0 !important;
+}
+
+body[data-portal-role] .settle-method,
+body[data-portal-role] .pay-method,
+body[data-portal-role] .decline-option {
+  background: rgba(255, 255, 255, 0.05) !important;
+  border: 1px solid rgba(255, 255, 255, 0.13) !important;
+  border-radius: 14px !important;
+  color: #f4faf7 !important;
+}
+
+body[data-portal-role] .settle-method:hover,
+body[data-portal-role] .pay-method:hover,
+body[data-portal-role] .decline-option:hover,
+body[data-portal-role] .settle-method.is-selected,
+body[data-portal-role] .pay-method.is-selected {
+  background: rgba(29, 185, 84, 0.16) !important;
+  border-color: rgba(30, 215, 96, 0.45) !important;
+}
+
+body[data-portal-role] .settle-agency,
+body[data-portal-role] .pay-check {
+  background: rgba(29, 185, 84, 0.2) !important;
+  border: 1px solid rgba(74, 222, 128, 0.36) !important;
+  color: #86efac !important;
+}
+
+body[data-portal-role] .pay-step span {
+  background: rgba(255, 255, 255, 0.1) !important;
+  color: #d6ede1 !important;
+}
+
+body[data-portal-role] .pay-step.is-current span,
+body[data-portal-role] .pay-step.is-done span {
+  background: linear-gradient(135deg, #1db954, #17a34a) !important;
+  color: #04150a !important;
+}
+
+body[data-portal-role] .pay-steps::before {
+  background: rgba(255, 255, 255, 0.12) !important;
+}
+
+body[data-portal-role] .pay-btn,
+body[data-portal-role] .settle-go {
+  background: linear-gradient(135deg, #1db954, #17a34a) !important;
+  color: #04150a !important;
+  font-weight: 700 !important;
+  border: none !important;
+  border-radius: 999px !important;
+}
+
+body[data-portal-role] .pay-btn-ghost,
+body[data-portal-role] .settle-later {
+  background: rgba(255, 255, 255, 0.07) !important;
+  border: 1px solid rgba(255, 255, 255, 0.15) !important;
+  color: #eaf7f0 !important;
+  border-radius: 999px !important;
+}
+
+body[data-portal-role] .request-detail-grid dt {
+  color: rgba(173, 204, 189, 0.78) !important;
+}
+
+body[data-portal-role] .request-detail-grid dd {
+  color: #f4faf7 !important;
+}
+
+body[data-portal-role] .decline-reason-banner {
+  background: rgba(239, 68, 68, 0.16) !important;
+  border: 1px solid rgba(248, 113, 113, 0.34) !important;
+  color: #fecaca !important;
+}
+
+body[data-portal-role] .admin-chat-bubble.user {
+  background: rgba(255, 255, 255, 0.08) !important;
+  color: #f4faf7 !important;
+}
+
+body[data-portal-role] .admin-chat-bubble.admin {
+  background: rgba(29, 185, 84, 0.22) !important;
+  border: 1px solid rgba(74, 222, 128, 0.34) !important;
+  color: #e6f9ee !important;
+}
+
+body[data-portal-role] .doc-link {
+  color: #4ade80 !important;
+}
+
+/* 4. Dropdown Overlays, Notifications & Autocomplete Menus */
+body[data-portal-role] .notif-dropdown,
+body[data-portal-role] .user-dropdown,
+body[data-portal-role] .action-menu,
+body[data-portal-role] .action-menu-dropdown,
+body[data-portal-role] .action-dropdown,
+body[data-portal-role] .svc-suggestions {
+  background: rgba(10, 21, 17, 0.95) !important;
+  backdrop-filter: blur(24px) saturate(170%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(170%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.15) !important;
+  border-radius: 16px !important;
+  box-shadow: 0 24px 56px rgba(0, 0, 0, 0.6) !important;
+  color: #f4faf7 !important;
+}
+
+body[data-portal-role] .notif-dropdown-head {
+  background: rgba(255, 255, 255, 0.04) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
+  color: #f4faf7 !important;
+}
+
+body[data-portal-role] .notif-mark-all {
+  color: #4ade80 !important;
+  background: transparent !important;
+}
+
+body[data-portal-role] .notif-item {
+  background: transparent !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07) !important;
+  color: #e6f5ed !important;
+}
+
+body[data-portal-role] .notif-item.unread {
+  background: rgba(29, 185, 84, 0.12) !important;
+}
+
+body[data-portal-role] .notif-item:hover,
+body[data-portal-role] .svc-suggestion:hover,
+body[data-portal-role] .svc-suggestion.active,
+body[data-portal-role] .action-menu button:hover,
+body[data-portal-role] .action-menu-dropdown button:hover {
+  background: rgba(30, 215, 96, 0.16) !important;
+  color: #ffffff !important;
+}
+
+body[data-portal-role] .notif-item-icon,
+body[data-portal-role] .svc-suggestion-icon {
+  background: rgba(29, 185, 84, 0.18) !important;
+  color: #4ade80 !important;
+}
+
+body[data-portal-role] .notif-item-icon.job,
+body[data-portal-role] .notif-item-icon.message {
+  background: rgba(56, 189, 248, 0.18) !important;
+  color: #7dd3fc !important;
+}
+
+body[data-portal-role] .notif-item-icon.announcement {
+  background: rgba(248, 113, 113, 0.18) !important;
+  color: #fca5a5 !important;
+}
+
+body[data-portal-role] .action-menu button,
+body[data-portal-role] .action-menu-dropdown button,
+body[data-portal-role] .svc-suggestion {
+  background: transparent !important;
+  color: #eaf7f0 !important;
+}
+
+/* 5. SweetAlert2 Controls */
+body[data-portal-role] .swal2-confirm {
+  background: linear-gradient(135deg, #1db954, #17a34a) !important;
+  color: #04150a !important;
+  font-weight: 700 !important;
+  border-radius: 999px !important;
+}
+
+body[data-portal-role] .swal2-cancel,
+body[data-portal-role] .swal2-deny {
+  background: rgba(255, 255, 255, 0.08) !important;
+  color: #eaf7f0 !important;
+  border: 1px solid rgba(255, 255, 255, 0.15) !important;
+  border-radius: 999px !important;
+}
+
+body[data-portal-role] .swal2-input,
+body[data-portal-role] .swal2-textarea,
+body[data-portal-role] .swal2-select {
+  background: rgba(7, 16, 13, 0.72) !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  color: #f4faf7 !important;
+  border-radius: 12px !important;
+}

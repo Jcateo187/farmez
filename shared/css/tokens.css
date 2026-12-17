@@ -1,0 +1,204 @@
+/* ==========================================================================
+   FarmEZ Design System — Shared Tokens (Single Source of Truth)
+   Covers Color, Typography, Spatial Rhythm, Iconography, Elevation & Motion.
+   ========================================================================== */
+
+:root {
+  /* ------------------------------------------------------------------------
+     1. Brand & Agricultural Accent Palette
+     ------------------------------------------------------------------------ */
+  --fz-forest: #0a3620;        /* Deep Canopy — 13.7:1 on white (AAA) */
+  --fz-pine: #0f4b2b;          /* Pine — 10.1:1 on white (AAA) */
+  --fz-pine-mid: #164028;
+  --fz-pine-deep: #0b2416;     /* Sidebar & auth backdrop anchor */
+  --fz-leaf: #1b7b44;          /* Harvest Leaf primary CTA — 5.2:1 with white text (AA) */
+  --fz-leaf-hover: #146335;    /* Hover state — 7.1:1 with white text (AAA) */
+  --fz-leaf-active: #0f4f2a;   /* Pressed state */
+  --fz-leaf-soft: #e8f5ec;     /* Soft tint pill / icon well */
+  --fz-leaf-tint: #f3faf5;     /* Subtle hover surface */
+  --fz-spring: #2fb360;        /* Accent highlight on dark surfaces */
+  --fz-lime: #c8e6b5;          /* Brand highlight on dark forest surfaces */
+
+  /* Warm agricultural harvest accent */
+  --fz-earth: #c98512;         /* Harvest Gold accent */
+  --fz-earth-soft: #fef6e4;    /* Warm tint well */
+  --fz-earth-border: #f3d79b;
+  --fz-earth-ink: #7a4f06;     /* 7.0:1 on earth-soft (AAA) */
+
+  /* ------------------------------------------------------------------------
+     2. Neutral Surfaces & Hairlines
+     ------------------------------------------------------------------------ */
+  --fz-bg: #f6f8f6;            /* Warm Mist canvas */
+  --fz-surface: #ffffff;
+  --fz-surface-subtle: #f8fbf9;
+  --fz-surface-hover: #f2f8f4;
+  --fz-border: #e2ebe5;
+  --fz-border-strong: #c9d9cf;
+
+  /* ------------------------------------------------------------------------
+     3. Typography Ink Hierarchy (All WCAG AA+ on white & canvas)
+     ------------------------------------------------------------------------ */
+  --fz-ink: #0f2419;           /* 15.1:1 on white (AAA) */
+  --fz-ink-secondary: #2f4b3c; /* 9.4:1 on white (AAA) */
+  --fz-muted: #4e695a;         /* 5.8:1 on white (AA+) */
+  --fz-muted-light: #5f786a;   /* 4.7:1 on white (AA) */
+
+  /* ------------------------------------------------------------------------
+     4. Semantic States (Each with foreground, background, border & solid)
+     ------------------------------------------------------------------------ */
+  --fz-success: #166a3a;
+  --fz-success-solid: #1b7b44;
+  --fz-success-bg: #e8f6ec;
+  --fz-success-border: #b8e2c5;
+
+  --fz-warn: #8c5108;
+  --fz-warn-solid: #d98218;
+  --fz-warn-bg: #fff7e6;
+  --fz-warn-border: #f3d79b;
+
+  --fz-danger: #b42d20;
+  --fz-danger-solid: #c93729;
+  --fz-danger-bg: #fdeeee;
+  --fz-danger-border: #f4beb9;
+
+  --fz-info: #1b56bf;
+  --fz-info-solid: #2563eb;
+  --fz-info-bg: #ebf2ff;
+  --fz-info-border: #bfd6fe;
+
+  /* ------------------------------------------------------------------------
+     5. Typography Pairing & Scale
+     ------------------------------------------------------------------------ */
+  --fz-font-display: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+  --fz-font: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+
+  --fz-text-2xs: 0.6875rem;    /* 11px — table headers, uppercase kickers */
+  --fz-text-xs: 0.75rem;       /* 12px — badges, captions, helper hints */
+  --fz-text-sm: 0.84375rem;    /* 13.5px — dense UI tables, buttons, labels */
+  --fz-text-base: 0.9375rem;   /* 15px — standard body copy */
+  --fz-text-md: 1.0625rem;     /* 17px — card titles, modal headers */
+  --fz-text-lg: 1.25rem;       /* 20px — section headings */
+  --fz-text-xl: 1.5rem;        /* 24px — page titles */
+  --fz-text-2xl: 1.875rem;     /* 30px — KPI hero numbers / sub-hero */
+  --fz-text-display: clamp(2.15rem, 4.4vw, 3.5rem);
+
+  --fz-leading-tight: 1.15;
+  --fz-leading-snug: 1.32;
+  --fz-leading-normal: 1.55;
+  --fz-leading-relaxed: 1.65;
+
+  /* ------------------------------------------------------------------------
+     6. Spatial Rhythm (4px base unit)
+     ------------------------------------------------------------------------ */
+  --fz-space-1: 4px;
+  --fz-space-2: 8px;
+  --fz-space-3: 12px;
+  --fz-space-4: 16px;
+  --fz-space-5: 20px;
+  --fz-space-6: 24px;
+  --fz-space-8: 32px;
+  --fz-space-10: 40px;
+  --fz-space-12: 48px;
+
+  /* ------------------------------------------------------------------------
+     7. Iconography Grid & Corner Geometry
+     ------------------------------------------------------------------------ */
+  --fz-icon-sm: 14px;
+  --fz-icon-md: 16px;
+  --fz-icon-lg: 20px;
+  --fz-icon-xl: 24px;
+
+  --fz-radius-xs: 6px;
+  --fz-radius-sm: 8px;
+  --fz-radius-md: 10px;
+  --fz-radius-lg: 16px;
+  --fz-radius-xl: 20px;
+  --fz-radius-pill: 999px;
+
+  /* ------------------------------------------------------------------------
+     8. Elevation & Shadows
+     ------------------------------------------------------------------------ */
+  --fz-shadow-xs: 0 1px 2px rgba(10, 54, 32, 0.04);
+  --fz-shadow-sm: 0 2px 8px rgba(10, 54, 32, 0.05), 0 1px 2px rgba(10, 54, 32, 0.03);
+  --fz-shadow-md: 0 8px 24px rgba(10, 54, 32, 0.08), 0 2px 6px rgba(10, 54, 32, 0.04);
+  --fz-shadow-lg: 0 18px 44px rgba(10, 54, 32, 0.14);
+
+  /* ------------------------------------------------------------------------
+     9. Layout Metrics, Focus & Motion
+     ------------------------------------------------------------------------ */
+  --fz-sidebar-w: 264px;
+  --fz-sidebar-collapsed: 78px;
+  --fz-header-h: 66px;
+  --fz-content-max: 1440px;
+
+  --fz-focus: 0 0 0 3px rgba(27, 123, 68, 0.24);
+  --fz-focus-danger: 0 0 0 3px rgba(180, 45, 32, 0.2);
+
+  --fz-dur-fast: 120ms;
+  --fz-dur-base: 200ms;
+  --fz-dur-slow: 280ms;
+  --fz-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --fz-ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+
+  /* Subtle organic terraced-field background motif */
+  --fz-field-pattern: url('../../images/brand/field-contour.svg');
+
+  /* Compatibility aliases for Admin & Super Admin views */
+  --forest: var(--fz-forest);
+  --pine: var(--fz-pine);
+  --leaf: var(--fz-leaf);
+  --spring: var(--fz-spring);
+  --lime: var(--fz-leaf-soft);
+  --white: var(--fz-surface);
+  --sage: var(--fz-muted);
+  --mint: var(--fz-bg);
+  --shadow: rgba(10, 54, 32, 0.06);
+  --danger: var(--fz-danger);
+  --success: var(--fz-success);
+  --warning: var(--fz-warn-solid);
+  --sidebar-w: var(--fz-sidebar-w);
+  --sidebar-collapsed: var(--fz-sidebar-collapsed);
+}
+
+/* Shimmer loading skeleton */
+@keyframes fzShimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+@keyframes fzSpin {
+  to { transform: rotate(360deg); }
+}
+
+.fz-skeleton {
+  display: inline-block;
+  min-width: 96px;
+  min-height: 1em;
+  border-radius: var(--fz-radius-sm);
+  background: linear-gradient(90deg, #e8efe9 25%, #f4f8f5 50%, #e8efe9 75%);
+  background-size: 200% 100%;
+  animation: fzShimmer 1.4s ease-in-out infinite;
+  color: transparent !important;
+  user-select: none;
+}
+
+/* Tabular numeral alignment for dense KPIs, rates, counts & tables */
+.fz-num,
+.kpi-value,
+.stat-card strong,
+.an-card strong,
+.deploy-summary-card strong,
+.aw-summary-meta strong {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fz-skeleton {
+    animation: none;
+  }
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+  }
+}

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <link rel="icon" type="image/svg+xml" href="../images/brand/farmez-favicon.svg">
+    <!-- CSP removed for Firebase compatibility -->
+    <title>FarmEZ | Client Login</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../auth/css/auth-portal.css?v=20261028bc">
+    <style>
+        .security-footer {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+    </style>
+</head>
+<body class="auth-portal auth-scroll">
+
+<header class="reg-home-header">
+    <a href="../index.html" class="brand" aria-label="FarmEZ home">
+        <div class="brand-icon"><i class="fas fa-leaf"></i></div>
+        <div class="brand-name">Farm<span>EZ</span></div>
+    </a>
+</header>
+
+<div class="auth-shell">
+    <div class="auth-card">
+        <div class="auth-title">Client Login</div>
+        <div class="auth-sub">Manage your farm labor requests with precision</div>
+
+        <form id="loginForm">
+            <div class="form-group">
+                <label><i class="fas fa-envelope"></i> Client Email</label>
+                <input type="email" id="clientEmail" placeholder="name@company.com" autocomplete="username">
+                <div class="error-msg" id="emailError">Please enter a valid email address</div>
+            </div>
+            <div class="form-group">
+                <label><i class="fas fa-lock"></i> Password</label>
+                <input type="password" id="clientPassword" placeholder="Enter your password" autocomplete="current-password">
+                <div class="error-msg" id="passwordError">Please enter your password</div>
+            </div>
+            <div class="options-row">
+                <div class="checkbox-group">
+                    <input type="checkbox" id="rememberSession">
+                    <label for="rememberSession">Remember this session</label>
+                </div>
+                <a href="#" class="forgot-link" id="forgotPasswordLink">Forgot Password?</a>
+            </div>
+            <button type="submit" class="auth-btn" id="loginBtn">
+                SIGN IN TO PORTAL <i class="fas fa-arrow-right"></i>
+            </button>
+        </form>
+
+        <div class="create-account">
+            <p>New to FarmEZ?</p>
+            <a href="javascript:void(0)" id="createAccountLink" class="create-link">
+                Create Account <i class="fas fa-arrow-right"></i>
+            </a>
+        </div>
+
+        <div class="security-footer">
+            <span><i class="fas fa-shield-alt"></i> Secure login</span>
+            <span><i class="fas fa-lock"></i> Encrypted session</span>
+        </div>
+    </div>
+
+    <a href="../index.html" class="back-link"><i class="fas fa-arrow-left"></i> Back to FarmEZ Home</a>
+</div>
+    <script src="../shared/js/main.js?v=20261217p" data-app-page="client-login"></script>
+</body>
+</html>

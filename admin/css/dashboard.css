@@ -1,0 +1,4 @@
+/* Modular stylesheet entry for admin/css/dashboard.css — organized into ./sections/ */
+@import url("./sections/01-shell-nav.css");
+@import url("./sections/02-cards-tables-modals.css");
+@import url("./sections/03-analytics-platform.css");

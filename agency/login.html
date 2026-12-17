@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <link rel="icon" type="image/svg+xml" href="../images/brand/farmez-favicon.svg">
+    <!-- CSP removed for Firebase compatibility -->
+    <title>FarmEZ | Agency Login</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../auth/css/auth-portal.css?v=20261028bc">
+</head>
+<body class="auth-portal auth-scroll">
+
+<header class="reg-home-header">
+    <a href="../index.html" class="brand" aria-label="FarmEZ home">
+        <div class="brand-icon"><i class="fas fa-leaf"></i></div>
+        <div class="brand-name">Farm<span>EZ</span></div>
+    </a>
+</header>
+
+<div class="auth-shell">
+    <div class="auth-card">
+        <div class="auth-title">Agency Login</div>
+        <div class="auth-sub">Enter your credentials to access the labor management dashboard</div>
+
+        <form id="loginForm">
+            <div class="form-group">
+                <label><i class="fas fa-envelope"></i> Agency Email Address</label>
+                <input type="email" id="agencyEmail" placeholder="name@agency.com" autocomplete="username">
+                <div class="error-msg" id="emailError">Please enter a valid email address</div>
+            </div>
+            <div class="form-group">
+                <label><i class="fas fa-lock"></i> Password</label>
+                <input type="password" id="agencyPassword" placeholder="Enter your password" autocomplete="current-password">
+                <div class="error-msg" id="passwordError">Please enter your password</div>
+            </div>
+            <div class="options-row" style="justify-content:flex-end;">
+                <a href="#" class="forgot-link" id="forgotPasswordLink">Forgot Password?</a>
+            </div>
+            <button type="submit" class="auth-btn" id="loginBtn">
+                Sign In to Portal <i class="fas fa-arrow-right"></i>
+            </button>
+        </form>
+
+        <div class="register-link">
+            <p>NEW TO FARMEZ?</p>
+            <a href="#" id="registerAgencyLink">Register Your Agency <i class="fas fa-arrow-right"></i></a>
+        </div>
+
+        <div class="security-footer">
+            <i class="fas fa-shield-alt"></i> Authorized access only. All activity is logged and monitored.
+        </div>
+    </div>
+
+    <a href="../index.html" class="back-link"><i class="fas fa-arrow-left"></i> Back to FarmEZ Home</a>
+</div>
+    <script src="../shared/js/main.js?v=20261217p" data-app-page="agency-login"></script>
+</body>
+</html>

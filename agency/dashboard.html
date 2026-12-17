@@ -1,0 +1,1429 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <link rel="icon" type="image/svg+xml" href="../images/brand/farmez-favicon.svg">
+    <link rel="stylesheet" href="../shared/css/beta-mobile.css">
+    <link rel="stylesheet" href="css/track-progress.css?v=20261207tp1">
+    <script src="../auth/js/session-guard.js?v=20261217p"></script>
+    <script>FarmEZSession.guard('agency', 'login.html');</script>
+    <title>FarmEZ | Agency Dashboard</title>
+    <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
+    <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    <link rel="modulepreload" href="../shared/js/services/firebase-api-bridge.js?v=20261217s">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/sweetalert2/11.14.5/sweetalert2.all.min.js"></script>
+    <link rel="stylesheet" href="../shared/css/tokens.css?v=20261207ds1">
+    <link rel="stylesheet" href="css/dashboard.css?v=20261207ds1">
+    <link rel="stylesheet" href="../shared/css/dashboard-scale.css?v=20261207ds1">
+    <link rel="stylesheet" href="../shared/css/post-job-page.css?v=20261202a">
+    <link rel="stylesheet" href="../shared/css/dashboard-shell.css?v=20261207ds1">
+    <link rel="stylesheet" href="../shared/css/glass-theme.css?v=20261217t">
+    <link rel="stylesheet" href="../shared/css/glass/01-overlays-modals.css?v=20261217t">
+    <link rel="stylesheet" href="../shared/css/glass/02-forms-cards-views.css?v=20261217t">
+    <link rel="stylesheet" href="../shared/css/skeleton.css?v=20261217t">
+</head>
+
+<body data-portal-role="agency">
+
+    <div id="pageIdleLoader" class="idle-overlay" hidden>
+        <div class="idle-card">
+            <div class="idle-orbit" aria-hidden="true"><i class="fas fa-leaf"></i></div>
+            <p id="pageIdleLoaderText">Please wait while we load job requests…</p>
+            <div class="idle-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+        </div>
+    </div>
+
+    <div class="sidebar" id="sidebar">
+        <button type="button" class="logo-details" id="sidebarLogo" aria-label="Go to dashboard"><img src="../images/brand/farmez-mark.svg" alt="" class="fz-brand-mark" width="34" height="34"><span class="logo_name">FarmEZ</span></button>
+        <ul class="nav-links">
+            <li class="nav-section-label" aria-hidden="true">Overview</li>
+            <li class="active" data-tab="dashboard"><a href="#"><i class="fas fa-chart-line icon"></i><span
+                        class="link_name">Dashboard</span></a></li>
+            <li class="nav-section-label" aria-hidden="true">Operations</li>
+            <li data-tab="clientRequests" id="agencyJobRequestsNavItem"><a href="#"><i
+                        class="fas fa-tasks icon"></i><span class="link_name">Job Requests</span><span
+                        class="nav-red-badge" id="agencyNewRequestsBadge" hidden>0</span></a></li>
+            <li data-tab="myConfirmation"><a href="#"><i class="fas fa-clipboard-check icon"></i><span
+                        class="link_name">My Confirmation</span></a></li>
+            <li data-tab="trackProgress"><a href="#"><i class="fas fa-user-check icon"></i><span class="link_name">Track
+                        Progress</span></a></li>
+            <li class="nav-section-label" aria-hidden="true">Workspace</li>
+            <li data-tab="workerPool"><a href="#"><i class="fas fa-users icon"></i><span class="link_name">Worker
+                        Management</span></a></li>
+            <li data-tab="contracts"><a href="#"><i class="fas fa-file-contract icon"></i><span
+                        class="link_name">Contracts</span></a></li>
+            <li data-tab="messages"><a href="#"><i class="fas fa-comments icon"></i><span
+                        class="link_name">Messages</span></a></li>
+            <li class="nav-section-label" aria-hidden="true">Insights &amp; Support</li>
+            <li data-tab="analytics"><a href="#"><i class="fas fa-chart-bar icon"></i><span
+                        class="link_name">Analytics</span></a></li>
+            <li data-tab="help"><a href="#"><i class="fas fa-question-circle icon"></i><span class="link_name">Help
+                        Center</span></a></li>
+        </ul>
+    </div>
+
+    <section class="home-section">
+        <div class="header">
+            <div class="fz-header-left">
+                <button type="button" class="fz-menu-btn" id="fzMenuToggle" aria-label="Toggle navigation" aria-expanded="true">
+                    <i class="fas fa-bars" aria-hidden="true"></i>
+                </button>
+                <div class="fz-header-context">
+                    <span class="fz-header-eyebrow">Agency Portal</span>
+                    <span class="fz-header-title" id="fzHeaderTitle">Dashboard</span>
+                </div>
+            </div>
+            <div class="header-right">
+                <div class="notif-wrap">
+                    <button type="button" class="notif-bell-btn" id="notifBellBtn" aria-label="Notifications"><i
+                            class="fas fa-bell"></i></button>
+                    <div class="notif-dropdown" id="notifDropdown">
+                        <div class="notif-dropdown-head"><strong>Notifications<span class="notif-count"
+                                    id="notifCountLabel"></span></strong><button type="button" class="notif-mark-all"
+                                id="notifMarkAllBtn">Mark all read</button></div>
+                        <div class="notif-list" id="notifList"></div>
+                    </div>
+                </div>
+                <div class="user-menu" id="userMenu">
+                    <button type="button" class="user-info" id="userInfoBtn" aria-haspopup="true" aria-expanded="false">
+                        <div><span class="user-name" id="userName">Agency</span>
+                            <div class="user-role">Verified Agency</div>
+                        </div>
+                        <div class="user-avatar" id="userAvatar">AG</div>
+                    </button>
+                    <div class="user-dropdown" id="userDropdown">
+                        <button type="button" id="userMenuProfile"><i class="fas fa-building"></i> Agency
+                            Profile</button>
+                        <button type="button" id="userMenuLogout" class="logout-item"><i
+                                class="fas fa-sign-out-alt"></i> Logout</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="dashboard-content" id="mainContent">
+            <!-- Dashboard -->
+            <div id="dashboardView">
+                <div class="dashboard-header-row">
+                    <div class="welcome-area">
+                        <h1>Welcome, <span id="welcomeName">Agency</span></h1>
+                        <p id="welcomeSubtitle">Manage client requests, worker profiles, assignments, and contract
+                            records.</p>
+                    </div>
+                    <button type="button" class="post-job-btn" id="headerAddWorkerBtn"><i class="fas fa-user-plus"></i>
+                        Add Worker Profile</button>
+                </div>
+                <div id="verificationBanner" class="verification-banner banner-verified"></div>
+                <div id="accountPendingPanel" class="account-pending-panel" style="display:none;">
+                    <div class="pending-badge-large" id="statusBadge"><i class="fas fa-clock"></i> Pending Verification
+                    </div>
+                    <div class="rejected-panel" id="rejectedPanel">
+                        <h3><i class="fas fa-redo"></i> Needs Re-submission</h3>
+                        <p><strong>Your agency application was declined.</strong> Please review the reason below, update
+                            your documents, and re-submit.</p>
+                        <div class="rejection-reason-slot"></div>
+                        <form class="resubmit-form" id="agencyResubmitForm">
+                            <div class="form-group"><label for="resubmitIdUpload">Business Permit</label><input
+                                    type="file" id="resubmitIdUpload" accept=".pdf,.jpg,.jpeg,.png" required></div>
+                            <button type="submit" class="post-job-btn" id="agencyResubmitBtn" style="margin-top:8px;"><i
+                                    class="fas fa-upload"></i> Re-submit Documents</button>
+                        </form>
+                    </div>
+                    <div class="failed-panel" id="agencyFailedPanel">
+                        <h3><i class="fas fa-ban"></i> Application Failed</h3>
+                        <p><strong>Your agency application could not be approved after the final review.</strong> Use
+                            the chat below to contact admin.</p>
+                        <div class="rejection-reason-slot"></div>
+                    </div>
+                    <div class="application-chat-panel" id="applicationChatPanel">
+                        <h3><i class="fas fa-comments"></i> Chat with Admin</h3>
+                        <div class="chat-messages" id="applicationChatMessages"
+                            style="max-height:200px;overflow-y:auto;margin:12px 0;"></div>
+                        <form class="chat-form" id="applicationChatForm" style="display:flex;gap:8px;">
+                            <input type="text" id="applicationChatInput" placeholder="Type your message..."
+                                maxlength="2000"
+                                style="flex:1;padding:10px;border:1px solid #e8f0e4;border-radius:10px;">
+                            <button type="submit" id="applicationChatSendBtn" class="post-job-btn"
+                                style="width:auto;padding:10px 16px;"><i class="fas fa-paper-plane"></i></button>
+                        </form>
+                    </div>
+                    <div class="verification-details-columns">
+                        <div class="pending-detail-card">
+                            <div class="card-header">
+                                <h3>Onboarding Progress</h3><i class="fas fa-chart-bar" style="color:#8aa79a;"></i>
+                            </div>
+                            <div class="progress-section">
+                                <div class="progress-label"><span>Verification Progress</span><span
+                                        id="verificationProgressText">50% Complete</span></div>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" id="verificationProgressBar" style="width:50%;"></div>
+                                </div>
+                            </div>
+                            <div class="progress-steps" id="onboardingSteps">
+                                <div class="step-item">
+                                    <div class="step-icon done" id="iconStep1"><i class="fas fa-check"></i></div>
+                                    <div class="step-content">
+                                        <h4>Agency Profile</h4>
+                                        <p>Basic information submitted</p>
+                                    </div>
+                                    <span style="margin-left:auto;color:#1c6e3b;font-size:12px;"
+                                        id="statusStep1">Done</span>
+                                </div>
+                                <div class="step-item">
+                                    <div class="step-icon done" id="iconStep2"><i class="fas fa-check"></i></div>
+                                    <div class="step-content">
+                                        <h4>Document Upload</h4>
+                                        <p>ID and clearance submitted</p>
+                                    </div>
+                                    <span style="margin-left:auto;color:#1c6e3b;font-size:12px;"
+                                        id="statusStep2">Done</span>
+                                </div>
+                                <div class="step-item">
+                                    <div class="step-icon progress" id="iconStep3"><i
+                                            class="fas fa-spinner fa-pulse"></i></div>
+                                    <div class="step-content">
+                                        <h4>Compliance Review</h4>
+                                        <p>Awaiting compliance approval</p>
+                                    </div>
+                                    <span style="margin-left:auto;color:#c97e2a;font-size:12px;" id="statusStep3">In
+                                        Progress</span>
+                                </div>
+                                <div class="step-item">
+                                    <div class="step-icon waiting" id="iconStep4"><i class="fas fa-lock"></i></div>
+                                    <div class="step-content">
+                                        <h4>First Labor Request</h4>
+                                        <p>Accept client requests after verification</p>
+                                    </div>
+                                    <span style="margin-left:auto;color:#8aa79a;font-size:12px;"
+                                        id="statusStep4">Locked</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="pending-detail-card">
+                            <div class="card-header">
+                                <h3>Verification Roadmap</h3>
+                            </div>
+                            <div class="roadmap-item">
+                                <div class="roadmap-icon"><i class="fas fa-file-alt"></i></div>
+                                <div class="roadmap-content">
+                                    <h4>Document Submission</h4>
+                                    <p>Regulatory certifications and insurance records verified.</p>
+                                </div>
+                                <span class="roadmap-status complete"><i class="fas fa-check-circle"></i>
+                                    Verified</span>
+                            </div>
+                            <div class="roadmap-item">
+                                <div class="roadmap-icon"><i class="fas fa-shield-alt"></i></div>
+                                <div class="roadmap-content">
+                                    <h4>Compliance Review</h4>
+                                    <p>Compliance officers are reviewing your operational geography and labor policies.
+                                    </p>
+                                </div>
+                                <span class="roadmap-status pending">⏳ 24–48 hours remaining</span>
+                            </div>
+                            <div class="roadmap-item">
+                                <div class="roadmap-icon"><i class="fas fa-unlock-alt"></i></div>
+                                <div class="roadmap-content">
+                                    <h4>Full Agency Access</h4>
+                                    <p>Worker dispatching, client requests, assignments, and contracts unlock after
+                                        approval.</p>
+                                </div>
+                                <span class="roadmap-status locked"><i class="fas fa-lock"></i> Locked</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div id="dashboardApprovedContent">
+                    <div class="kpi-grid" id="agencyKpiPanel" data-skel-panel="kpi">
+                        <div class="kpi-card">
+                            <div class="kpi-top">
+                                <div class="kpi-icon"><i class="fas fa-inbox"></i></div><span
+                                    class="kpi-badge">New</span>
+                            </div>
+                            <div class="kpi-label">Pending Client Requests</div>
+                            <div class="kpi-value" id="kpiPendingRequests" aria-busy="true"><span class="fz-skel fz-skel-kpi"></span></div>
+                            <div class="kpi-sub">Awaiting review</div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-top">
+                                <div class="kpi-icon"><i class="fas fa-users"></i></div><span
+                                    class="kpi-badge">Pool</span>
+                            </div>
+                            <div class="kpi-label">Available Workers</div>
+                            <div class="kpi-value" id="kpiAvailableWorkers" aria-busy="true"><span class="fz-skel fz-skel-kpi"></span></div>
+                            <div class="kpi-sub">Ready to assign</div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-top">
+                                <div class="kpi-icon"><i class="fas fa-clipboard-check"></i></div><span
+                                    class="kpi-badge">Active</span>
+                            </div>
+                            <div class="kpi-label">Active Assignments</div>
+                            <div class="kpi-value" id="kpiActiveAssignments" aria-busy="true"><span class="fz-skel fz-skel-kpi"></span></div>
+                            <div class="kpi-sub">In progress</div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-top">
+                                <div class="kpi-icon"><i class="fas fa-file-signature"></i></div><span
+                                    class="kpi-badge">Action</span>
+                            </div>
+                            <div class="kpi-label">Contracts Needing Action</div>
+                            <div class="kpi-value" id="kpiContractsAction" aria-busy="true"><span class="fz-skel fz-skel-kpi"></span></div>
+                            <div class="kpi-sub">Upload or review</div>
+                        </div>
+                    </div>
+
+                    <div class="smart-match-grid section-block" id="dashboardSmartMatch">
+                        <div class="chart-card">
+                            <div class="section-head" style="margin-bottom:12px;">
+                                <div>
+                                    <h3>Labor Profile</h3>
+                                    <p>Auto-built from your services and worker skills (crops + livestock).</p>
+                                </div>
+                            </div>
+                            <div id="agencyLaborProfileCard">
+                                <span class="profile-focus-badge" id="agencyProfileFocusBadge"><i
+                                        class="fas fa-seedling"></i> General</span>
+                                <p style="font-size:13px;color:var(--fz-muted);" id="agencyProfileSummary">Complete your profile
+                                    and add workers to generate a labor focus.</p>
+                                <div class="skill-coverage" id="agencySkillCoverage"></div>
+                            </div>
+                        </div>
+
+                        <div class="chart-card">
+                            <div class="chart-header">
+                                <div>
+                                    <h3>Client Request Trend</h3>
+                                    <p id="agencyTrendCaption">Incoming requests for workforce planning</p>
+                                </div>
+                                <select id="agencyTrendPreset" class="kpi-badge" aria-label="Trend lookback">
+                                    <option value="6">Last 6 months</option>
+                                    <option value="12" selected>Last 12 months</option>
+                                    <option value="24">Last 24 months</option>
+                                    <option value="all">All time</option>
+                                </select>
+                            </div>
+                            <div class="chart-frame"><canvas id="agencyTrendChart"></canvas></div>
+                        </div>
+                    </div>
+                    <div class="two-col-dashboard section-block">
+                        <div class="chart-card" id="agencyContractsPreviewCard" data-skel-panel="contracts">
+                            <div class="section-head" style="margin-bottom:12px;">
+                                <div>
+                                    <h3>Contracts Needing Action</h3>
+                                    <p>Jobs that still need a signed scan uploaded after face-to-face signing.</p>
+                                </div>
+                            </div>
+                            <div class="jobs-table-wrap">
+                                <table class="jobs-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Job Title</th>
+                                            <th>Client</th>
+                                            <th>Status</th>
+                                            <th>Uploaded</th>
+                                            <th>Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="dashboardContractsPreview">
+                                        <tr class="fz-skel-row"><td colspan="5"><span class="fz-skel fz-skel-line w-lg"></span></td></tr>
+                                        <tr class="fz-skel-row"><td colspan="5"><span class="fz-skel fz-skel-line w-md"></span></td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <div class="chart-card" id="agencyActivityCard" data-skel-panel="activity">
+                            <div class="section-head" style="margin-bottom:12px;">
+                                <div>
+                                    <h3>Recent Activity</h3>
+                                    <p>Latest updates across your agency operations.</p>
+                                </div>
+                            </div>
+                            <ul class="activity-list" id="recentActivityList">
+                                <li class="fz-skel-list-item"><span class="fz-skel fz-skel-avatar"></span><div class="fz-skel-list-body"><span class="fz-skel fz-skel-line w-lg"></span><span class="fz-skel fz-skel-line w-sm"></span></div></li>
+                                <li class="fz-skel-list-item"><span class="fz-skel fz-skel-avatar"></span><div class="fz-skel-list-body"><span class="fz-skel fz-skel-line w-md"></span><span class="fz-skel fz-skel-line w-xs"></span></div></li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="chart-card section-block fz-card-flush" id="agencyRequestsPreviewCard" data-skel-panel="requests">
+                        <div class="fz-card-head">
+                            <div>
+                                <h3>Recent Job Requests</h3>
+                                <p>Requests from clients who selected your agency.</p>
+                            </div>
+                            <a href="#" id="viewAllRequestsLink" class="fz-card-link">View All <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+                        </div>
+                        <div class="jobs-table-wrap">
+                            <table class="jobs-table">
+                                <thead>
+                                    <tr>
+                                        <th>Client</th>
+                                        <th>Job Title</th>
+                                        <th>Workers</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="dashboardRequestsPreview">
+                                    <tr class="fz-skel-row"><td><span class="fz-skel fz-skel-line w-md"></span></td><td><span class="fz-skel fz-skel-line w-lg"></span></td><td><span class="fz-skel fz-skel-line w-xs"></span></td><td><span class="fz-skel fz-skel-pill"></span></td></tr>
+                                    <tr class="fz-skel-row"><td><span class="fz-skel fz-skel-line w-lg"></span></td><td><span class="fz-skel fz-skel-line w-md"></span></td><td><span class="fz-skel fz-skel-line w-xs"></span></td><td><span class="fz-skel fz-skel-pill"></span></td></tr>
+                                    <tr class="fz-skel-row"><td><span class="fz-skel fz-skel-line w-sm"></span></td><td><span class="fz-skel fz-skel-line w-xl"></span></td><td><span class="fz-skel fz-skel-line w-xs"></span></td><td><span class="fz-skel fz-skel-pill"></span></td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="deploy-summary" aria-label="Deployment summary">
+                        <article class="deploy-summary-card"><span>Deployed workers</span><strong
+                                data-deploy-count="deployed">0</strong></article>
+                        <article class="deploy-summary-card"><span>Active deployments</span><strong
+                                data-deploy-count="active">0</strong></article>
+                        <article class="deploy-summary-card"><span>Completed jobs</span><strong
+                                data-deploy-count="completed">0</strong></article>
+                    </div>
+                    <div class="chart-card section-block fz-card-flush" id="agencyAssignmentsPreviewCard" data-skel-panel="assignments">
+                        <div class="fz-card-head">
+                            <div>
+                                <h3>Active Assignments</h3>
+                                <p>Workers currently deployed to client farms.</p>
+                            </div>
+                            <a href="#" id="viewAllAssignmentsLink" class="fz-card-link">View All <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+                        </div>
+                        <div class="jobs-table-wrap">
+                            <table class="jobs-table">
+                                <thead>
+                                    <tr>
+                                        <th>Job Title</th>
+                                        <th>Client</th>
+                                        <th>Workers</th>
+                                        <th>Location</th>
+                                        <th>Status</th>
+                                        <th>Start</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="dashboardAssignmentsPreview"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="footer-bar">
+                        <span>© FarmEZ 2026 — Verified Agency Portal</span>
+                        <span><i class="fas fa-headset"></i> Agency Support: 1-800-AGRI-PRO</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Profile -->
+            <div id="profileView" style="display:none;">
+                <div class="dashboard-header-row">
+                    <div class="welcome-area">
+                        <h1>Agency Profile & Verification</h1>
+                        <p>Complete your profile and service areas for better client matching.</p>
+                    </div>
+                </div>
+                <div class="profile-card">
+                    <div class="profile-avatar-large" id="profileAvatar"><i class="fas fa-building"></i></div>
+                    <form id="agencyProfileForm">
+                        <div class="form-row">
+                            <div class="form-group"><label>Agency Name</label><input type="text" id="agencyName"
+                                    required></div>
+                            <div class="form-group"><label>Representative Name</label><input type="text" id="repName"
+                                    required></div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group"><label>Phone Number</label><input type="text" id="agencyPhone">
+                            </div>
+                            <div class="form-group"><label>Email</label><input type="email" id="agencyEmail"></div>
+                        </div>
+                        <div class="form-group">
+                            <label>Service Area / Location</label>
+                            <div class="tag-group" id="serviceAreaTags"></div>
+                            <select id="locationPicker" style="margin-top:10px">
+                                <option value="">Add service area…</option>
+                            </select>
+                        </div>
+                        <div class="form-group"><label>Verification Status</label><input type="text"
+                                id="verifStatusDisplay" disabled></div>
+                        <div id="adminProfileNotice" class="admin-profile-notice" hidden>
+                            <i class="fas fa-user-shield" aria-hidden="true"></i>
+                            <div>
+                                <strong>Message from Admin</strong>
+                                <p>Please fill in Years in Service and Agency Description. Clients look at these details
+                                    when choosing an agency, so completing them helps you attract potential clients.</p>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group"><label>Years in Service</label><input type="number"
+                                    id="yearsService" min="0"></div>
+                            <div class="form-group"><label>Provider transactions</label><input type="number"
+                                    id="providerTransactions" min="0" placeholder="Completed jobs with clients"></div>
+                            <div class="form-group">
+                                <label>Daily Rate Range (₱ PHP)</label>
+                                <div class="rate-range-inline">
+                                    <input type="number" id="rateMin" placeholder="Minimum 450" min="450" step="1"
+                                        value="450">
+                                    <span class="rate-range-sep" aria-hidden="true">—</span>
+                                    <input type="number" id="rateMax" placeholder="No maximum" min="450" step="1"
+                                        value="500">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-group"><label>Services Offered</label>
+                            <div class="skill-tags-wrap" id="servicesTags"></div>
+                        </div>
+                        <div class="form-group"><label>Specializations</label><input type="text" id="specializations"
+                                placeholder="e.g., Sugarcane, rice, corn operations"></div>
+                        <div class="form-group"><label>Agency Description</label><textarea id="agencyDescription"
+                                rows="3"></textarea></div>
+                        <div class="form-group"><label>Office address (for in-person payment)</label><input type="text"
+                                id="officeAddress" placeholder="Where clients can pay you in person"></div>
+                        <div class="form-group"><label>Payment visit hours / notes</label><textarea id="payoutNotes"
+                                rows="2"
+                                placeholder="e.g., Weekdays 9am–5pm; bring cash or show GCash transfer"></textarea>
+                        </div>
+                        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+                            <button type="button" id="editAgencyProfileBtn" class="btn-primary-modal"
+                                style="width:auto;padding:12px 28px;"><i class="fas fa-edit"></i> Edit Profile</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Client Requests -->
+            <div id="clientRequestsView" style="display:none;">
+                <div class="dashboard-header-row">
+                    <div class="welcome-area">
+                        <h1>Job Requests</h1>
+                        <p>Review incoming jobs with no six-month cutoff — use the lookback filter to plan workforce
+                            sourcing months ahead. After the client confirms, deploy matched workers. Sign contracts
+                            face to face, then upload the signed scan in Contract Vault.</p>
+                    </div>
+                </div>
+                <div class="status-filter-bar" id="requestStatusFilters">
+                    <button type="button" class="status-filter active" data-filter="all">All</button>
+                    <button type="button" class="status-filter" data-filter="new">New</button>
+                    <button type="button" class="status-filter" data-filter="pending">Pending</button>
+                    <button type="button" class="status-filter" data-filter="accepted">Accepted</button>
+                    <button type="button" class="status-filter" data-filter="in progress">Active</button>
+                    <button type="button" class="status-filter" data-filter="completed">Completed</button>
+                    <button type="button" class="status-filter" data-filter="rejected">Rejected</button>
+                </div>
+                <div id="clientRequestsFilterMount"></div>
+                <div class="chart-card" style="padding:0;overflow:hidden;">
+                    <div class="jobs-table-wrap">
+                        <table class="jobs-table" id="clientRequestsTable">
+                            <thead>
+                                <tr>
+                                    <th>Request ID</th>
+                                    <th>Client</th>
+                                    <th>Job Title</th>
+                                    <th>Work Type</th>
+                                    <th>Location</th>
+                                    <th>Workers</th>
+                                    <th>Daily Rate</th>
+                                    <th>Start date</th>
+                                    <th>End date</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                    <div class="jp-pagination" id="clientRequestsPagination" hidden></div>
+                </div>
+            </div>
+
+            <div id="myConfirmationView" style="display:none;">
+                <div id="confirmationListPane">
+                    <div class="dashboard-header-row">
+                        <div class="welcome-area">
+                            <h1>My Confirmation</h1>
+                            <p>All shows every client request here. Pending is still waiting. Confirm is the requests
+                                the client has already confirmed.</p>
+                        </div>
+                    </div>
+                    <div class="status-filters" id="confirmationFilters"
+                        style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+                        <button type="button" class="status-filter" data-confirmation="all">All</button>
+                        <button type="button" class="status-filter active" data-confirmation="pending">Pending</button>
+                        <button type="button" class="status-filter" data-confirmation="confirmed">Confirm</button>
+                    </div>
+                    <div class="chart-card" style="padding:0;overflow:hidden;">
+                        <div class="jobs-table-wrap">
+                            <table class="jobs-table">
+                                <thead>
+                                    <tr>
+                                        <th>Job</th>
+                                        <th>Client</th>
+                                        <th>Workers</th>
+                                        <th>Daily Salary</th>
+                                        <th>Total</th>
+                                        <th>Status</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="myConfirmationBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <div id="confirmationDetailPane" hidden>
+                    <button type="button" id="confirmationBackBtn" class="confirm-back"><i
+                            class="fas fa-arrow-left"></i> Back</button>
+                    <div id="confirmationDetailBody"></div>
+                </div>
+            </div>
+
+            <!-- Worker Management -->
+            <div id="workerPoolView" style="display:none;">
+                <div class="dashboard-header-row">
+                    <div class="welcome-area">
+                        <h1>Worker Management</h1>
+                        <p>Add one worker at a time, with their own number, address, skills, and years of experience.
+                            Change each person’s status when they are available, off for the day, or inactive.</p>
+                    </div>
+                    <div class="header-actions">
+                        <button type="button" class="post-job-btn" id="addWorkerBtn"><i class="fas fa-user-plus"></i>
+                            Add Worker Profile</button>
+                    </div>
+                </div>
+                <div id="workerProfileReminder" class="worker-profile-reminder" hidden>
+                    <div class="worker-profile-reminder-copy">
+                        <strong><i class="fas fa-bell"></i> Reminder: review worker profiles</strong>
+                        <p>Update skills, contact, experience, and status regularly so FarmEZ matching uses current
+                            data.</p>
+                    </div>
+                    <div class="worker-profile-reminder-actions">
+                        <button type="button" class="btn-outline-sm" id="workerProfileReminderLater">Remind me
+                            later</button>
+                        <button type="button" class="btn-primary-sm" id="workerProfileReminderDone">Mark profiles
+                            reviewed</button>
+                    </div>
+                </div>
+                <div class="worker-status-summary" id="workerStatusSummary" aria-label="Worker status counts">
+                    <article class="worker-status-card is-total"><span>Total workers</span><strong
+                            id="workerCountTotal">0</strong></article>
+                    <article class="worker-status-card is-available"><span>Available</span><strong
+                            id="workerCountAvailable">0</strong></article>
+                    <article class="worker-status-card is-deployed"><span>Deployed</span><strong
+                            id="workerCountDeployed">0</strong></article>
+                    <article class="worker-status-card is-unavailable"><span>Unavailable</span><strong
+                            id="workerCountUnavailable">0</strong></article>
+                    <article class="worker-status-card is-inactive"><span>Inactive</span><strong
+                            id="workerCountInactive">0</strong></article>
+                </div>
+                <div class="status-filters" id="workerStatusFilters"
+                    style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+                    <button type="button" class="status-filter active" data-worker-status="all">All <em
+                            id="workerFilterCountAll">0</em></button>
+                    <button type="button" class="status-filter" data-worker-status="Available">Available <em
+                            id="workerFilterCountAvailable">0</em></button>
+                    <button type="button" class="status-filter" data-worker-status="Deployed">Deployed <em
+                            id="workerFilterCountDeployed">0</em></button>
+                    <button type="button" class="status-filter" data-worker-status="Unavailable">Unavailable <em
+                            id="workerFilterCountUnavailable">0</em></button>
+                    <button type="button" class="status-filter" data-worker-status="Inactive">Inactive <em
+                            id="workerFilterCountInactive">0</em></button>
+                </div>
+                <div id="workerPoolFilterMount"></div>
+                <div class="chart-card" style="padding:0;overflow:hidden;">
+                    <div class="jobs-table-wrap">
+                        <table class="jobs-table" id="workerPoolTable">
+                            <thead>
+                                <tr>
+                                    <th>Worker ID</th>
+                                    <th>Full Name</th>
+                                    <th>Gender</th>
+                                    <th>Contact</th>
+                                    <th>Skills</th>
+                                    <th>Experience</th>
+                                    <th>Status</th>
+                                    <th>Deployment</th>
+                                </tr>
+                            </thead>
+                            <tbody id="workerPoolBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div id="assignmentsView" style="display:none;"></div>
+
+            <!-- Track Progress (Client-Set Daily Attendance & Deployed Workers) -->
+            <div id="trackProgressView" style="display:none;">
+                <div id="tpMainScreen">
+                    <div class="dashboard-header-row">
+                        <div class="welcome-area">
+                            <div class="tp-header-title">
+                                <span class="tp-header-icon" aria-hidden="true"><i class="fas fa-user-check"></i></span>
+                                <h1>Track Progress</h1>
+                            </div>
+                            <p>Monitor deployed job posts, assigned workers, and daily attendance (Present, Late, or
+                                Absent) recorded by each client.</p>
+                        </div>
+                    </div>
+
+                    <div class="tp-summary-grid" aria-label="Daily client attendance summary">
+                        <article class="tp-summary-card">
+                            <span class="tp-kpi-icon is-forest"><i class="fas fa-briefcase"></i></span>
+                            <div class="tp-summary-meta"><span>Deployed Jobs</span><strong id="tpCountJobs">0</strong>
+                            </div>
+                        </article>
+                        <article class="tp-summary-card">
+                            <span class="tp-kpi-icon is-present"><i class="fas fa-check-circle"></i></span>
+                            <div class="tp-summary-meta"><span>Present</span><strong id="tpCountPresent">0</strong>
+                            </div>
+                        </article>
+                        <article class="tp-summary-card">
+                            <span class="tp-kpi-icon is-late"><i class="fas fa-clock"></i></span>
+                            <div class="tp-summary-meta"><span>Late</span><strong id="tpCountLate">0</strong></div>
+                        </article>
+                        <article class="tp-summary-card">
+                            <span class="tp-kpi-icon is-absent"><i class="fas fa-times-circle"></i></span>
+                            <div class="tp-summary-meta"><span>Absent</span><strong id="tpCountAbsent">0</strong></div>
+                        </article>
+                        <article class="tp-summary-card">
+                            <span class="tp-kpi-icon is-muted"><i class="fas fa-minus-circle"></i></span>
+                            <div class="tp-summary-meta"><span>Unmarked</span><strong id="tpCountUnmarked">0</strong>
+                            </div>
+                        </article>
+                    </div>
+
+                    <div class="tp-toolbar" aria-label="Filter deployed jobs and daily attendance">
+                        <div class="tp-top-row">
+                            <div class="tp-search-box">
+                                <i class="fas fa-search" aria-hidden="true"></i>
+                                <input type="search" id="tpSearchInput" class="tp-search-input"
+                                    placeholder="Search job title, client name, worker name, or farm…"
+                                    autocomplete="off">
+                                <button type="button" id="tpSearchClear" class="tp-search-clear" title="Clear search"
+                                    aria-label="Clear search" hidden><i class="fas fa-times"></i></button>
+                            </div>
+                            <div class="tp-date-picker-group">
+                                <span class="tp-date-label"><i class="fas fa-calendar-day"></i> Day:</span>
+                                <button type="button" class="tp-date-nav-btn" data-tp-date-prev="1"
+                                    title="Previous day"><i class="fas fa-chevron-left"></i></button>
+                                <input type="date" id="tpWorkDateInput" class="tp-date-input"
+                                    aria-label="Select work date">
+                                <button type="button" class="tp-date-nav-btn" data-tp-date-next="1" title="Next day"><i
+                                        class="fas fa-chevron-right"></i></button>
+                                <button type="button" class="tp-btn is-compact" data-tp-date-today="1">Today</button>
+                            </div>
+                            <button type="button" id="tpDateSortBtn" class="tp-btn" data-tp-toggle-date-sort="1"
+                                title="Toggle Newest to Oldest / Oldest to Newest">
+                                <i class="fas fa-sort-amount-down"></i> New → Old
+                            </button>
+                            <button type="button" class="tp-btn" data-tp-refresh="1"
+                                title="Sync latest client updates from database">
+                                <i class="fas fa-sync-alt"></i> Refresh
+                            </button>
+                        </div>
+                        <div class="tp-filter-row">
+                            <div class="tp-chips" role="group" aria-label="Filter by client attendance">
+                                <button type="button" class="tp-chip is-active" data-tp-att-filter="all">
+                                    <i class="fas fa-layer-group"></i> All <span class="tp-chip-count">0</span>
+                                </button>
+                                <button type="button" class="tp-chip" data-tp-att-filter="present">
+                                    <i class="fas fa-check-circle"></i> Present <span class="tp-chip-count">0</span>
+                                </button>
+                                <button type="button" class="tp-chip" data-tp-att-filter="late">
+                                    <i class="fas fa-clock"></i> Late <span class="tp-chip-count">0</span>
+                                </button>
+                                <button type="button" class="tp-chip" data-tp-att-filter="absent">
+                                    <i class="fas fa-times-circle"></i> Absent <span class="tp-chip-count">0</span>
+                                </button>
+                                <button type="button" class="tp-chip" data-tp-att-filter="unmarked">
+                                    <i class="fas fa-minus-circle"></i> Unmarked <span class="tp-chip-count">0</span>
+                                </button>
+                            </div>
+                            <span id="tpResultHint" class="tp-result-hint"></span>
+                        </div>
+                    </div>
+
+                    <section class="tp-jobs-wrap" aria-label="Deployed jobs progress list">
+                        <div class="tp-jobs-head">
+                            <div>
+                                <h3><i class="fas fa-briefcase" style="color:#1f7b3e;"></i> Deployed Jobs &amp; Client
+                                    Attendance <span id="tpJobsListCount" class="tp-att-pill is-present"
+                                        style="margin-left:4px;">0</span></h3>
+                                <p>Click any job row to inspect every deployed worker’s Present / Late / Absent status,
+                                    Clock In/Out times, and daily history.</p>
+                            </div>
+                        </div>
+                        <div id="tpJobsListMount"></div>
+                    </section>
+                </div>
+
+                <!-- Dedicated Job Detail Sub-Screen -->
+                <div id="tpDetailScreen" class="tp-detail-screen" hidden></div>
+            </div>
+
+            <!-- Contracts -->
+            <div id="contractsView" style="display:none;">
+                <div class="dashboard-header-row">
+                    <div class="welcome-area">
+                        <h1>Contract Vault</h1>
+                        <p>Sign with the client face to face, then upload a photo or PDF of the signed paperwork.
+                            Uploads do not block deploying workers.</p>
+                    </div>
+                    <button type="button" class="post-job-btn" id="uploadContractBtn"><i class="fas fa-upload"></i>
+                        Upload Signed Scan</button>
+                </div>
+                <div class="status-filters" id="contractClientFilters"
+                    style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+                    <button type="button" class="status-filter active" data-contract-scope="active">Active
+                        clients</button>
+                    <button type="button" class="status-filter" data-contract-scope="inactive">Inactive clients</button>
+                </div>
+                <div id="contractsFilterMount"></div>
+                <div class="chart-card" style="padding:0;overflow:hidden;">
+                    <div class="jobs-table-wrap">
+                        <table class="jobs-table" id="contractsTable">
+                            <thead>
+                                <tr>
+                                    <th>With</th>
+                                    <th>Job</th>
+                                    <th>File</th>
+                                    <th>Status</th>
+                                    <th>Source</th>
+                                    <th>Uploaded</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="chart-card" style="padding:0;overflow:hidden;margin-top:20px;">
+                    <div style="padding:20px 20px 0 20px;">
+                        <h3 style="font-weight:700;color:#0f4b2b;">Transaction history</h3>
+                        <p style="font-size:13px;color:#6f9a7c;margin-top:4px;">Client pays FarmEZ (or in person),
+                            uploads proof. You verify once — FarmEZ keeps its fee and your wage share is released with
+                            the receipt.</p>
+                    </div>
+                    <div class="jobs-table-wrap">
+                        <table class="jobs-table" id="paymentHistoryTable">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Job</th>
+                                    <th>Client</th>
+                                    <th>Total</th>
+                                    <th>Your share</th>
+                                    <th>Method</th>
+                                    <th>Status</th>
+                                    <th>Receipt</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Messages -->
+            <div id="messagesView" style="display:none;">
+                <div class="messages-layout ig-inbox">
+                    <aside class="conv-list-panel">
+                        <div class="ig-inbox-head">
+                            <h2>Messages</h2>
+                        </div>
+                        <div id="messagesFilterMount"></div>
+                        <div class="ig-thread-list" id="conversationList"></div>
+                    </aside>
+                    <div class="chat-panel">
+                        <div class="chat-agency-header" id="chatAgencyHeader">
+                            <h3>Your messages</h3>
+                            <p>Select a conversation</p>
+                        </div>
+                        <div class="chat-messages-area" id="chatMessagesArea"></div>
+                        <div class="chat-input-wrap" id="chatInputWrap" style="display:none;">
+                            <div class="chat-offer-row" id="chatSubmitOfferRow" hidden>
+                                <button type="button" class="btn-outline-sm btn-accept" id="chatSubmitOfferBtn"
+                                    data-action="submit-offer">Submit offer</button>
+                            </div>
+                            <div class="chat-input-row">
+                                <input type="text" id="chatMessageInput" placeholder="Message..." maxlength="2000"
+                                    autocomplete="off">
+                                <button type="button" id="chatSendBtn" aria-label="Send"><i
+                                        class="fas fa-paper-plane"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Analytics -->
+            <div id="analyticsView" style="display:none;">
+                <div class="dashboard-header-row">
+                    <div class="welcome-area">
+                        <h1>Analytics</h1>
+                        <p>Descriptive analytics for <strong>your agency operations and workforce</strong> — what is
+                            counted, over which period, and short insights from stored records (requests, contracts,
+                            workers, attendance, and ratings).</p>
+                    </div>
+                </div>
+                <div class="an-range-bar">
+                    <div>
+                        <label for="anRangePreset">Compare period</label>
+                        <select id="anRangePreset">
+                            <option value="all">All time</option>
+                            <option value="7d">Last 7 days</option>
+                            <option value="month">This month</option>
+                            <option value="6m">Last 6 months</option>
+                            <option value="12m">Last 12 months</option>
+                            <option value="24m">Last 24 months</option>
+                            <option value="year">This year</option>
+                            <option value="custom">Custom dates</option>
+                        </select>
+                    </div>
+                    <div id="anRangeCustomWrap" style="display:none; gap:10px;">
+                        <div><label for="anRangeFrom">From</label><input type="date" id="anRangeFrom"></div>
+                        <div><label for="anRangeTo">To</label><input type="date" id="anRangeTo"></div>
+                    </div>
+                    <button type="button" class="btn-outline-sm" id="anRangeApplyBtn">Apply</button>
+                </div>
+                <p class="an-range-caption">Showing: <strong id="anRangeCaption">All time</strong>. Percentage notes
+                    compare this range with the equal-length period before it.</p>
+                <div class="chart-card an-insight-card" style="margin-bottom:16px;">
+                    <h3 class="an-chart-title"><span class="an-icon"><i class="fas fa-lightbulb"></i></span>Insights
+                        from stored records</h3>
+                    <ul id="anInsightList" class="an-insight-list">
+                        <li>Loading insights…</li>
+                    </ul>
+                    <p class="an-measure" id="anDataCoverageNote" style="margin-top:8px;"></p>
+                </div>
+                <div class="analytics-grid">
+                    <div class="an-card">
+                        <div class="an-card-top">
+                            <div class="an-icon"><i class="fas fa-inbox"></i></div><label>Client Requests
+                                Received</label>
+                        </div><strong id="anTotalRequests">0</strong><span class="an-measure"
+                            id="anTotalRequestsSub">Count of requests with start/received date in range</span>
+                    </div>
+                    <div class="an-card">
+                        <div class="an-card-top">
+                            <div class="an-icon"><i class="fas fa-check-double"></i></div><label>Accepted vs
+                                Declined</label>
+                        </div><strong id="anAcceptedDeclined">0 / 0</strong><span class="an-measure"
+                            id="anAcceptedDeclinedSub">Accepted/active vs declined/ended in range</span>
+                    </div>
+                    <div class="an-card">
+                        <div class="an-card-top">
+                            <div class="an-icon"><i class="fas fa-clipboard-check"></i></div><label>Completed
+                                Jobs</label>
+                        </div><strong id="anCompleted">0</strong><span class="an-measure" id="anCompletedSub">Requests
+                            marked completed in range</span>
+                    </div>
+                    <div class="an-card">
+                        <div class="an-card-top">
+                            <div class="an-icon"><i class="fas fa-users"></i></div><label>Available vs Deployed
+                                Workers</label>
+                        </div><strong><span id="anWorkersAvail">0</span> / <span
+                                id="anWorkersAssigned">0</span></strong><span class="an-measure"
+                            id="anWorkersSub">Current pool snapshot by worker status</span>
+                    </div>
+                    <div class="an-card">
+                        <div class="an-card-top">
+                            <div class="an-icon"><i class="fas fa-seedling"></i></div><label>Most Requested
+                                Service</label>
+                        </div><strong id="anTopService" style="font-size:1.1rem;">—</strong><span class="an-measure"
+                            id="anTopServiceSub">Most common skill/work type on ranged requests</span>
+                    </div>
+                    <div class="an-card">
+                        <div class="an-card-top">
+                            <div class="an-icon"><i class="fas fa-user-check"></i></div><label>Attendance Rate</label>
+                        </div><strong id="anAttendanceRate" style="font-size:1.1rem;">—</strong><span class="an-measure"
+                            id="anAttendanceSub">Present ÷ (present + absent + late) from daily logs</span>
+                    </div>
+                </div>
+                <div class="two-col-dashboard">
+                    <div class="chart-card">
+                        <h3 class="an-chart-title"><span class="an-icon"><i
+                                    class="fas fa-file-contract"></i></span>Contracts by Status</h3>
+                        <p class="an-measure" style="margin-bottom:8px;">Measured: contract vault records by status in
+                            the selected upload-date range.</p>
+                        <div id="anContractBreakdown"></div>
+                    </div>
+                    <div class="chart-card">
+                        <h3 class="an-chart-title"><span class="an-icon"><i class="fas fa-star"></i></span>Average
+                            Client Rating</h3>
+                        <p style="font-size:2rem;font-weight:800;color:#0f4b2b;" id="anClientRating">—</p>
+                        <p class="an-measure" id="anClientRatingSub">Mean score from stored client ratings for this
+                            agency</p>
+                    </div>
+                </div>
+                <div class="two-col-dashboard" style="margin-top:20px;">
+                    <div class="chart-card">
+                        <h3 class="an-chart-title"><span class="an-icon"><i class="fas fa-trophy"></i></span>Worker
+                            rankings (performance)</h3>
+                        <p class="an-measure" style="margin-bottom:8px;">Measured: average daily progress from
+                            attendance/daily logs (higher = more harvest/output logged).</p>
+                        <div id="anWorkerRankings"></div>
+                    </div>
+                    <div class="chart-card">
+                        <h3 class="an-chart-title"><span class="an-icon"><i
+                                    class="fas fa-calendar-check"></i></span>Attendance mix</h3>
+                        <p class="an-measure" style="margin-bottom:8px;">Measured: present / absent / late marks in
+                            worker daily logs.</p>
+                        <div id="anAttendanceMix"></div>
+                    </div>
+                </div>
+                <div class="chart-card" style="margin-top:20px;">
+                    <h3 class="an-chart-title"><span class="an-icon"><i class="fas fa-chart-bar"></i></span>Client
+                        Requests per Month</h3>
+                    <p class="an-measure" style="margin-bottom:8px;">Measured: count of client requests bucketed by
+                        month (start/received date).</p>
+                    <div class="chart-frame"><canvas id="analyticsChart"></canvas></div>
+                </div>
+            </div>
+
+            <!-- Help -->
+            <div id="helpView" style="display:none;">
+                <div class="dashboard-header-row">
+                    <div class="welcome-area">
+                        <h1>Help Center</h1>
+                        <p>Quick guides and FarmEZ platform support for verified agencies.</p>
+                    </div>
+                </div>
+                <div class="chart-card help-center-card">
+                    <div class="help-section-block">
+                        <div class="section-head">
+                            <div>
+                                <h3>Platform guides</h3>
+                                <p>Common workflows for managing workers, requests, and contracts.</p>
+                            </div>
+                        </div>
+                        <div class="help-guides-grid">
+                            <article class="help-guide-tile">
+                                <div class="help-guide-icon"><i class="fas fa-users"></i></div>
+                                <h4>Worker Management</h4>
+                                <p>Add internal records with street, city, and province. Status tabs: Available,
+                                    Deployed, Unavailable (with reason), Inactive (with reason). Deployed workers show
+                                    the client job and dates.</p>
+                            </article>
+                            <article class="help-guide-tile">
+                                <div class="help-guide-icon"><i class="fas fa-inbox"></i></div>
+                                <h4>Job posting</h4>
+                                <p>Open a request, then approve or decline it. A job posting already includes the
+                                    client’s offer, so Submit offer stays out of that conversation.</p>
+                            </article>
+                            <article class="help-guide-tile">
+                                <div class="help-guide-icon"><i class="fas fa-balance-scale"></i></div>
+                                <h4>Matching</h4>
+                                <p>FarmEZ ranking is rule-based weighted scoring. Your job is to assign available
+                                    workers; overlapping dates block double-booking.</p>
+                            </article>
+                            <article class="help-guide-tile">
+                                <div class="help-guide-icon"><i class="fas fa-user-check"></i></div>
+                                <h4>Worker assignment</h4>
+                                <p>Review and approve the request. After the client confirms, select matched workers and
+                                    press Deploy. Sign the paperwork face to face, then upload the signed scan in
+                                    Contract Vault.</p>
+                            </article>
+                            <article class="help-guide-tile">
+                                <div class="help-guide-icon"><i class="fas fa-clock"></i></div>
+                                <h4>Delays and extensions</h4>
+                                <p>Either party may request an end-date extension (weather, health, unfinished work).
+                                    Confirm only after checking that the same workers are not already promised to a
+                                    later client.</p>
+                            </article>
+                            <article class="help-guide-tile">
+                                <div class="help-guide-icon"><i class="fas fa-file-contract"></i></div>
+                                <h4>Contracts</h4>
+                                <p>Sign face to face with the client, then upload a photo or PDF of the signed paperwork
+                                    in Contract Vault. Deploying workers does not wait on this upload. To close a
+                                    partnership, use End Arrangement.</p>
+                            </article>
+                        </div>
+                    </div>
+                    <div class="help-section-block">
+                        <div class="section-head">
+                            <div>
+                                <h3>Contact &amp; support</h3>
+                                <p>Reach FarmEZ support or the admin team for platform assistance.</p>
+                            </div>
+                        </div>
+                        <div class="help-support-grid">
+                            <div class="help-support-card">
+                                <strong><i class="fas fa-headset"></i> Agency support</strong>
+                                <span class="help-support-line"><span>Phone:</span> 1-800-AGRI-PRO</span>
+                                <span class="help-support-line"><span>Email:</span> help@farmez.com</span>
+                                <span class="help-support-line"><span>Live chat:</span> Mon–Fri, 9:00 AM – 6:00
+                                    PM</span>
+                            </div>
+                            <div class="help-support-card">
+                                <strong><i class="fas fa-user-shield"></i> FarmEZ admin team</strong>
+                                <span class="help-support-line"><span>Admin desk:</span> admin@farmez.com</span>
+                                <span class="help-support-line"><span>Platform issues:</span> support@farmez.com</span>
+                                <span class="help-support-line"><span>Emergency:</span> +63 34 123 4567</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="agencyHelpTicketMount"></div>
+                </div>
+            </div>
+            <div id="featureLockedView" style="display:none;">
+                <div class="chart-card feature-locked-panel">
+                    <div class="feature-locked-icon"><i class="fas fa-lock"></i></div>
+                    <h2 id="lockedFeatureTitle" style="color:#0f4b2b;margin-bottom:10px;">Feature Locked</h2>
+                    <p id="lockedFeatureDesc" style="color:#5a7f6a;font-size:14px;line-height:1.6;margin-bottom:24px;">
+                        Complete agency verification to unlock this feature.</p>
+                    <button type="button" class="post-job-btn" id="lockedBackDashboardBtn" style="margin:0 auto;"><i
+                            class="fas fa-chart-line"></i> Back to Dashboard</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Full-Screen Agency Job Request Workspace -->
+        <div id="agencyRequestView" class="post-job-view agency-request-view" aria-label="Job Request Review">
+            <div class="jp-sticky-chrome">
+                <header class="jp-topbar">
+                    <div class="jp-topbar-left">
+                        <button type="button" id="agencyReqBackBtn" class="jp-back-btn"
+                            aria-label="Back to Job Requests">
+                            <i class="fas fa-arrow-left" aria-hidden="true"></i>
+                        </button>
+                        <div class="jp-title-group">
+                            <h1 class="jp-page-title" id="agencyReqTitle">Job Request</h1>
+                            <span class="jp-farm-pill" id="agencyReqStatusPill">New Request</span>
+                        </div>
+                    </div>
+                    <div class="jp-topbar-actions" id="agencyReqTopActions"></div>
+                </header>
+            </div>
+
+            <div class="jp-workspace ma-workspace">
+                <div class="ar-stepper" id="agencyReqStepper"></div>
+
+                <!-- Job Information & Contract Status Card -->
+                <div class="jp-card" id="agencyReqInfoCard">
+                    <div class="jp-card-header">
+                        <span class="jp-card-heading"><i class="fas fa-clipboard-list" aria-hidden="true"></i> Job
+                            Information</span>
+                        <span class="ma-search-meta" id="agencyReqCodeMeta"></span>
+                    </div>
+                    <div class="ar-info-grid" id="agencyReqInfoGrid"></div>
+                    <div class="ar-contract-strip" id="agencyReqContractStrip"></div>
+                </div>
+
+                <!-- Bottom Farm List Card (click each farm to deploy workers) -->
+                <div class="jp-card" id="agencyReqFarmsCard">
+                    <div class="jp-card-header">
+                        <span class="jp-card-heading"><i class="fas fa-map-marked-alt" aria-hidden="true"></i> Farm
+                            List</span>
+                        <span class="jp-farm-pill" id="agencyReqFarmsPill">0 farms</span>
+                    </div>
+                    <div class="ar-farm-head" aria-hidden="true">
+                        <span>Farm</span>
+                        <span>Location</span>
+                        <span>Workers</span>
+                        <span>Status</span>
+                        <span>Action</span>
+                    </div>
+                    <div id="agencyReqFarmRows"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Full-Screen Worker Deployment Workspace (Top Job Info span + Left Farm List + Right Worker Pool) -->
+        <div id="agencyDeployWorkerView" class="post-job-view agency-deploy-view" aria-label="Worker Deployment">
+            <div class="jp-sticky-chrome">
+                <header class="jp-topbar">
+                    <div class="jp-topbar-left">
+                        <button type="button" id="agencyDeployBackBtn" class="jp-back-btn" aria-label="Back">
+                            <i class="fas fa-arrow-left" aria-hidden="true"></i>
+                        </button>
+                        <div class="jp-title-group">
+                            <h1 class="jp-page-title" id="agencyDeployTitle">Worker Deployment</h1>
+                            <span class="jp-farm-pill" id="agencyDeployOverallPill">0 / 0 deployed</span>
+                        </div>
+                    </div>
+                    <div class="jp-topbar-actions">
+                        <button type="button" id="agencyDeployViewInfoBtn" class="jp-btn jp-btn-ghost">
+                            <i class="far fa-file-alt" aria-hidden="true"></i>
+                            <span>Request Details</span>
+                        </button>
+                    </div>
+                </header>
+            </div>
+
+            <div class="jp-workspace wd-workspace">
+                <!-- Top Full-Width Column-Span Job Information (with Hide / Expand icon) -->
+                <div class="jp-card wd-job-info-card" id="wdJobInfoCard">
+                    <div class="jp-card-header">
+                        <div style="display:flex;align-items:center;gap:8px;min-width:0;flex-wrap:wrap;">
+                            <span class="jp-card-heading"><i class="fas fa-briefcase" aria-hidden="true"></i> Job
+                                Information</span>
+                            <span class="wd-job-inline-summary" id="wdJobInlineSummary"></span>
+                        </div>
+                        <button type="button" id="wdToggleJobInfoBtn" class="wd-collapse-btn" aria-expanded="true">
+                            <i class="fas fa-chevron-up" aria-hidden="true"></i>
+                            <span>Hide</span>
+                        </button>
+                    </div>
+                    <div class="wd-job-info-body" id="wdJobInfoBody">
+                        <div class="ma-job-summary-grid" id="agencyDeploySummaryGrid"></div>
+                    </div>
+                </div>
+
+                <!-- Two-Column Split: Left = Farm List | Right = Worker Pool + Confirm Deployment -->
+                <div class="wd-split-grid">
+                    <!-- Left Column: Farm List -->
+                    <aside class="jp-card wd-farms-card" aria-label="Farm List">
+                        <div class="jp-card-header">
+                            <span class="jp-card-heading"><i class="fas fa-map-marked-alt" aria-hidden="true"></i> Farm
+                                List</span>
+                            <span class="jp-farm-pill" id="wdFarmsCountPill">0 farms</span>
+                        </div>
+                        <div class="wd-farm-list" id="wdFarmList"></div>
+                        <div class="jp-pagination" id="wdFarmsPagination" hidden></div>
+                    </aside>
+
+                    <!-- Right Column: Worker Pool (Confirm Deployment button lives inside this column only) -->
+                    <section class="jp-card wd-workers-card" aria-label="Worker Pool">
+                        <div class="wd-pool-header">
+                            <div class="wd-pool-title-group">
+                                <div class="wd-pool-title-row">
+                                    <h2 id="wdActiveFarmTitle">Worker Pool</h2>
+                                    <span class="jp-farm-pill" id="agencyDeployCountPill">0 / 0 selected</span>
+                                </div>
+                                <span class="wd-pool-sub" id="wdActiveFarmSub"></span>
+                            </div>
+                            <div class="wd-pool-header-actions">
+                                <button type="button" id="agencyDeployConfirmBtn" class="jp-btn jp-btn-primary">
+                                    <i class="fas fa-user-check" aria-hidden="true"></i>
+                                    <span>Confirm deployment</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="wd-supervisor-bar">
+                            <div class="jp-field-cell">
+                                <label for="agencyDeployContactPerson"><i class="fas fa-user" aria-hidden="true"></i>
+                                    Field supervisor</label>
+                                <input type="text" id="agencyDeployContactPerson" placeholder="Supervisor name">
+                            </div>
+                            <div class="jp-field-cell">
+                                <label for="agencyDeployContactPhone"><i class="fas fa-phone" aria-hidden="true"></i>
+                                    Contact phone</label>
+                                <input type="text" id="agencyDeployContactPhone" placeholder="+63 9XX XXX XXXX">
+                            </div>
+                        </div>
+
+                        <div class="wd-pool-toolbar">
+                            <div class="ma-search-input-wrap">
+                                <i class="fas fa-search" aria-hidden="true"></i>
+                                <input type="search" id="agencyDeploySearchInput"
+                                    placeholder="Search worker by name, skill, or location" autocomplete="off">
+                            </div>
+                            <div class="wd-filter-pills" id="wdWorkerFilterPills">
+                                <button type="button" class="wd-filter-pill is-active" data-wd-filter="all">All</button>
+                                <button type="button" class="wd-filter-pill"
+                                    data-wd-filter="recommended">Recommended</button>
+                                <button type="button" class="wd-filter-pill"
+                                    data-wd-filter="available">Available</button>
+                            </div>
+                            <div class="ma-card-head-tools">
+                                <button type="button" id="agencyDeployAutoPickBtn" class="ma-link-btn">
+                                    <i class="fas fa-magic" aria-hidden="true"></i> Pick recommended
+                                </button>
+                                <button type="button" id="agencyDeployClearBtn" class="ma-link-btn is-muted">
+                                    <i class="fas fa-times-circle" aria-hidden="true"></i> Clear
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="ma-table-head" aria-hidden="true">
+                            <span>Select</span>
+                            <span>Worker</span>
+                            <span>Match</span>
+                            <span>Daily rate</span>
+                            <span>Experience</span>
+                            <span>Action</span>
+                        </div>
+
+                        <div class="ma-agency-list" id="agencyDeployWorkerRows"></div>
+                        <div class="jp-pagination" id="wdWorkersPagination" hidden></div>
+                    </section>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div id="requestDetailModal" class="modal">
+        <div class="modal-content modal-wide">
+            <div class="modal-header">
+                <h2 style="color:#0f4b2b;" id="requestDetailTitle">Job Request</h2>
+                <button type="button" id="closeRequestDetailModal" class="btn-outline-sm">Close</button>
+            </div>
+            <p style="font-size:13px;color:#6f9a7c;margin-bottom:8px;" id="requestDetailSubtitle"></p>
+            <div class="request-split">
+                <section class="request-split-pane">
+                    <h3>Client offer</h3>
+                    <dl class="request-detail-grid" id="requestDetailBody"></dl>
+                    <div id="requestDetailNotes" style="font-size:14px;color:#1c3a2b;margin-bottom:12px;"></div>
+                </section>
+                <section class="request-split-pane">
+                    <h3 id="requestMatchHeading">Matching workers</h3>
+                    <div id="requestMatchCrew"></div>
+                </section>
+            </div>
+            <div class="request-detail-actions" id="requestDetailActions"></div>
+        </div>
+    </div>
+
+    <div id="scaleDetailsModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="scaleDetailsTitle">
+        <div class="modal-content scale-sheet">
+            <button type="button" id="closeScaleDetailsBtn" class="sheet-close" aria-label="Close"><i
+                    class="fas fa-times"></i></button>
+            <p class="scale-kicker" id="scaleDetailsKicker">Details</p>
+            <h2 id="scaleDetailsTitle">Job scales</h2>
+            <p class="scale-lead" id="scaleDetailsLead"></p>
+            <div id="scaleDetailsBody" class="scale-detail-list"></div>
+        </div>
+    </div>
+
+    <div id="submitOfferModal" class="modal">
+        <div class="modal-content" style="max-width:560px;">
+            <div class="modal-header">
+                <h2 style="color:#0f4b2b;">Submit Offer</h2>
+                <button type="button" id="closeSubmitOfferModal" class="btn-outline-sm">Close</button>
+            </div>
+            <p id="submitOfferJob" style="font-size:14px;color:#1c3a2b;margin-bottom:12px;"></p>
+            <form id="submitOfferForm">
+                <div class="form-group"><label>Available workers</label><input type="number" id="offerWorkers" min="1"
+                        required></div>
+                <div class="form-group"><label>Worker daily salary (minimum ₱450)</label><input type="number"
+                        id="offerSalary" min="450" step="any" required></div>
+                <div class="form-group"><label>Total</label><input type="text" id="offerTotal" readonly></div>
+                <div class="form-group"><label>Notes</label><textarea id="offerNotes" rows="3"
+                        placeholder="Crew notes for the client"></textarea></div>
+                <button type="submit" class="btn-primary-modal">Submit Confirmation</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="deployWorkersModal" class="modal">
+        <div class="modal-content modal-wide">
+            <div class="modal-header">
+                <h2 style="color:#0f4b2b;">Deploy workers</h2>
+                <button type="button" id="closeDeployModal" class="btn-outline-sm">Close</button>
+            </div>
+            <div id="deployJobSummary" style="font-size:14px;color:#1c3a2b;margin-bottom:16px;"></div>
+            <div id="deployDecisionNote" class="deploy-decision-note">
+                <strong>Recommendations only.</strong> System-matched workers are suggestions. Your agency makes the
+                final deployment decision manually — consider skills, availability, and the number of workers required.
+            </div>
+            <div id="deploySelectionCounter" class="deploy-selection-counter" aria-live="polite">
+                Selected <strong id="deploySelectedCount">0</strong> of <strong id="deployRequiredCount">0</strong>
+                required
+            </div>
+            <h4 style="margin:14px 0 10px;color:#0f4b2b;">Your worker pool</h4>
+            <p style="font-size:12px;color:#6f9a7c;margin:0 0 10px;">Matched workers are labeled
+                <em>Recommendation</em>. Select or deselect freely — FarmEZ does not auto-deploy.
+            </p>
+            <div id="deployWorkersList"></div>
+            <div class="form-row" style="margin-top:16px;">
+                <div class="form-group"><label>Agency contact person</label><input type="text" id="deployContactPerson"
+                        placeholder="Field supervisor name"></div>
+                <div class="form-group"><label>Contact phone</label><input type="text" id="deployContactPhone"
+                        placeholder="+63 9XX XXX XXXX"></div>
+            </div>
+            <p style="font-size:12px;color:#6f9a7c;margin:8px 0 0;">Workers already booked on overlapping dates are
+                marked busy. FarmEZ does not double-book the same worker.</p>
+            <button type="button" id="confirmDeployBtn" class="btn-primary-modal" style="margin-top:12px;"><i
+                    class="fas fa-user-check"></i> Confirm deployment</button>
+        </div>
+    </div>
+
+    <div id="addWorkerModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 style="color:#0f4b2b;" id="workerModalTitle">Add Worker Profile</h2>
+                <button type="button" id="closeAddWorkerModal" class="btn-outline-sm">Close</button>
+            </div>
+            <form id="addWorkerForm">
+                <input type="hidden" id="editingWorkerId" value="">
+                <div class="form-row">
+                    <div class="form-group" id="workerNamesGroup">
+                        <label for="workerName">Full name *</label>
+                        <input type="text" id="workerName" required placeholder="Full name">
+                    </div>
+                    <div class="form-group">
+                        <label for="workerGender">Gender *</label>
+                        <select id="workerGender" required>
+                            <option value="">Select gender</option>
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                            <option value="Other">Other</option>
+                            <option value="Prefer not to say">Prefer not to say</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group"><label>Contact Number (optional)</label>
+                    <div class="ph-field"><span>+63</span><input type="tel" id="workerContact"
+                            placeholder="9XX XXX XXXX" inputmode="numeric" maxlength="10" autocomplete="tel"></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label>Street *</label><input type="text" id="workerStreet" required
+                            placeholder="Street / purok"></div>
+                    <div class="form-group"><label>City *</label><input type="text" id="workerCity" required
+                            placeholder="City / municipality"></div>
+                </div>
+                <div class="form-group"><label>Province *</label><input type="text" id="workerProvince" required
+                        placeholder="e.g., Negros Occidental"></div>
+                <div class="form-group">
+                    <label for="workerSkillSelect">Skills</label>
+                    <div id="workerSkillPicker" class="job-type-picker"></div>
+                    <p class="form-hint" style="margin:8px 0 0;font-size:12px;color:#6f9a7c;">Choose this worker’s
+                        skills. Add any other skill in the field below.</p>
+                    <div class="skill-input-row" style="margin-top:8px;">
+                        <input type="text" id="workerCustomSkill" placeholder="Other work this person can do">
+                        <button type="button" id="addCustomSkillBtn" class="btn-outline-sm">Add</button>
+                    </div>
+                </div>
+                <div class="form-group"><label>Daily rate (₱) *</label><input type="number" id="workerDailyRate" min="1"
+                        step="1" required placeholder="e.g. 700"></div>
+                <div class="form-group"><label>Experience (years)</label><input type="number" id="workerExperience"
+                        min="0" max="50" value="1"></div>
+                <div class="form-group"><label>Notes</label><textarea id="workerNotes" rows="2"
+                        placeholder="Optional internal notes"></textarea></div>
+                <button type="submit" class="btn-primary-modal" id="workerFormSubmitBtn">Create Worker Profile</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Auto-match popup: client jobs ranked for this agency -->
+    <div id="agencyMatchResultsModal" class="modal" style="display:none;">
+        <div class="modal-content" style="max-width:640px;">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:12px;">
+                <div>
+                    <h2 style="margin:0;color:#0f4b2b;"><i class="fas fa-balance-scale"></i> Client Job Matches</h2>
+                    <p style="margin:6px 0 0;color:#5a7f6a;font-size:13px;">Rule-based ranking of incoming jobs — not AI
+                    </p>
+                </div>
+                <button type="button" id="closeAgencyMatchResultsBtn"
+                    style="border:none;background:#eef5ee;border-radius:8px;padding:8px 10px;cursor:pointer;"><i
+                        class="fas fa-times"></i></button>
+            </div>
+            <div id="agencyMatchResultsList"
+                style="display:flex;flex-direction:column;gap:12px;max-height:55vh;overflow:auto;"></div>
+            <div style="margin-top:16px;text-align:right;">
+                <button type="button" class="btn-primary-sm" id="agencyMatchResultsDoneBtn">Done</button>
+            </div>
+        </div>
+    </div>
+    <script src="../shared/js/main.js?v=20261217s" data-app-page="agency-dashboard"></script>
+</body>
+
+</html>

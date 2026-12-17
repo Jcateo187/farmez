@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 184 44" width="184" height="44" fill="none" role="img" aria-label="FarmEZ">
+  <defs>
+    <linearGradient id="fzBgD" x1="4" y1="2" x2="38" y2="40" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#279957"/>
+      <stop offset="100%" stop-color="#134E2C"/>
+    </linearGradient>
+    <linearGradient id="fzLeafD" x1="12" y1="10" x2="30" y2="26" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E4F9D8"/>
+      <stop offset="100%" stop-color="#9BE2AA"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="40" height="40" rx="11" fill="url(#fzBgD)"/>
+  <rect x="2.5" y="2.5" width="39" height="39" rx="10.5" stroke="rgba(255,255,255,0.2)"/>
+  <path d="M22 25.5C22 17 26.4 11.6 32.8 10.5C32.2 17.8 28.6 23.6 22 25.5Z" fill="url(#fzLeafD)"/>
+  <path d="M22 25.5C17 23.3 13.6 19.8 12.8 14.8C17.9 15.6 21.2 19.2 22 25.5Z" fill="#6FD290"/>
+  <path d="M10.5 29.6C15.2 27.4 28.8 27.4 33.5 29.6" stroke="#EFFBF0" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M13.8 33.8C17.6 32.2 26.4 32.2 30.2 33.8" stroke="#B6EBBF" stroke-width="2" stroke-linecap="round"/>
+  <text x="54" y="30" font-family="'Plus Jakarta Sans', 'Inter', system-ui, sans-serif" font-size="24" font-weight="800" letter-spacing="-0.8" fill="#FFFFFF">Farm<tspan fill="#C8E6B5">EZ</tspan></text>
+</svg>

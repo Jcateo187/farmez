@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/svg+xml" href="../images/brand/farmez-favicon.svg">
+  <script src="../auth/js/session-guard.js?v=20261217p"></script>
+  <script>FarmEZSession.guard('admin', 'login.html');</script>
+  <!-- CSP removed for Firebase compatibility -->
+  <title>FarmEZ Admin</title>
+    <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
+    <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    <link rel="modulepreload" href="../shared/js/services/firebase-api-bridge.js?v=20261217r">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <link rel="stylesheet" href="../shared/css/tokens.css?v=20261207ds1">
+    <link rel="stylesheet" href="css/dashboard.css?v=20261207ds1">
+    <link rel="stylesheet" href="../shared/css/dashboard-shell.css?v=20261207ds1">
+    <link rel="stylesheet" href="../shared/css/glass-theme.css?v=20261217t">
+    <link rel="stylesheet" href="../shared/css/glass/01-overlays-modals.css?v=20261217t">
+    <link rel="stylesheet" href="../shared/css/glass/02-forms-cards-views.css?v=20261217t">
+    <link rel="stylesheet" href="../shared/css/skeleton.css?v=20261217t">
+</head>
+
+<body data-portal-role="admin">
+  <div class="admin-shell">
+    <aside class="sidebar close" id="sidebar">
+      <button type="button" class="sidebar-brand" id="sidebarLogo" aria-label="Go to dashboard" onclick="showView('dashboard', document.querySelector('.nav-link[data-view=\'dashboard\']'))">
+        <img src="../images/brand/farmez-mark.svg" alt="" class="fz-brand-mark" width="34" height="34">
+        <div>FarmEZ</div>
+      </button>
+
+      <nav class="sidebar-nav">
+        <a href="#" class="nav-single nav-link" data-view="dashboard" onclick="showView('dashboard', this); return false;">
+          <span class="nav-single-inner"><i class="fas fa-gauge-high group-icon"></i><span class="nav-single-label">Dashboard</span></span>
+        </a>
+
+        <div class="nav-divider"></div>
+
+        <div class="nav-group" data-group="agency">
+          <button type="button" class="nav-group-toggle" onclick="toggleNavGroup('agency')">
+            <span><i class="fas fa-building group-icon"></i> Agency Management</span>
+            <i class="fas fa-chevron-down chevron"></i>
+          </button>
+          <div class="nav-sub">
+            <a href="#" class="nav-link" data-view="agency-pending" onclick="showView('agency-pending', this); return false;">
+              Pending <span class="nav-badge warn" id="badge-agency-pending" aria-busy="true"><span class="fz-skel fz-skel-badge"></span></span>
+            </a>
+            <a href="#" class="nav-link" data-view="agency-approved" onclick="showView('agency-approved', this); return false;">
+              Approved <span class="nav-badge" id="badge-agency-approved" aria-busy="true"><span class="fz-skel fz-skel-badge"></span></span>
+            </a>
+            <a href="#" class="nav-link" data-view="agency-declined" onclick="showView('agency-declined', this); return false;">
+              Declined <span class="nav-badge" id="badge-agency-declined" aria-busy="true"><span class="fz-skel fz-skel-badge"></span></span>
+            </a>
+            <a href="#" class="nav-link" data-view="agency-complaints" onclick="showView('agency-complaints', this); return false;">
+              Tickets &amp; Complaints <span class="nav-badge warn" id="badge-agency-tickets" aria-busy="true"><span class="fz-skel fz-skel-badge"></span></span>
+            </a>
+          </div>
+        </div>
+
+        <div class="nav-group" data-group="client">
+          <button type="button" class="nav-group-toggle" onclick="toggleNavGroup('client')">
+            <span><i class="fas fa-user-tie group-icon"></i> Client Management</span>
+            <i class="fas fa-chevron-down chevron"></i>
+          </button>
+          <div class="nav-sub">
+            <a href="#" class="nav-link" data-view="client-pending" onclick="showView('client-pending', this); return false;">
+              Pending <span class="nav-badge warn" id="badge-client-pending" aria-busy="true"><span class="fz-skel fz-skel-badge"></span></span>
+            </a>
+            <a href="#" class="nav-link" data-view="client-approved" onclick="showView('client-approved', this); return false;">
+              Approved <span class="nav-badge" id="badge-client-approved" aria-busy="true"><span class="fz-skel fz-skel-badge"></span></span>
+            </a>
+            <a href="#" class="nav-link" data-view="client-declined" onclick="showView('client-declined', this); return false;">
+              Declined <span class="nav-badge" id="badge-client-declined" aria-busy="true"><span class="fz-skel fz-skel-badge"></span></span>
+            </a>
+            <a href="#" class="nav-link" data-view="client-complaints" onclick="showView('client-complaints', this); return false;">
+              Tickets &amp; Complaints <span class="nav-badge warn" id="badge-client-tickets" aria-busy="true"><span class="fz-skel fz-skel-badge"></span></span>
+            </a>
+          </div>
+        </div>
+
+        <div class="nav-divider"></div>
+        <div class="nav-section-label">Platform Monitoring</div>
+        <a href="#" class="nav-single nav-link" data-view="job-requests" onclick="showView('job-requests', this); return false;">
+          <span class="nav-single-inner"><i class="fas fa-clipboard-list group-icon"></i><span class="nav-single-label">Job Request Monitoring</span></span>
+        </a>
+        <a href="#" class="nav-single nav-link" data-view="reports" onclick="showView('reports', this); return false;">
+          <span class="nav-single-inner"><i class="fas fa-chart-bar group-icon"></i><span class="nav-single-label">Reports &amp; Analytics</span></span>
+        </a>
+        <a href="#" class="nav-single nav-link" data-view="service-management" onclick="showView('service-management', this); return false;">
+          <span class="nav-single-inner"><i class="fas fa-tags group-icon"></i><span class="nav-single-label">Service Management</span></span>
+        </a>
+        <a href="#" class="nav-single nav-link" data-view="audit-logs" onclick="showView('audit-logs', this); return false;">
+          <span class="nav-single-inner"><i class="fas fa-database group-icon"></i><span class="nav-single-label">Audit Logs</span></span>
+        </a>
+        <a href="#" class="nav-single nav-link" data-view="notifications" onclick="showView('notifications', this); return false;">
+          <span class="nav-single-inner"><i class="fas fa-bullhorn group-icon"></i><span class="nav-single-label">Notifications</span></span>
+        </a>
+        <a href="#" class="nav-single nav-link" data-view="settings" onclick="showView('settings', this); return false;">
+          <span class="nav-single-inner"><i class="fas fa-cog group-icon"></i><span class="nav-single-label">Settings</span></span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button type="button" class="nav-single sidebar-logout" id="adminLogoutBtn">
+          <span class="nav-single-inner"><i class="fas fa-sign-out-alt group-icon"></i><span class="nav-single-label">Logout</span></span>
+        </button>
+      </div>
+    </aside>
+
+    <div class="main-wrap">
+      <header class="topbar">
+        <div class="fz-header-left">
+          <button type="button" class="sidebar-toggle fz-menu-btn" id="fzMenuToggle" onclick="toggleSidebar()" aria-label="Toggle navigation">
+            <i class="fas fa-bars" aria-hidden="true"></i>
+          </button>
+          <div class="fz-header-context">
+            <h1 id="pageTitle">Admin Dashboard</h1>
+            <p id="pageSubtitle">Verify agencies &amp; clients, monitor jobs, and manage FarmEZ operations.</p>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <div class="user-menu" id="userMenu">
+            <div class="user-chip">
+              <div>
+                <div id="adminUserName">FarmEZ Admin</div>
+                <div class="user-role" id="adminUserRole">Administrator</div>
+              </div>
+              <button type="button" class="user-avatar" id="adminUserAvatar" aria-label="Account menu" aria-haspopup="true" aria-expanded="false">FA</button>
+            </div>
+            <div class="user-dropdown" id="userDropdown">
+              <button type="button" id="adminUserMenuLogout"><i class="fas fa-sign-out-alt"></i> Logout</button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <div class="content">
+        <div id="loadStatus" class="load-status"></div>
+
+        <div id="dashboardView">
+          <div class="dash-mgmt-grid">
+            <article class="mgmt-card" id="adminAgencyMgmtCard" data-skel-panel="agencies">
+              <div class="mgmt-card-head">
+                <div class="mgmt-icon agency"><i class="fas fa-building"></i></div>
+                <h3>Agency management</h3>
+              </div>
+              <div class="mgmt-pills">
+                <span class="mgmt-pill pending"><strong id="dash-agency-pending" aria-busy="true"><span class="fz-skel fz-skel-inline-num"></span></strong> pending</span>
+                <span class="mgmt-pill approved"><strong id="dash-agency-approved" aria-busy="true"><span class="fz-skel fz-skel-inline-num"></span></strong> approved</span>
+                <span class="mgmt-pill declined"><strong id="dash-agency-declined" aria-busy="true"><span class="fz-skel fz-skel-inline-num"></span></strong> declined</span>
+              </div>
+              <button type="button" class="btn btn-primary btn-block" onclick="showView('agency-pending', document.querySelector('.nav-link[data-view=\'agency-pending\']'))">
+                <i class="fas fa-clipboard-check"></i> Review pending agencies
+              </button>
+            </article>
+
+            <article class="mgmt-card" id="adminClientMgmtCard" data-skel-panel="clients">
+              <div class="mgmt-card-head">
+                <div class="mgmt-icon client"><i class="fas fa-user-tie"></i></div>
+                <h3>Client management</h3>
+              </div>
+              <div class="mgmt-pills">
+                <span class="mgmt-pill pending"><strong id="dash-client-pending" aria-busy="true"><span class="fz-skel fz-skel-inline-num"></span></strong> pending</span>
+                <span class="mgmt-pill approved"><strong id="dash-client-approved" aria-busy="true"><span class="fz-skel fz-skel-inline-num"></span></strong> approved</span>
+                <span class="mgmt-pill declined"><strong id="dash-client-declined" aria-busy="true"><span class="fz-skel fz-skel-inline-num"></span></strong> declined</span>
+              </div>
+              <button type="button" class="btn btn-primary btn-block" onclick="showView('client-pending', document.querySelector('.nav-link[data-view=\'client-pending\']'))">
+                <i class="fas fa-clipboard-check"></i> Review pending clients
+              </button>
+            </article>
+          </div>
+
+          <section class="panel" id="adminLookupPanel" data-skel-panel="lookup">
+            <div class="panel-header">
+              <div>
+                <h2 style="margin: 0; font-size: 1.2rem; color: #0f4b2b;">Quick account lookup</h2>
+                <p class="dash-lookup-sub">Search and filter all agencies and clients from the dashboard.</p>
+              </div>
+            </div>
+            <div id="dashboardFilterMount"></div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Type</th>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>Status</th>
+                    <th>Registered</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="dashboardLookupBody">
+                  <tr class="fz-skel-row"><td><span class="fz-skel fz-skel-pill"></span></td><td><span class="fz-skel fz-skel-line w-sm"></span></td><td><span class="fz-skel fz-skel-line w-lg"></span></td><td><span class="fz-skel fz-skel-line w-lg"></span></td><td><span class="fz-skel fz-skel-line w-md"></span></td><td><span class="fz-skel fz-skel-pill"></span></td><td><span class="fz-skel fz-skel-line w-sm"></span></td><td><span class="fz-skel fz-skel-btn"></span></td></tr>
+                  <tr class="fz-skel-row"><td><span class="fz-skel fz-skel-pill"></span></td><td><span class="fz-skel fz-skel-line w-sm"></span></td><td><span class="fz-skel fz-skel-line w-md"></span></td><td><span class="fz-skel fz-skel-line w-xl"></span></td><td><span class="fz-skel fz-skel-line w-sm"></span></td><td><span class="fz-skel fz-skel-pill"></span></td><td><span class="fz-skel fz-skel-line w-sm"></span></td><td><span class="fz-skel fz-skel-btn"></span></td></tr>
+                  <tr class="fz-skel-row"><td><span class="fz-skel fz-skel-pill"></span></td><td><span class="fz-skel fz-skel-line w-sm"></span></td><td><span class="fz-skel fz-skel-line w-xl"></span></td><td><span class="fz-skel fz-skel-line w-md"></span></td><td><span class="fz-skel fz-skel-line w-md"></span></td><td><span class="fz-skel fz-skel-pill"></span></td><td><span class="fz-skel fz-skel-line w-sm"></span></td><td><span class="fz-skel fz-skel-btn"></span></td></tr>
+                  <tr class="fz-skel-row"><td><span class="fz-skel fz-skel-pill"></span></td><td><span class="fz-skel fz-skel-line w-sm"></span></td><td><span class="fz-skel fz-skel-line w-lg"></span></td><td><span class="fz-skel fz-skel-line w-lg"></span></td><td><span class="fz-skel fz-skel-line w-sm"></span></td><td><span class="fz-skel fz-skel-pill"></span></td><td><span class="fz-skel fz-skel-line w-sm"></span></td><td><span class="fz-skel fz-skel-btn"></span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+
+        <div id="tableView" style="display:none;">
+        <div id="userManagementSections">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-value" id="statAgencies" aria-busy="true"><span class="fz-skel fz-skel-kpi"></span></div>
+            <div class="stat-label">Agencies</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="statClients" aria-busy="true"><span class="fz-skel fz-skel-kpi"></span></div>
+            <div class="stat-label">Clients</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="statPendingTotal" aria-busy="true"><span class="fz-skel fz-skel-kpi"></span></div>
+            <div class="stat-label">Pending Applications</div>
+          </div>
+        </div>
+
+        <section class="panel">
+          <div class="panel-header">
+            <div>
+              <span class="section-label" id="panelLabel">Agency</span>
+              <h2 style="margin: 8px 0 0; font-size: 1.2rem; color:#0f4b2b;" id="panelTitle">Pending agencies</h2>
+            </div>
+            <input type="text" class="search-box" id="searchInput" placeholder="Search…" oninput="renderCurrentView()">
+            <div id="tableFilterMount"></div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead id="tableHead"></thead>
+              <tbody id="tableBody"></tbody>
+            </table>
+          </div>
+        </section>
+        </div>
+        </div>
+
+        <div id="platformView" style="display:none;"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="reviewModal" class="review-overlay">
+    <div class="review-dialog" style="width:min(900px,100%);">
+      <div class="review-header">
+        <div>
+          <span class="section-label">Application Review</span>
+          <h2>Review</h2>
+        </div>
+        <button type="button" class="review-close-btn" onclick="closeReview()" aria-label="Close">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+      <div class="review-body" id="reviewModalBody"></div>
+      <div class="review-footer" id="reviewModalFooter">
+        <button type="button" class="btn btn-danger" onclick="rejectFromReview()">
+          <i class="fas fa-times"></i> Decline
+        </button>
+        <button type="button" class="btn btn-primary" onclick="approveFromReview()">
+          <i class="fas fa-check"></i> Approve
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="declineReasonModal" class="review-overlay">
+    <div class="review-dialog" style="width:min(480px,100%);">
+      <div class="review-header">
+        <div>
+          <h2>Decline reason</h2>
+        </div>
+        <button type="button" class="review-close-btn" onclick="closeDeclineModal()" aria-label="Close">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+      <p style="color:var(--sage);margin-bottom:14px;font-size:0.9rem;">Select why this application is being declined:</p>
+      <div id="declineReasonList"></div>
+      <div class="form-group" style="margin:14px 0 0;">
+        <label for="declineReasonNotes" style="display:block;font-size:0.85rem;font-weight:600;color:var(--pine);margin-bottom:6px;">Additional explanation <span style="font-weight:400;color:var(--sage);">(optional)</span></label>
+        <textarea id="declineReasonNotes" rows="3" maxlength="1000" placeholder="Add any extra details the applicant should know…" style="width:100%;resize:vertical;min-height:72px;padding:10px 12px;border:1px solid #e8f0e4;border-radius:12px;font:inherit;"></textarea>
+      </div>
+      <div class="review-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeDeclineModal()">Cancel</button>
+        <button type="button" class="btn btn-danger" onclick="confirmDeclineReason()">
+          <i class="fas fa-times"></i> Confirm decline
+        </button>
+      </div>
+    </div>
+  </div>
+    <script src="../shared/js/main.js?v=20261217r" data-app-page="admin-dashboard"></script>
+</body>
+
+</html>

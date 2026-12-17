@@ -1,0 +1,5 @@
+/* Modular stylesheet entry for shared/css/post-job-page.css — organized into ./post-job-page/ */
+@import url("./post-job-page/01-chrome-tabs.css");
+@import url("./post-job-page/02-form-controls.css");
+@import url("./post-job-page/03-pickers-map.css");
+@import url("./post-job-page/04-matched-agencies.css");

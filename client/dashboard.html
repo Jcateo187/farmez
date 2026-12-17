@@ -1,0 +1,1470 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <link rel="icon" type="image/svg+xml" href="../images/brand/farmez-favicon.svg">
+    <link rel="stylesheet" href="../shared/css/beta-mobile.css">
+    <link rel="stylesheet" href="css/assigned-workers.css?v=20261217nw1">
+    <script src="../auth/js/session-guard.js?v=20261217p"></script>
+    <script>FarmEZSession.guard('client', 'login.html');</script>
+    <title>FarmEZ | Client Dashboard with Profile</title>
+    <!-- Fonts & Icons -->
+    <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
+    <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    <link rel="modulepreload" href="../shared/js/services/firebase-api-bridge.js?v=20261217s">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Leaflet CSS + JS -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/sweetalert2/11.14.5/sweetalert2.all.min.js"></script>
+    <link rel="stylesheet" href="../shared/css/tokens.css?v=20261207ds1">
+    <link rel="stylesheet" href="css/dashboard.css?v=20261207ds1">
+    <link rel="stylesheet" href="../shared/css/dashboard-scale.css?v=20261207ds1">
+    <link rel="stylesheet" href="../shared/css/post-job-page.css?v=20261202a">
+    <link rel="stylesheet" href="../shared/css/dashboard-shell.css?v=20261207ds1">
+    <link rel="stylesheet" href="../shared/css/glass-theme.css?v=20261217t">
+    <link rel="stylesheet" href="../shared/css/glass/01-overlays-modals.css?v=20261217t">
+    <link rel="stylesheet" href="../shared/css/glass/02-forms-cards-views.css?v=20261217t">
+    <link rel="stylesheet" href="../shared/css/skeleton.css?v=20261217t">
+</head>
+
+<body data-portal-role="client">
+
+    <div id="pageIdleLoader" class="idle-overlay" hidden>
+        <div class="idle-card">
+            <div class="idle-orbit" aria-hidden="true"><i class="fas fa-leaf"></i></div>
+            <p id="pageIdleLoaderText">Please wait while we load your dashboard…</p>
+            <div class="idle-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+        </div>
+    </div>
+
+    <div class="sidebar" id="sidebar">
+        <button type="button" class="logo-details" id="sidebarLogo" aria-label="Go to dashboard">
+            <img src="../images/brand/farmez-mark.svg" alt="" class="fz-brand-mark" width="34" height="34">
+            <span class="logo_name">FarmEZ</span>
+        </button>
+        <button type="button" class="sidebar-red-banner" id="clientWalkinContractBanner" hidden>
+            <span class="sidebar-red-banner-top">
+                <span class="sidebar-red-pulse" aria-hidden="true"></span>
+                <i class="fas fa-file-signature" aria-hidden="true"></i>
+                <span>Action Required</span>
+            </span>
+            <strong id="clientWalkinBannerTitle">Sign contract (walk-in)</strong>
+            <span id="clientWalkinBannerMeta">Agency accepted your request. Visit the agency office to sign if good with the deal.</span>
+            <span class="sidebar-red-banner-cta">View details <i class="fas fa-arrow-right" aria-hidden="true"></i></span>
+        </button>
+        <ul class="nav-links">
+            <li class="nav-section-label" aria-hidden="true">Overview</li>
+            <li class="active" data-tab="dashboard"><a href="#"><i class="fas fa-chart-line icon"></i><span
+                        class="link_name">Dashboard</span></a></li>
+            <li class="nav-section-label" aria-hidden="true">Operations</li>
+            <li data-tab="requests"><a href="#"><i class="fas fa-tasks icon"></i><span class="link_name">Job
+                        Postings</span></a></li>
+            <li data-tab="crew"><a href="#"><i class="fas fa-users icon"></i><span class="link_name">Assigned
+                        Workers</span></a></li>
+            <li data-tab="messages"><a href="#"><i class="fas fa-comments icon"></i><span
+                        class="link_name">Messages</span></a></li>
+            <li data-tab="contracts"><a href="#"><i class="fas fa-file-contract icon"></i><span
+                        class="link_name">Contracts</span><span class="nav-red-badge" id="clientContractsRedBadge" hidden>0</span></a></li>
+            <li class="nav-section-label" aria-hidden="true">Insights &amp; Support</li>
+            <li data-tab="analytics"><a href="#"><i class="fas fa-chart-bar icon"></i><span
+                        class="link_name">Analytics</span></a></li>
+            <li data-tab="help"><a href="#"><i class="fas fa-question-circle icon"></i><span class="link_name">Help
+                        Center</span></a></li>
+        </ul>
+    </div>
+
+    <section class="home-section">
+        <div class="header">
+            <div class="fz-header-left">
+                <button type="button" class="fz-menu-btn" id="fzMenuToggle" aria-label="Toggle navigation" aria-expanded="true">
+                    <i class="fas fa-bars" aria-hidden="true"></i>
+                </button>
+                <div class="fz-header-context">
+                    <span class="fz-header-eyebrow">Client Portal</span>
+                    <span class="fz-header-title" id="fzHeaderTitle">Dashboard</span>
+                </div>
+            </div>
+            <div class="header-right">
+                <div class="notif-wrap">
+                    <button type="button" class="notif-bell-btn" id="notifBellBtn" aria-label="Notifications"
+                        aria-expanded="false"><i class="fas fa-bell"></i></button>
+                    <div class="notif-dropdown" id="notifDropdown">
+                        <div class="notif-dropdown-head"><strong>Notifications<span class="notif-count"
+                                    id="notifCountLabel"></span></strong><button type="button" class="notif-mark-all"
+                                id="notifMarkAllBtn">Mark all read</button></div>
+                        <div class="notif-list" id="notifList">
+                            <div class="notif-empty">No notifications yet.</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="user-menu" id="userMenu">
+                    <button type="button" class="user-info" id="userInfoBtn" aria-haspopup="true" aria-expanded="false">
+                        <div>
+                            <span class="user-name" id="userName">Client</span>
+                            <div class="user-role">Verified Farm Owner</div>
+                        </div>
+                        <div class="user-avatar" id="userAvatar">FC</div>
+                    </button>
+                    <div class="user-dropdown" id="userDropdown">
+                        <button type="button" id="userMenuProfile"><i class="fas fa-user-check"></i> Client
+                            Profile</button>
+                        <button type="button" id="userMenuLogout" class="logout-item"><i
+                                class="fas fa-sign-out-alt"></i> Logout</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="dashboard-content" id="mainContent">
+            <!-- Dashboard View -->
+            <div id="dashboardView">
+                <div class="dashboard-header-row">
+                    <div class="welcome-area">
+                        <h1>Welcome, <span id="welcomeName">Client</span></h1>
+                        <p>Overview of your farm labor requests, agreements, and active deployments.</p>
+                    </div>
+                    <button class="post-job-btn" id="floatingPostBtn"><i class="fas fa-plus-circle"></i> Post
+                        Job</button>
+                </div>
+
+                <div class="kpi-grid" id="clientKpiPanel" data-skel-panel="kpis">
+                    <div class="kpi-card">
+                        <div class="kpi-top">
+                            <div class="kpi-icon"><i class="fas fa-clipboard-list"></i></div><span class="kpi-badge">All
+                                time</span>
+                        </div>
+                        <div class="kpi-label">TOTAL JOB REQUESTS</div>
+                        <div class="kpi-value" id="kpiTotalRequests" aria-busy="true"><span class="fz-skel fz-skel-kpi"></span></div>
+                        <div class="kpi-sub">Posted</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-top">
+                            <div class="kpi-icon"><i class="fas fa-spinner"></i></div><span
+                                class="kpi-badge">Live</span>
+                        </div>
+                        <div class="kpi-label">ACTIVE</div>
+                        <div class="kpi-value" id="kpiActiveOngoing" aria-busy="true"><span class="fz-skel fz-skel-kpi"></span></div>
+                        <div class="kpi-sub">In progress</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-top">
+                            <div class="kpi-icon"><i class="fas fa-check-double"></i></div><span
+                                class="kpi-badge">Done</span>
+                        </div>
+                        <div class="kpi-label">COMPLETED REQUESTS</div>
+                        <div class="kpi-value" id="kpiCompleted" aria-busy="true"><span class="fz-skel fz-skel-kpi"></span></div>
+                        <div class="kpi-sub">Finished</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-top">
+                            <div class="kpi-icon"><i class="fas fa-users"></i></div><span
+                                class="kpi-badge">Assigned</span>
+                        </div>
+                        <div class="kpi-label">WORKERS HIRED</div>
+                        <div class="kpi-value" id="kpiWorkersHired" aria-busy="true"><span class="fz-skel fz-skel-kpi"></span></div>
+                        <div class="kpi-sub">Assigned to farms</div>
+                    </div>
+                </div>
+
+                <div class="section-block crew-match-board" id="recommendedAgenciesSection" hidden>
+                    <div class="crew-match-head">
+                        <p class="crew-match-kicker">Best matches</p>
+                        <h3>Crews that fit your posted job</h3>
+                        <p>Ranked by skills, location, capacity, rate, experience and rating.</p>
+                    </div>
+                    <div class="crew-fit-grid" id="recommendedAgenciesGrid"></div>
+                </div>
+
+                <div class="fz-overview-grid">
+                    <div class="chart-card fz-card-flush" id="agreementsInPlaceCard" data-skel-panel="agreements">
+                        <div class="fz-card-head">
+                            <div>
+                                <h3>Agreements in place</h3>
+                                <p>Signed contract scans on file. Select a row to open the agreement.</p>
+                            </div>
+                        </div>
+                        <div class="jobs-table-wrap">
+                            <table class="jobs-table">
+                                <thead>
+                                    <tr>
+                                        <th>Job</th>
+                                        <th>Agency</th>
+                                        <th>Status</th>
+                                        <th></th>
+                                    </tr>
+                                </thead>
+                                <tbody id="agreementsInPlaceBody">
+                                    <tr class="fz-skel-row"><td colspan="4"><span class="fz-skel fz-skel-line w-lg"></span></td></tr>
+                                    <tr class="fz-skel-row"><td colspan="4"><span class="fz-skel fz-skel-line w-md"></span></td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="chart-card" id="clientActivityCard" data-skel-panel="activity">
+                        <div class="section-head" style="margin-bottom:12px;">
+                            <div>
+                                <h3>Recent Activity</h3>
+                                <p>Latest updates across your labor requests.</p>
+                            </div>
+                        </div>
+                        <ul class="activity-list" id="recentActivityList">
+                            <li class="fz-skel-list-item"><span class="fz-skel fz-skel-avatar"></span><div class="fz-skel-list-body"><span class="fz-skel fz-skel-line w-lg"></span><span class="fz-skel fz-skel-line w-sm"></span></div></li>
+                            <li class="fz-skel-list-item"><span class="fz-skel fz-skel-avatar"></span><div class="fz-skel-list-body"><span class="fz-skel fz-skel-line w-md"></span><span class="fz-skel fz-skel-line w-xs"></span></div></li>
+                            <li class="fz-skel-list-item"><span class="fz-skel fz-skel-avatar"></span><div class="fz-skel-list-body"><span class="fz-skel fz-skel-line w-lg"></span><span class="fz-skel fz-skel-line w-sm"></span></div></li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="chart-card section-block fz-card-flush" id="clientActiveJobsCard" data-skel-panel="active-jobs">
+                    <div class="fz-card-head">
+                        <div>
+                            <h3>Active Job Tracking</h3>
+                            <p>Live status across posted and in-progress farm jobs.</p>
+                        </div>
+                        <a href="#" id="viewAllLink" class="fz-card-link">View All <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+                    </div>
+                    <div class="jobs-table-wrap">
+                        <table class="jobs-table">
+                            <thead>
+                                <tr>
+                                    <th>Job Title</th>
+                                    <th>Farm Category</th>
+                                    <th>Required Service / Work Type</th>
+                                    <th>Selected Agency</th>
+                                    <th>Workers Needed / Assigned</th>
+                                    <th>Status</th>
+                                    <th>Posted</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="activeJobsTableBody">
+                                <tr class="fz-skel-row"><td><span class="fz-skel fz-skel-line w-lg"></span></td><td><span class="fz-skel fz-skel-line w-md"></span></td><td><span class="fz-skel fz-skel-line w-lg"></span></td><td><span class="fz-skel fz-skel-line w-md"></span></td><td><span class="fz-skel fz-skel-line w-sm"></span></td><td><span class="fz-skel fz-skel-pill"></span></td><td><span class="fz-skel fz-skel-line w-sm"></span></td><td><span class="fz-skel fz-skel-btn"></span></td></tr>
+                                <tr class="fz-skel-row"><td><span class="fz-skel fz-skel-line w-md"></span></td><td><span class="fz-skel fz-skel-line w-sm"></span></td><td><span class="fz-skel fz-skel-line w-md"></span></td><td><span class="fz-skel fz-skel-line w-lg"></span></td><td><span class="fz-skel fz-skel-line w-sm"></span></td><td><span class="fz-skel fz-skel-pill"></span></td><td><span class="fz-skel fz-skel-line w-sm"></span></td><td><span class="fz-skel fz-skel-btn"></span></td></tr>
+                                <tr class="fz-skel-row"><td><span class="fz-skel fz-skel-line w-xl"></span></td><td><span class="fz-skel fz-skel-line w-md"></span></td><td><span class="fz-skel fz-skel-line w-sm"></span></td><td><span class="fz-skel fz-skel-line w-md"></span></td><td><span class="fz-skel fz-skel-line w-sm"></span></td><td><span class="fz-skel fz-skel-pill"></span></td><td><span class="fz-skel fz-skel-line w-sm"></span></td><td><span class="fz-skel fz-skel-btn"></span></td></tr>
+                                <tr class="fz-skel-row"><td><span class="fz-skel fz-skel-line w-lg"></span></td><td><span class="fz-skel fz-skel-line w-sm"></span></td><td><span class="fz-skel fz-skel-line w-lg"></span></td><td><span class="fz-skel fz-skel-line w-md"></span></td><td><span class="fz-skel fz-skel-line w-xs"></span></td><td><span class="fz-skel fz-skel-pill"></span></td><td><span class="fz-skel fz-skel-line w-sm"></span></td><td><span class="fz-skel fz-skel-btn"></span></td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="chart-card section-block" id="dashboardTrendCard">
+                    <div class="chart-header">
+                        <div>
+                            <h3>Requests Over Time</h3>
+                            <p id="dashTrendCaption">Job requests posted in the last 6 months</p>
+                        </div>
+                        <div class="an-range-bar dash-trend-switches">
+                            <div>
+                                <label for="dashTrendPreset">Compare period</label>
+                                <select id="dashTrendPreset">
+                                    <option value="6m" selected>Last 6 months</option>
+                                    <option value="all">All time</option>
+                                    <option value="7d">Last 7 days</option>
+                                    <option value="month">This month</option>
+                                    <option value="year">This year</option>
+                                    <option value="custom">Custom dates</option>
+                                </select>
+                            </div>
+                            <div id="dashTrendCustomWrap" style="display:none; gap:10px;">
+                                <div><label for="dashTrendFrom">From</label><input type="date" id="dashTrendFrom"></div>
+                                <div><label for="dashTrendTo">To</label><input type="date" id="dashTrendTo"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="chart-frame"><canvas id="spendingChart"></canvas></div>
+                </div>
+                <div class="footer-bar"><span>© FarmEZ 2026 — Digital Precision for Agricultural Labor</span><span><i
+                            class="fas fa-headset"></i> Client Support: 1-800-AGRI-PRO</span></div>
+            </div>
+
+            <!-- Profile View - Detailed -->
+            <div id="profileView" style="display:none;">
+                <div class="profile-card">
+                    <div class="profile-avatar-large" id="profileAvatar">CL</div>
+                    <h2 style="margin-bottom: 20px; color:var(--fz-pine);">Client Profile &amp; Verification</h2>
+
+                    <div class="profile-field">
+                        <div class="profile-field-label"><i class="fas fa-user"></i> Full Name</div>
+                        <div class="profile-field-value" id="profileFullName">Loading…</div>
+                    </div>
+                    <div class="profile-field">
+                        <div class="profile-field-label"><i class="fas fa-phone-alt"></i> Phone Number</div>
+                        <div class="profile-field-value" id="profilePhone">—</div>
+                    </div>
+                    <div class="profile-field">
+                        <div class="profile-field-label"><i class="fas fa-envelope"></i> Email Address</div>
+                        <div class="profile-field-value" id="profileEmail">—</div>
+                    </div>
+                    <div class="profile-field">
+                        <div class="profile-field-label"><i class="fas fa-map-marker-alt"></i> Farm Location</div>
+                        <div class="profile-field-value" id="profileFarmLocation">—</div>
+                    </div>
+                    <div class="profile-field">
+                        <div class="profile-field-label"><i class="fas fa-id-card"></i> Uploaded ID / Selfie Status
+                        </div>
+                        <div class="profile-field-value"><span class="status-badge-profile" id="idStatusBadge"><i
+                                    class="fas fa-check-circle"></i> Verified</span></div>
+                    </div>
+                    <div class="profile-field">
+                        <div class="profile-field-label"><i class="fas fa-shield-alt"></i> Verification Status</div>
+                        <div class="profile-field-value"><span class="status-badge-profile" id="verifStatusBadge"><i
+                                    class="fas fa-check-circle"></i> Approved</span></div>
+                    </div>
+                    <div style="margin-top: 24px; display: flex; gap: 12px; flex-wrap: wrap;">
+                        <button id="editProfileBtn" class="btn-outline-profile"><i class="fas fa-edit"></i> Edit
+                            Profile</button>
+                        <button id="updateDocsBtn" class="btn-outline-profile"><i class="fas fa-upload"></i> Update
+                            Documents</button>
+                        <button type="button" id="profileLogoutBtn" class="btn-outline-profile"><i
+                                class="fas fa-sign-out-alt"></i> Logout</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Requests View -->
+            <div id="requestsView" style="display:none;">
+                <div class="dashboard-header-row">
+                    <div class="welcome-area">
+                        <h1>Your Job Postings</h1>
+                        <p>Manage posted jobs, compare matched agencies, and confirm offers.</p>
+                        <details class="fz-how-tip">
+                            <summary><i class="fas fa-circle-question" aria-hidden="true"></i> How hiring works</summary>
+                            <p>Post a job, review ranked agency matches, compare estimated cost, and select one agency. Once that agency accepts, confirm their offer so workers can be deployed.</p>
+                        </details>
+                    </div>
+                    <button class="post-job-btn" id="requestsPostBtn"><i class="fas fa-plus-circle"></i> Post
+                        Job</button>
+                </div>
+                <div id="requestPostingsPane">
+                    <div class="posting-toolbar">
+                        <div class="posting-status-tabs" id="postingStatusTabs">
+                            <button type="button" class="active" data-posting-tab="all">All</button>
+                            <button type="button" data-posting-tab="sent">Sent Requests</button>
+                            <button type="button" data-posting-tab="approved">Approved Requests</button>
+                            <button type="button" data-posting-tab="active">Active</button>
+                            <button type="button" data-posting-tab="done">Completed</button>
+                        </div>
+                        <div class="filter-bar" id="jobPostingFilters">
+                            <input type="search" id="jobFilterSearch"
+                                placeholder="Search title, location, service, or agency"
+                                aria-label="Search job postings">
+                            <input type="date" id="jobFilterFrom" aria-label="Starts from" title="Starts from">
+                            <input type="date" id="jobFilterTo" aria-label="Starts to" title="Starts to">
+                        </div>
+                    </div>
+                    <div class="chart-card">
+                        <div id="requestsList"></div>
+                    </div>
+                </div>
+                <div id="requestMatchesPane" hidden>
+                    <div class="crew-match-head">
+                        <p class="crew-match-kicker">Best matches</p>
+                        <h1>Crews that fit your posted job</h1>
+                        <p>Ranked by skills, location, capacity, rate, experience and rating.</p>
+                    </div>
+                    <p id="matchedJobHint" class="crew-match-job" hidden></p>
+                    <div class="fz-match-toolbar">
+                        <div class="fz-match-search-group">
+                            <div class="fz-search-input-wrap">
+                                <i class="fas fa-search" aria-hidden="true"></i>
+                                <input type="search" id="matchedOtherSearch" placeholder="Search agency name…"
+                                    aria-label="Search agency name">
+                            </div>
+                            <button type="button" class="fz-filter-toggle" id="fzMatchFiltersToggle"
+                                aria-expanded="false" aria-controls="fzMatchFiltersDrawer">
+                                <i class="fas fa-sliders-h" aria-hidden="true"></i>
+                                <span>Filters</span>
+                                <span class="fz-filter-count" id="fzMatchFiltersCount" hidden>0</span>
+                            </button>
+                        </div>
+                        <button type="button" class="btn-primary-sm" id="requestsCostCompareBtn"><i
+                                class="fas fa-balance-scale" aria-hidden="true"></i> Compare &amp; confirm</button>
+                    </div>
+                    <div class="fz-filter-drawer" id="fzMatchFiltersDrawer" hidden>
+                        <div class="fz-filter-grid">
+                            <div class="fz-filter-field">
+                                <label for="filterLocation">Location</label>
+                                <input type="text" id="filterLocation" placeholder="e.g. Bacolod">
+                            </div>
+                            <div class="fz-filter-field">
+                                <label for="filterService">Service type</label>
+                                <input type="text" id="filterService" placeholder="e.g. Harvesting">
+                            </div>
+                            <div class="fz-filter-field">
+                                <label for="filterRate">Max daily rate (₱)</label>
+                                <input type="number" id="filterRate" placeholder="Any" min="0" step="1">
+                            </div>
+                            <div class="fz-filter-field">
+                                <label for="filterRating">Min rating</label>
+                                <input type="number" step="0.1" id="filterRating" placeholder="e.g. 4.0" min="0" max="5">
+                            </div>
+                            <div class="fz-filter-field">
+                                <label for="filterVerification">Verification</label>
+                                <select id="filterVerification">
+                                    <option value="">All verification</option>
+                                    <option value="verified">Verified only</option>
+                                    <option value="unverified">Pending verification</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="fz-filter-drawer-foot">
+                            <button type="button" class="btn-outline-sm" id="fzMatchFiltersClear" hidden>Clear filters</button>
+                        </div>
+                    </div>
+                    <div id="matchedAgenciesList"></div>
+                </div>
+            </div>
+
+            <div id="crewView" style="display:none;">
+                <!-- Screen 1: Overview, Search, Icon UX Toolbar & Approved / Contract-Signed Jobs List -->
+                <div id="awMainScreen">
+                    <div class="dashboard-header-row">
+                        <div class="welcome-area">
+                            <div class="aw-header-title">
+                                <span class="aw-header-icon" aria-hidden="true"><i class="fas fa-users-cog"></i></span>
+                                <h1>Assigned Workers</h1>
+                            </div>
+                            <p>Shows jobs approved by an agency or signed in Contract Vault. Select a job to view assigned workers, farms, and daily attendance.</p>
+                        </div>
+                    </div>
+
+                    <div class="aw-summary-grid" aria-label="Deployment summary">
+                        <article class="aw-summary-card">
+                            <span class="aw-kpi-icon is-forest" aria-hidden="true"><i class="fas fa-file-signature"></i></span>
+                            <div class="aw-summary-meta">
+                                <span>Approved / Signed jobs</span>
+                                <strong data-deploy-count="approvedJobs">0</strong>
+                            </div>
+                        </article>
+                        <article class="aw-summary-card">
+                            <span class="aw-kpi-icon is-green" aria-hidden="true"><i class="fas fa-hard-hat"></i></span>
+                            <div class="aw-summary-meta">
+                                <span>Deployed workers</span>
+                                <strong data-deploy-count="deployed">0</strong>
+                            </div>
+                        </article>
+                        <article class="aw-summary-card">
+                            <span class="aw-kpi-icon is-blue" aria-hidden="true"><i class="fas fa-tractor"></i></span>
+                            <div class="aw-summary-meta">
+                                <span>Active deployments</span>
+                                <strong data-deploy-count="active">0</strong>
+                            </div>
+                        </article>
+                        <article class="aw-summary-card">
+                            <span class="aw-kpi-icon is-amber" aria-hidden="true"><i class="fas fa-check-double"></i></span>
+                            <div class="aw-summary-meta">
+                                <span>Completed jobs</span>
+                                <strong data-deploy-count="completed">0</strong>
+                            </div>
+                        </article>
+                    </div>
+
+                    <!-- Search Bar + Icon UX Controls -->
+                    <div class="aw-toolbar" aria-label="Search and filter assigned workers">
+                        <div class="aw-search-row">
+                            <div class="aw-search-box">
+                                <i class="fas fa-search" aria-hidden="true"></i>
+                                <input type="search" id="awSearchInput" class="aw-search-input"
+                                    placeholder="Search job title, agency, farm name, worker, or skill…"
+                                    autocomplete="off">
+                                <button type="button" id="awSearchClear" class="aw-search-clear" title="Clear search"
+                                    aria-label="Clear search" hidden><i class="fas fa-times"></i></button>
+                            </div>
+                            <div class="aw-ux-actions">
+                                <div class="aw-sort-wrap">
+                                    <i class="fas fa-sort" aria-hidden="true"></i>
+                                    <select id="awSortSelect" class="aw-sort-select" aria-label="Sort jobs list">
+                                        <option value="date_desc">Date: Newest to Oldest</option>
+                                        <option value="date_asc">Date: Oldest to Newest</option>
+                                        <option value="workers">Most Workers</option>
+                                        <option value="name">Job Title A–Z</option>
+                                    </select>
+                                </div>
+                                <button type="button" id="awRefreshBtn" class="aw-standalone-btn"
+                                    title="Refresh approved and signed jobs from database">
+                                    <i class="fas fa-sync-alt"></i> Refresh
+                                </button>
+                            </div>
+                        </div>
+                        <div class="aw-filter-row">
+                            <div class="aw-filter-groups">
+                                <div class="aw-filter-chips" role="group" aria-label="Filter by approval or contract sign">
+                                    <button type="button" class="aw-chip is-active" data-aw-qual="all">
+                                        <i class="fas fa-list"></i> All Eligible <span class="aw-chip-count">0</span>
+                                    </button>
+                                    <button type="button" class="aw-chip" data-aw-qual="approved">
+                                        <i class="fas fa-check-circle"></i> Approved by Agency <span class="aw-chip-count">0</span>
+                                    </button>
+                                    <button type="button" class="aw-chip" data-aw-qual="signed">
+                                        <i class="fas fa-file-signature"></i> Contract Signed <span class="aw-chip-count">0</span>
+                                    </button>
+                                </div>
+                                <div class="aw-filter-chips" role="group" aria-label="Filter by deployment status">
+                                    <button type="button" class="aw-chip is-active" data-aw-status="all">
+                                        <i class="fas fa-layer-group"></i> All <span class="aw-chip-count">0</span>
+                                    </button>
+                                    <button type="button" class="aw-chip" data-aw-status="active">
+                                        <i class="fas fa-hard-hat"></i> Active / Deployed <span class="aw-chip-count">0</span>
+                                    </button>
+                                    <button type="button" class="aw-chip" data-aw-status="pending">
+                                        <i class="fas fa-clock"></i> Awaiting Crew <span class="aw-chip-count">0</span>
+                                    </button>
+                                    <button type="button" class="aw-chip" data-aw-status="completed">
+                                        <i class="fas fa-check-double"></i> Completed <span class="aw-chip-count">0</span>
+                                    </button>
+                                </div>
+                            </div>
+                            <span id="awResultHint" class="aw-result-hint"></span>
+                        </div>
+                    </div>
+
+                    <!-- Approved & Contract-Signed Jobs List (sorted Newest to Oldest by default) -->
+                    <section id="awAgencyListSection" class="aw-agency-section" aria-label="Approved and contract-signed jobs list">
+                        <div class="aw-agency-section-head">
+                            <div>
+                                <h3><i class="fas fa-clipboard-check" style="color:#1f7b3e;"></i> Approved &amp; Contract-Signed Jobs <span
+                                        id="awAgencyListCount" class="aw-farm-count" style="margin-left:4px;">0</span></h3>
+                                <p>Lists jobs approved by an agency or signed in Contract Vault. Click any job to inspect its assigned workers, farms, and daily attendance.</p>
+                            </div>
+                        </div>
+                        <div id="awAgencyListMount"></div>
+                    </section>
+                </div>
+
+                <!-- Screen 2: Dedicated Selected Agency Screen (Job Title + Workers in this Farm) -->
+                <div id="awSelectedAgencyStage" class="aw-detail-screen" hidden></div>
+
+                <div id="jobProgressOverview" hidden></div>
+                <div id="matchedCrewList" hidden></div>
+            </div>
+
+            <!-- Contracts View -->
+            <div id="contractsView" style="display:none;">
+                <div class="dashboard-header-row">
+                    <div class="welcome-area">
+                        <h1>Contract Vault</h1>
+                        <p>Store signed contract scans and track settlement receipts with partner agencies.</p>
+                        <details class="fz-how-tip">
+                            <summary><i class="fas fa-circle-question" aria-hidden="true"></i> How contracts &amp; uploads work</summary>
+                            <p>Sign face to face with your agency, then upload a photo or PDF of the signed paperwork. Agencies can deploy workers without waiting on e-sign, and either party can upload the scan.</p>
+                        </details>
+                    </div>
+                    <button type="button" class="post-job-btn" id="clientUploadContractBtn"><i
+                            class="fas fa-upload"></i> Upload Signed Scan</button>
+                </div>
+                <div class="chart-card fz-card-flush section-block">
+                    <div class="fz-card-head">
+                        <div>
+                            <h3>Agreements in place</h3>
+                            <p>Jobs with a signed contract scan uploaded. Select a row to review.</p>
+                        </div>
+                    </div>
+                    <div class="jobs-table-wrap">
+                        <table class="jobs-table">
+                            <thead>
+                                <tr>
+                                    <th>Job</th>
+                                    <th>Agency</th>
+                                    <th>Status</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody id="signedAgreementsBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="chart-card fz-card-flush section-block">
+                    <div class="jobs-table-wrap">
+                        <table class="jobs-table">
+                            <thead>
+                                <tr>
+                                    <th>With</th>
+                                    <th>Job</th>
+                                    <th>Contract Status</th>
+                                    <th>Source</th>
+                                    <th>Uploaded Date</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="contractsTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="chart-card fz-card-flush section-block">
+                    <div class="fz-card-head">
+                        <div>
+                            <h3>Payment history</h3>
+                            <p>Proof of off-app settlement uploaded and verified by your agency.</p>
+                        </div>
+                    </div>
+                    <div class="jobs-table-wrap">
+                        <table class="jobs-table">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Job</th>
+                                    <th>Agency</th>
+                                    <th>Amount</th>
+                                    <th>Method</th>
+                                    <th>Status</th>
+                                    <th>Receipt</th>
+                                </tr>
+                            </thead>
+                            <tbody id="clientPaymentHistoryBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Messages View -->
+            <div id="messagesView" style="display:none;">
+                <div class="messages-layout ig-inbox">
+                    <aside class="conv-list-panel">
+                        <div class="ig-inbox-head">
+                            <h2>Messages</h2>
+                        </div>
+                        <div class="agency-filter-toolbar" id="clientMessagesFilter">
+                            <input type="search" id="clientMessagesSearch" placeholder="Search messages…"
+                                aria-label="Search messages">
+                        </div>
+                        <div class="ig-thread-list" id="conversationList"></div>
+                    </aside>
+                    <div class="chat-panel">
+                        <div class="chat-agency-header" id="chatAgencyHeader"></div>
+                        <div class="chat-messages-area" id="chatMessagesArea"></div>
+                        <div class="chat-input-wrap" id="chatInputWrap">
+                            <div class="chat-submit-row">
+                                <button type="button" id="chatSubmitRequestBtn"><i class="fas fa-paper-plane"></i>
+                                    Submit Request</button>
+                            </div>
+                            <div class="chat-input-row">
+                                <input type="text" id="chatMessageInput" placeholder="Message..." maxlength="2000"
+                                    autocomplete="off">
+                                <button type="button" id="chatSendBtn" aria-label="Send"><i
+                                        class="fas fa-paper-plane"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Analytics View -->
+            <div id="analyticsView" style="display:none;">
+                <div class="dashboard-header-row">
+                    <div class="welcome-area">
+                        <h1>Analytics</h1>
+                        <p>Job posting volume, service mix, and hiring trends over your selected period.</p>
+                    </div>
+                </div>
+                <div class="an-range-bar">
+                    <div>
+                        <label for="anRangePreset">Compare period</label>
+                        <select id="anRangePreset">
+                            <option value="all">All time</option>
+                            <option value="7d">Last 7 days</option>
+                            <option value="month">This month</option>
+                            <option value="6m">Last 6 months</option>
+                            <option value="12m">Last 12 months</option>
+                            <option value="24m">Last 24 months</option>
+                            <option value="year">This year</option>
+                            <option value="custom">Custom dates</option>
+                        </select>
+                    </div>
+                    <div id="anRangeCustomWrap" style="display:none; gap:10px;">
+                        <div><label for="anRangeFrom">From</label><input type="date" id="anRangeFrom"></div>
+                        <div><label for="anRangeTo">To</label><input type="date" id="anRangeTo"></div>
+                    </div>
+                    <button type="button" class="btn-outline-sm" id="anRangeApplyBtn">Apply</button>
+                </div>
+                <p class="an-range-caption">Showing: <strong id="anRangeCaption">All time</strong>. Percentage notes
+                    compare this range with the equal-length period before it.</p>
+                <div class="chart-card an-insight-card" style="margin-bottom:16px;padding:18px 20px;">
+                    <h3 class="an-chart-title"><span class="an-icon"><i class="fas fa-lightbulb"></i></span>Insights
+                        from stored records</h3>
+                    <ul id="anInsightList" class="an-insight-list"
+                        style="margin:0;padding-left:18px;font-size:14px;line-height:1.55;color:#1C3A2B;">
+                        <li>Loading insights…</li>
+                    </ul>
+                    <p class="an-measure" id="anDataCoverageNote" style="margin-top:8px;"></p>
+                </div>
+                <div class="analytics-grid">
+                    <div class="an-card">
+                        <div class="an-card-top">
+                            <div class="an-icon"><i class="fas fa-clipboard-list"></i></div><label>Total Job
+                                Postings</label>
+                        </div><strong id="anTotalRequests">0</strong><span class="an-measure"
+                            id="anTotalRequestsSub">Measured: postings with posted/start date in range</span>
+                    </div>
+                    <div class="an-card">
+                        <div class="an-card-top">
+                            <div class="an-icon"><i class="fas fa-spinner"></i></div><label>Active</label>
+                        </div><strong id="anActiveOngoing">0</strong><span class="an-measure"
+                            id="anActiveOngoingSub">Measured: requests not completed/ended/cancelled</span>
+                    </div>
+                    <div class="an-card">
+                        <div class="an-card-top">
+                            <div class="an-icon"><i class="fas fa-check-double"></i></div><label>Completed
+                                Requests</label>
+                        </div><strong id="anCompletedTotal">0</strong><span class="an-measure"
+                            id="anCompletedTotalSub">Measured: requests marked completed</span>
+                    </div>
+                    <div class="an-card">
+                        <div class="an-card-top">
+                            <div class="an-icon"><i class="fas fa-users"></i></div><label>Workers Hired /
+                                Assigned</label>
+                        </div><strong id="anWorkersHired">0</strong><span class="an-measure"
+                            id="anWorkersHiredSub">Measured: sum of workersAssigned on ranged requests</span>
+                    </div>
+                </div>
+                <div class="two-col-dashboard">
+                    <div class="chart-card">
+                        <h3 class="an-chart-title"><span class="an-icon"><i class="fas fa-chart-pie"></i></span>Jobs by
+                            Service</h3>
+                        <div class="chart-frame"><canvas id="anJobsByServiceChart"></canvas></div>
+                    </div>
+                    <div class="chart-card">
+                        <h3 class="an-chart-title"><span class="an-icon"><i
+                                    class="fas fa-chart-line"></i></span>Requests Over Time</h3>
+                        <div class="chart-frame"><canvas id="anRequestsOverTimeChart"></canvas></div>
+                    </div>
+                </div>
+                <div class="two-col-dashboard" style="margin-top:20px;">
+                    <div class="chart-card">
+                        <h3 class="an-chart-title"><span class="an-icon"><i class="fas fa-tasks"></i></span>Job Status
+                            Breakdown</h3>
+                        <div id="anStatusBreakdown"></div>
+                    </div>
+                    <div class="chart-card">
+                        <h3 class="an-chart-title"><span class="an-icon"><i class="fas fa-seedling"></i></span>Top
+                            Service &amp; Agency</h3>
+                        <div class="an-breakdown-row"><span>Most requested service</span><strong
+                                id="anTopService">—</strong></div>
+                        <div class="an-breakdown-row"><span>Most selected agency</span><strong
+                                id="anTopAgency">—</strong></div>
+                        <div class="an-breakdown-row"><span>Estimated labor cost</span><strong id="anEstCost">—</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Help View -->
+            <div id="helpView" style="display:none;">
+                <div class="dashboard-header-row">
+                    <div class="welcome-area">
+                        <h1>Help Center</h1>
+                        <p>Quick guides and FarmEZ platform support for verified clients.</p>
+                    </div>
+                </div>
+                <div class="chart-card help-center-card">
+                    <div class="help-section-block">
+                        <div class="section-head">
+                            <div>
+                                <h3>Platform guides</h3>
+                                <p>Common workflows for posting requests, matching agencies, and reviewing agreements.
+                                </p>
+                            </div>
+                        </div>
+                        <div class="help-guides-grid">
+                            <article class="help-guide-tile">
+                                <div class="help-guide-icon"><i class="fas fa-clipboard-list"></i></div>
+                                <h4>Job requests</h4>
+                                <p>Post from Dashboard or Requests, then track matching and agency status there.</p>
+                            </article>
+                            <article class="help-guide-tile">
+                                <div class="help-guide-icon"><i class="fas fa-handshake"></i></div>
+                                <h4>Matching</h4>
+                                <p>Skills 30%, location 20%, worker capacity 15%, daily rate 10%, worker experience 10%,
+                                    and client ratings 15%. Selecting one agency closes the others.</p>
+                            </article>
+                            <article class="help-guide-tile">
+                                <div class="help-guide-icon"><i class="fas fa-comments"></i></div>
+                                <h4>Messages</h4>
+                                <p>Chat with a selected agency to discuss schedule, worker count, rates, and agreement
+                                    terms.</p>
+                            </article>
+                            <article class="help-guide-tile">
+                                <div class="help-guide-icon"><i class="fas fa-file-contract"></i></div>
+                                <h4>Contracts</h4>
+                                <p>You post the job. The agency approves it, you confirm, then the agency deploys the
+                                    workers. Sign the contract face to face, then upload the signed scan in Contract
+                                    Vault. To end a partnership, use End Arrangement.</p>
+                            </article>
+                        </div>
+                    </div>
+                    <div class="help-section-block">
+                        <div class="section-head">
+                            <div>
+                                <h3>Contact &amp; support</h3>
+                                <p>Reach FarmEZ support or the admin team for platform assistance.</p>
+                            </div>
+                        </div>
+                        <div class="help-support-grid">
+                            <div class="help-support-card">
+                                <strong><i class="fas fa-headset"></i> Client support</strong>
+                                <span class="help-support-line"><span>Phone:</span> 1-800-AGRI-PRO</span>
+                                <span class="help-support-line"><span>Email:</span> help@farmez.com</span>
+                                <span class="help-support-line"><span>Live chat:</span> Mon–Fri, 9:00 AM – 6:00
+                                    PM</span>
+                            </div>
+                            <div class="help-support-card">
+                                <strong><i class="fas fa-user-shield"></i> FarmEZ admin team</strong>
+                                <span class="help-support-line"><span>Admin desk:</span> admin@farmez.com</span>
+                                <span class="help-support-line"><span>Platform issues:</span> support@farmez.com</span>
+                                <span class="help-support-line"><span>Emergency:</span> +63 34 123 4567</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="clientHelpTicketMount"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Full-Screen Job Posting View (side nav stays visible) -->
+        <div id="postJobView" class="post-job-view" aria-label="Job Posting">
+            <form id="jobRequestForm" class="post-job-form">
+                <div class="jp-sticky-chrome" id="jpStickyChrome">
+                    <header class="jp-topbar">
+                        <div class="jp-topbar-left">
+                            <button type="button" id="postJobBackBtn" class="jp-back-btn" aria-label="Back">
+                                <i class="fas fa-arrow-left" aria-hidden="true"></i>
+                            </button>
+                            <div class="jp-title-group">
+                                <h1 class="jp-page-title">Job Posting</h1>
+                                <span class="jp-farm-pill" id="farmFormStepHint">Farm 1</span>
+                            </div>
+                        </div>
+                        <div class="jp-topbar-actions">
+                            <button type="button" id="viewRequestDraftBtn" class="jp-btn jp-btn-ghost">
+                                <i class="far fa-eye" aria-hidden="true"></i>
+                                <span>View request</span>
+                            </button>
+                            <button type="button" id="addFarmSiteBtn" class="jp-btn jp-btn-secondary">
+                                <i class="fas fa-plus" aria-hidden="true"></i>
+                                <span>Add another farm</span>
+                            </button>
+                            <button type="submit" id="postJobConfirmBtn" class="jp-btn jp-btn-primary">
+                                <i class="fas fa-check" aria-hidden="true"></i>
+                                <span>Confirm</span>
+                            </button>
+                        </div>
+                    </header>
+
+                    <nav class="jp-tabs-shell" aria-label="Job posting sections">
+                        <div class="jp-tabs-track" id="jpTabsTrack" role="tablist">
+                            <button type="button" class="jp-tab-btn is-active" role="tab" aria-selected="true"
+                                data-jp-tab="role-details">
+                                <i class="fas fa-clipboard-list" aria-hidden="true"></i>
+                                <span>Role details</span>
+                                <span class="jp-tab-dot" aria-hidden="true"></span>
+                            </button>
+                            <button type="button" class="jp-tab-btn" role="tab" aria-selected="false"
+                                data-jp-tab="pay-crew">
+                                <i class="fas fa-users-cog" aria-hidden="true"></i>
+                                <span>Pay &amp; crew requirements</span>
+                                <span class="jp-tab-dot" aria-hidden="true"></span>
+                            </button>
+                            <button type="button" class="jp-tab-btn" role="tab" aria-selected="false"
+                                data-jp-tab="location-schedule">
+                                <i class="fas fa-map-marked-alt" aria-hidden="true"></i>
+                                <span>Location &amp; schedule</span>
+                                <span class="jp-tab-dot" aria-hidden="true"></span>
+                            </button>
+                            <button type="button" class="jp-tab-btn" role="tab" aria-selected="false"
+                                data-jp-tab="notes">
+                                <i class="fas fa-file-alt" aria-hidden="true"></i>
+                                <span>Notes</span>
+                                <span class="jp-tab-dot" aria-hidden="true"></span>
+                            </button>
+                        </div>
+                    </nav>
+                </div>
+
+                <div class="jp-workspace">
+                    <!-- Group 1: Role Overview -->
+                    <div class="jp-card is-current-section" id="jp-card-role-details" data-jp-section="role-details">
+                        <div class="jp-card-header">
+                            <span class="jp-card-heading"><i class="fas fa-clipboard-list" aria-hidden="true"></i> Role
+                                details</span>
+                        </div>
+
+                        <section class="jp-section-row" id="jp-sec-title">
+                            <div class="jp-row-label-col">
+                                <span class="jp-row-icon" aria-hidden="true"><i class="fas fa-briefcase"></i></span>
+                                <div class="jp-row-label-text">
+                                    <label class="jp-row-label" for="jobTitle">Title <span
+                                            class="jp-req-star">*</span></label>
+                                    <span class="jp-badge-req">Required</span>
+                                </div>
+                            </div>
+                            <div class="jp-row-control-col">
+                                <input type="text" id="jobTitle" class="jp-max-md"
+                                    placeholder="e.g. Sugarcane Harvesting Crew" required>
+                            </div>
+                        </section>
+
+                        <section class="jp-section-row" id="jp-sec-work-type">
+                            <div class="jp-row-label-col">
+                                <span class="jp-row-icon" aria-hidden="true"><i class="fas fa-layer-group"></i></span>
+                                <div class="jp-row-label-text">
+                                    <label class="jp-row-label" for="clientWorkType">Type of work <span
+                                            class="jp-req-star">*</span></label>
+                                    <span class="jp-badge-req">Required</span>
+                                </div>
+                            </div>
+                            <div class="jp-row-control-col">
+                                <select id="clientWorkType" class="jp-max-md" required>
+                                    <option value="">Select a type of work</option>
+                                </select>
+                            </div>
+                        </section>
+
+                        <section class="jp-section-row" id="jp-sec-skills">
+                            <div class="jp-row-label-col">
+                                <span class="jp-row-icon" aria-hidden="true"><i class="fas fa-tools"></i></span>
+                                <div class="jp-row-label-text">
+                                    <label class="jp-row-label" for="workTypeOther">Skills <span
+                                            class="jp-req-star">*</span></label>
+                                    <span class="jp-badge-req">Required</span>
+                                </div>
+                            </div>
+                            <div class="jp-row-control-col">
+                                <div id="workTypePicker" class="job-type-picker"></div>
+                                <div class="skill-input-row">
+                                    <input type="text" id="workTypeOther" placeholder="Add custom skill">
+                                    <button type="button" id="addWorkTypeOther" class="btn-add-skill">
+                                        <i class="fas fa-plus" aria-hidden="true"></i> Add
+                                    </button>
+                                </div>
+                            </div>
+                        </section>
+
+                        <section class="jp-section-row" id="jp-sec-farm-category">
+                            <div class="jp-row-label-col">
+                                <span class="jp-row-icon" aria-hidden="true"><i class="fas fa-seedling"></i></span>
+                                <div class="jp-row-label-text">
+                                    <label class="jp-row-label" for="farmCategory">Farm category</label>
+                                    <span class="jp-badge-opt">Optional</span>
+                                </div>
+                            </div>
+                            <div class="jp-row-control-col">
+                                <select id="farmCategory" class="jp-max-md">
+                                    <option>Grain Crops</option>
+                                    <option>Sugar Crops</option>
+                                    <option>Vegetables</option>
+                                    <option>Fruits</option>
+                                    <option>Livestock</option>
+                                    <option>Poultry</option>
+                                    <option>Dairy</option>
+                                    <option>Mixed Agriculture</option>
+                                    <option>General Agriculture</option>
+                                </select>
+                            </div>
+                        </section>
+                    </div>
+
+                    <!-- Group 2: Compensation & Workforce -->
+                    <div class="jp-card" id="jp-card-pay-crew" data-jp-section="pay-crew">
+                        <div class="jp-card-header">
+                            <span class="jp-card-heading"><i class="fas fa-users-cog" aria-hidden="true"></i> Pay &amp;
+                                crew requirements</span>
+                        </div>
+
+                        <section class="jp-section-row" id="jp-sec-daily-rate">
+                            <div class="jp-row-label-col">
+                                <span class="jp-row-icon" aria-hidden="true"><i class="fas fa-coins"></i></span>
+                                <div class="jp-row-label-text">
+                                    <label class="jp-row-label" for="hourlyRate">Daily rate <span
+                                            class="jp-req-star">*</span></label>
+                                    <span class="jp-badge-req">Min ₱450</span>
+                                </div>
+                            </div>
+                            <div class="jp-row-control-col">
+                                <div class="jp-input-group">
+                                    <span class="jp-input-addon is-prefix">₱</span>
+                                    <input type="text" inputmode="numeric" id="hourlyRate" autocomplete="off"
+                                        placeholder="450" required>
+                                    <span class="jp-input-addon is-suffix">/ day</span>
+                                </div>
+                            </div>
+                        </section>
+
+                        <section class="jp-section-row" id="jp-sec-experience">
+                            <div class="jp-row-label-col">
+                                <span class="jp-row-icon" aria-hidden="true"><i class="fas fa-award"></i></span>
+                                <div class="jp-row-label-text">
+                                    <label class="jp-row-label" for="experienceYears">Years of experience</label>
+                                    <span class="jp-badge-opt">Optional</span>
+                                </div>
+                            </div>
+                            <div class="jp-row-control-col">
+                                <div class="jp-input-group">
+                                    <input type="number" id="experienceYears" min="0" step="1" value="0">
+                                    <span class="jp-input-addon is-suffix">years</span>
+                                </div>
+                            </div>
+                        </section>
+
+                        <section class="jp-section-row" id="jp-sec-workers">
+                            <div class="jp-row-label-col">
+                                <span class="jp-row-icon" aria-hidden="true"><i class="fas fa-users"></i></span>
+                                <div class="jp-row-label-text">
+                                    <label class="jp-row-label" for="workersNeeded">Workers needed <span
+                                            class="jp-req-star">*</span></label>
+                                    <span class="jp-badge-req">Required</span>
+                                </div>
+                            </div>
+                            <div class="jp-row-control-col">
+                                <div class="jp-input-group">
+                                    <input type="number" id="workersNeeded" min="1" step="1" placeholder="10" required>
+                                    <span class="jp-input-addon is-suffix">workers</span>
+                                </div>
+                            </div>
+                        </section>
+                    </div>
+
+                    <!-- Group 3: Location & Schedule -->
+                    <div class="jp-card" id="jp-card-location-schedule" data-jp-section="location-schedule">
+                        <div class="jp-card-header">
+                            <span class="jp-card-heading"><i class="fas fa-map-marked-alt" aria-hidden="true"></i>
+                                Location &amp; schedule</span>
+                        </div>
+
+                        <section class="jp-section-row" id="jp-sec-location">
+                            <div class="jp-row-label-col">
+                                <span class="jp-row-icon" aria-hidden="true"><i
+                                        class="fas fa-map-marker-alt"></i></span>
+                                <div class="jp-row-label-text">
+                                    <label class="jp-row-label" for="farmStreet">Farm location <span
+                                            class="jp-req-star">*</span></label>
+                                    <span class="jp-badge-req">Required</span>
+                                </div>
+                            </div>
+                            <div class="jp-row-control-col">
+                                <div class="jp-subgrid-2">
+                                    <div class="jp-field-cell">
+                                        <label for="farmStreet"><i class="fas fa-road" aria-hidden="true"></i> Street
+                                            <span class="jp-req-star">*</span></label>
+                                        <input type="text" id="farmStreet" placeholder="Street, sitio, or road"
+                                            required>
+                                    </div>
+                                    <div class="jp-field-cell">
+                                        <label for="farmBarangay"><i class="fas fa-map-signs" aria-hidden="true"></i>
+                                            Barangay</label>
+                                        <input type="text" id="farmBarangay" placeholder="Barangay">
+                                    </div>
+                                    <div class="jp-field-cell">
+                                        <label for="farmCity"><i class="fas fa-city" aria-hidden="true"></i> City /
+                                            municipality <span class="jp-req-star">*</span></label>
+                                        <input type="text" id="farmCity" placeholder="e.g. Bacolod City" required>
+                                    </div>
+                                    <div class="jp-field-cell">
+                                        <label for="farmProvince"><i class="fas fa-globe-asia" aria-hidden="true"></i>
+                                            Province</label>
+                                        <input type="text" id="farmProvince" placeholder="e.g. Negros Occidental">
+                                    </div>
+                                </div>
+
+                                <div class="jp-map-block">
+                                    <div class="jp-map-toolbar">
+                                        <span class="jp-map-toolbar-title"><i class="fas fa-map" aria-hidden="true"></i>
+                                            Map pin</span>
+                                        <div class="jp-map-toolbar-actions">
+                                            <button type="button" id="searchLocationBtn" class="location-icon-btn"
+                                                title="Find typed address on map"
+                                                aria-label="Find typed address on map">
+                                                <i class="fas fa-map-pin" aria-hidden="true"></i> Pin typed address
+                                            </button>
+                                            <button type="button" id="gpsBtnModal"
+                                                class="location-icon-btn location-gps-icon-btn"
+                                                title="Use Current Location" aria-label="Use Current Location">
+                                                <i class="fas fa-crosshairs" aria-hidden="true"></i> Current Location
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div id="jobMap" class="map-container jp-map-canvas"></div>
+                                </div>
+
+                                <input type="hidden" id="workLocation" value="">
+                                <input type="hidden" id="workerDistributionMode" value="per_farm_quota">
+                                <input type="hidden" id="latitude" value="">
+                                <input type="hidden" id="longitude" value="">
+                            </div>
+                        </section>
+
+                        <section class="jp-section-row" id="jp-sec-date">
+                            <div class="jp-row-label-col">
+                                <span class="jp-row-icon" aria-hidden="true"><i class="fas fa-calendar-alt"></i></span>
+                                <div class="jp-row-label-text">
+                                    <label class="jp-row-label" for="startDate">Date <span
+                                            class="jp-req-star">*</span></label>
+                                    <span class="jp-badge-req">Required</span>
+                                </div>
+                            </div>
+                            <div class="jp-row-control-col">
+                                <div class="jp-subgrid-2">
+                                    <div class="jp-field-cell">
+                                        <label for="startDate"><i class="far fa-calendar-check" aria-hidden="true"></i>
+                                            Start date <span class="jp-req-star">*</span></label>
+                                        <input type="date" id="startDate" required>
+                                    </div>
+                                    <div class="jp-field-cell">
+                                        <label for="endDate"><i class="far fa-calendar-times" aria-hidden="true"></i>
+                                            End date <span class="jp-req-star">*</span></label>
+                                        <input type="date" id="endDate" required>
+                                    </div>
+                                    <div class="jp-field-cell">
+                                        <label for="startTime"><i class="far fa-clock" aria-hidden="true"></i> Clock in
+                                            <span class="jp-req-star">*</span></label>
+                                        <input type="time" id="startTime" required>
+                                    </div>
+                                    <div class="jp-field-cell">
+                                        <label for="endTime"><i class="fas fa-clock" aria-hidden="true"></i> Clock out
+                                            <span class="jp-req-star">*</span></label>
+                                        <input type="time" id="endTime" required>
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+                    </div>
+
+                    <!-- Group 4: Additional Notes -->
+                    <div class="jp-card" id="jp-card-notes" data-jp-section="notes">
+                        <div class="jp-card-header">
+                            <span class="jp-card-heading"><i class="fas fa-file-alt" aria-hidden="true"></i>
+                                Notes</span>
+                        </div>
+
+                        <section class="jp-section-row" id="jp-sec-notes">
+                            <div class="jp-row-label-col">
+                                <span class="jp-row-icon" aria-hidden="true"><i class="fas fa-sticky-note"></i></span>
+                                <div class="jp-row-label-text">
+                                    <label class="jp-row-label" for="notes">Notes</label>
+                                    <span class="jp-badge-opt">Optional</span>
+                                </div>
+                            </div>
+                            <div class="jp-row-control-col">
+                                <textarea rows="4" id="notes"
+                                    placeholder="Equipment access, tools provided, meeting point, safety gear..."></textarea>
+                            </div>
+                        </section>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <!-- Full-Screen Matched Agencies View (Agency-only, Top 5 auto-selected) -->
+        <div id="matchedAgenciesView" class="post-job-view matched-agencies-view" aria-label="Matched Agencies">
+            <div class="jp-sticky-chrome">
+                <header class="jp-topbar">
+                    <div class="jp-topbar-left">
+                        <button type="button" id="matchedViewBackBtn" class="jp-back-btn" aria-label="Back">
+                            <i class="fas fa-arrow-left" aria-hidden="true"></i>
+                        </button>
+                        <div class="jp-title-group">
+                            <h1 class="jp-page-title">Matched Agencies</h1>
+                            <span class="jp-farm-pill" id="matchedSelectedCountPill">0 selected</span>
+                        </div>
+                    </div>
+                    <div class="jp-topbar-actions">
+                        <button type="button" id="matchedFindMoreBtn" class="jp-btn jp-btn-secondary">
+                            <i class="fas fa-search-plus" aria-hidden="true"></i>
+                            <span>Find more</span>
+                        </button>
+                        <button type="button" id="matchedSendRequestBtn" class="jp-btn jp-btn-primary">
+                            <i class="fas fa-paper-plane" aria-hidden="true"></i>
+                            <span>Send request</span>
+                        </button>
+                    </div>
+                </header>
+            </div>
+
+            <div class="jp-workspace ma-workspace">
+                <div class="jp-card" id="matchedJobSummaryCard">
+                    <div class="jp-card-header">
+                        <span class="jp-card-heading"><i class="fas fa-briefcase" aria-hidden="true"></i> Job
+                            summary</span>
+                    </div>
+                    <div class="ma-job-summary-grid" id="matchedJobSummaryGrid"></div>
+                </div>
+
+                <div class="jp-card">
+                    <div class="jp-card-header">
+                        <span class="jp-card-heading" id="matchedAgenciesHeading">
+                            <i class="fas fa-building" aria-hidden="true"></i> Top 5 Agencies
+                        </span>
+                        <div class="ma-card-head-tools">
+                            <button type="button" id="matchedClearSelectBtn" class="ma-link-btn is-muted">
+                                <i class="fas fa-times-circle" aria-hidden="true"></i> Unselect
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="ma-search-bar" id="matchedFindMoreBar" hidden>
+                        <div class="ma-search-input-wrap">
+                            <i class="fas fa-search" aria-hidden="true"></i>
+                            <input type="search" id="matchedAgencySearchInput"
+                                placeholder="Search agency by name, service area, or skill" autocomplete="off">
+                        </div>
+                        <span class="ma-search-meta" id="matchedAgencyCountMeta"></span>
+                    </div>
+
+                    <div class="ma-table-head" aria-hidden="true">
+                        <span>Select</span>
+                        <span>Agency</span>
+                        <span>Match</span>
+                        <span>Daily rate</span>
+                        <span>Experience &amp; rating</span>
+                        <span>Action</span>
+                    </div>
+
+                    <div class="ma-agency-list" id="matchedAgencyRows"></div>
+                    <div class="jp-pagination" id="matchedAgenciesPagination" hidden></div>
+
+                    <div class="ma-card-footer" id="matchedCardFooter">
+                        <span class="ma-footer-meta" id="matchedFooterMeta"></span>
+                        <button type="button" id="matchedInlineFindMoreBtn" class="jp-btn jp-btn-secondary">
+                            <i class="fas fa-search-plus" aria-hidden="true"></i>
+                            <span>Find more</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Modal for editing profile -->
+    <div id="editProfileModal" class="modal">
+        <div class="modal-content" style="max-width: 500px;">
+            <h2 style="margin-bottom: 20px;">Edit Profile</h2>
+            <form id="editProfileForm">
+                <div class="form-group"><label>Full Name</label><input type="text" id="editFullName"></div>
+                <div class="form-group"><label>Phone Number</label><input type="text" id="editPhone"></div>
+                <div class="form-group"><label>Email</label><input type="email" id="editEmail"></div>
+                <div class="form-group"><label>Farm Location</label><input type="text" id="editFarmLocation"></div>
+                <button type="submit" class="btn-primary-modal">Save Changes</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Auto-match results popup: agencies ranked for the client's labor request -->
+    <div id="matchResultsModal" class="modal">
+        <div class="modal-content crew-match-sheet">
+            <div class="crew-match-sheet-top">
+                <div class="crew-match-head">
+                    <p class="crew-match-kicker">Best matches</p>
+                    <h2>Crews that fit your posted job</h2>
+                    <p id="matchResultsSubtitle">Rule-based · top 10 closest · Skills 30% · Location 20% · Worker
+                        capacity 15% · Daily rate 10% · Worker experience 10% · Agency ratings 15%.</p>
+                </div>
+                <button type="button" id="closeMatchResultsBtn" aria-label="Close"><i class="fas fa-times"></i></button>
+            </div>
+            <div id="matchResultsJobSummary" class="crew-match-job"></div>
+            <div id="matchResultsList"></div>
+            <div id="matchOtherAgencies">
+                <h3>Other agencies</h3>
+                <input type="search" id="matchOtherSearch" placeholder="Search a preferred agency by name or area">
+                <div id="matchOtherList"></div>
+            </div>
+            <div class="crew-match-sheet-actions">
+                <button type="button" class="btn-primary-sm" id="matchViewAllBtn">Compare and confirm</button>
+                <button type="button" class="btn-outline-sm" id="matchResultsDoneBtn">Done</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="compareAgenciesModal" class="modal">
+        <div class="modal-content modal-cost confirm-sheet">
+            <div class="confirm-sheet-top">
+                <div>
+                    <h2>Compare and confirm agencies</h2>
+                    <p id="compareAgenciesSubtitle"></p>
+                </div>
+                <button type="button" id="closeCompareAgenciesBtn" class="sheet-close" aria-label="Close"><i
+                        class="fas fa-times"></i></button>
+            </div>
+            <div id="compareAgenciesBody" class="confirm-grid"></div>
+        </div>
+    </div>
+
+    <div id="scaleDetailsModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="scaleDetailsTitle">
+        <div class="modal-content scale-sheet">
+            <button type="button" id="closeScaleDetailsBtn" class="sheet-close" aria-label="Close"><i
+                    class="fas fa-times"></i></button>
+            <p class="scale-kicker" id="scaleDetailsKicker">Details</p>
+            <h2 id="scaleDetailsTitle">Scales</h2>
+            <p class="scale-lead" id="scaleDetailsLead"></p>
+            <div id="scaleDetailsBody" class="scale-detail-list"></div>
+        </div>
+    </div>
+
+    <div id="agencyComparisonModal" class="modal">
+        <div class="modal-content agency-sheet">
+            <button type="button" id="closeAgencyComparisonBtn" class="sheet-close" aria-label="Close"><i
+                    class="fas fa-times"></i></button>
+            <div id="agencyComparisonBody"></div>
+            <div id="agencyComparisonActions"></div>
+        </div>
+    </div>
+
+    <div id="rateAgencyModal" class="modal" role="dialog" aria-labelledby="rateAgencyName">
+        <div class="modal-content rate-sheet">
+            <button type="button" id="closeRateAgencyBtn" class="sheet-close" aria-label="Close"><i
+                    class="fas fa-times"></i></button>
+            <div class="rate-mark" id="rateAgencyMark">BN</div>
+            <h2 id="rateAgencyName">Agency</h2>
+            <p class="rate-lead">How was your experience with this agency?</p>
+            <div class="rate-stars" id="rateStars" data-score="0">
+                <button type="button" data-star="1" aria-label="1 star">★</button>
+                <button type="button" data-star="2" aria-label="2 stars">★</button>
+                <button type="button" data-star="3" aria-label="3 stars">★</button>
+                <button type="button" data-star="4" aria-label="4 stars">★</button>
+                <button type="button" data-star="5" aria-label="5 stars">★</button>
+            </div>
+            <p class="rate-word" id="rateWord"></p>
+            <label for="rateComment">Comment (optional)</label>
+            <textarea id="rateComment" rows="4" maxlength="160"
+                placeholder="What went well? Anything to improve?"></textarea>
+            <p class="rate-error" id="rateError" hidden>Choose a star rating.</p>
+            <button type="button" id="rateSubmitBtn">Submit rating</button>
+            <button type="button" id="rateCancelBtn">Cancel</button>
+        </div>
+    </div>
+
+    <div id="settlePayModal" class="modal" role="dialog" aria-labelledby="settleTitle">
+        <div class="settle-card">
+            <button type="button" class="settle-close" id="settleClose" aria-label="Close"><i
+                    class="fas fa-times"></i></button>
+            <div id="settleStep1">
+                <h2 id="settleTitle">Review payment</h2>
+                <p class="settle-sub">You pay FarmEZ the full amount. FarmEZ keeps its fee and releases the rest to the
+                    agency after verification.</p>
+                <div class="settle-steps" id="settleSteps1"></div>
+                <div class="settle-sheet" id="settleReview"></div>
+                <div class="settle-actions">
+                    <button type="button" class="settle-later" id="settleLater">Later</button>
+                    <button type="button" class="settle-go" id="settleContinue">Continue <i
+                            class="fas fa-arrow-right"></i></button>
+                </div>
+            </div>
+            <div id="settleStep2" hidden>
+                <h2>Pay &amp; upload proof</h2>
+                <p class="settle-sub" id="settlePayLead">Pay outside FarmEZ, then upload your receipt.</p>
+                <div class="settle-steps" id="settleSteps2"></div>
+                <div id="settleInstructions" class="settle-instructions"></div>
+                <p class="settle-kicker">How did you pay?</p>
+                <div id="settleMethods"></div>
+                <div class="settle-total" id="settleTotal"></div>
+                <div class="settle-proof-fields">
+                    <label for="settleTxnRef">Transaction reference number</label>
+                    <input type="text" id="settleTxnRef" placeholder="From your GCash / bank / cash receipt"
+                        autocomplete="off">
+                    <label for="settlePayerName">Payer name (optional)</label>
+                    <input type="text" id="settlePayerName" placeholder="Name on the receipt" autocomplete="name">
+                    <label class="agreement-file-btn" for="settleProofFile"><i class="fas fa-camera"></i> Upload receipt
+                        photo / screenshot</label>
+                    <input type="file" id="settleProofFile" class="agreement-file-input"
+                        accept=".png,.jpg,.jpeg,.pdf,image/png,image/jpeg,application/pdf">
+                    <p id="settleProofFileName" class="agreement-file-name">No file chosen</p>
+                    <label for="settlePayNotes">Notes (optional)</label>
+                    <textarea id="settlePayNotes" rows="2" placeholder="Any extra detail for the agency"></textarea>
+                    <p class="pay-error" id="settlePayError" hidden></p>
+                </div>
+                <div class="settle-actions">
+                    <button type="button" class="settle-later" id="settleBack"><i class="fas fa-arrow-left"></i>
+                        Back</button>
+                    <button type="button" class="settle-go" id="settlePay">Submit proof</button>
+                </div>
+            </div>
+            <div id="settleStep3" hidden>
+                <div class="settle-steps settle-steps-done" id="settleSteps3"></div>
+                <div class="settle-hero"><i class="fas fa-check"></i></div>
+                <h2 class="settle-sent">Proof submitted</h2>
+                <p class="settle-sub settle-center" id="settleSentLead"></p>
+                <div class="settle-sheet" id="settleReceipt"></div>
+                <div class="settle-actions">
+                    <button type="button" class="settle-later" id="settleReceiptBtn">View status</button>
+                    <button type="button" class="settle-go" id="settleDone">Done</button>
+                </div>
+            </div>
+            <div id="settleStep4" hidden>
+                <p class="settle-kicker">Invoice</p>
+                <h2>Receipt</h2>
+                <p class="settle-sub" id="settleInvoiceMeta"></p>
+                <div class="settle-sheet" id="settleInvoice"></div>
+                <div class="settle-actions">
+                    <button type="button" class="settle-later" id="settleInvoiceBack">Back</button>
+                    <button type="button" class="settle-go" id="settleInvoiceDone">Done</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="clientPayModal" class="modal" role="dialog" aria-labelledby="payTitle">
+        <div class="pay-phone">
+            <div class="pay-top">
+                <button type="button" id="payBackBtn" aria-label="Back"><i class="fas fa-chevron-left"></i></button>
+                <h2 id="payTitle">Confirm offer</h2>
+                <span class="pay-top-spacer"></span>
+            </div>
+            <div class="pay-steps" id="paySteps">
+                <div class="pay-step" data-step="1"><span>1</span><small>Review</small></div>
+                <div class="pay-step" data-step="2"><span>2</span><small>Done</small></div>
+            </div>
+            <div id="payStep1">
+                <div class="pay-amount-card">
+                    <p>Estimated total after the job</p>
+                    <strong id="payHeroTotal"></strong>
+                    <p id="payHeroMeta"></p>
+                </div>
+                <div class="pay-lines" id="payLines"></div>
+                <p class="pay-lead" style="margin:12px 0 8px;">Payment is not charged now. After the job, you pay FarmEZ
+                    outside the app and upload proof. FarmEZ keeps its fee and releases wages to the agency.</p>
+                <h3>Preferred settlement later</h3>
+                <div id="payMethodList"></div>
+                <p class="pay-error" id="payFieldError" hidden></p>
+                <button type="button" class="pay-btn" id="payContinueBtn">Confirm offer</button>
+                <button type="button" class="pay-btn pay-btn-ghost" id="payCancelBtn"
+                    style="margin-top:8px;">Cancel</button>
+            </div>
+            <div id="payStep2" hidden></div>
+            <div id="payStep3" hidden>
+                <div class="pay-success">
+                    <span class="pay-dot pay-dot-a"></span>
+                    <span class="pay-dot pay-dot-b"></span>
+                    <span class="pay-dot pay-dot-c"></span>
+                    <span class="pay-dot pay-dot-d"></span>
+                    <div class="pay-check"><i class="fas fa-check"></i></div>
+                    <h3>Offer confirmed</h3>
+                    <p id="paySuccessText"></p>
+                </div>
+                <button type="button" class="pay-btn" id="payDoneBtn">Back to job</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="jobDetailModal" class="modal">
+        <div class="modal-content" style="max-width:720px;">
+            <div class="modal-header">
+                <h2 style="color:#0f4b2b;" id="jobDetailTitle">Job posting</h2>
+                <button type="button" id="closeJobDetailModal" class="btn-outline-sm">Close</button>
+            </div>
+            <p id="jobDetailSubtitle" style="font-size:13px;color:#6f9a7c;margin-bottom:8px;"></p>
+            <dl class="request-detail-grid" id="jobDetailBody"></dl>
+            <div class="request-detail-actions" id="jobDetailActions"></div>
+        </div>
+    </div>
+    <script src="../shared/js/main.js?v=20261217s" data-app-page="client-dashboard"></script>
+</body>
+
+</html>

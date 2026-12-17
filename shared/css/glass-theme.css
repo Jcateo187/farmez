@@ -1,0 +1,974 @@
+/* ==========================================================================
+   FarmEZ — Spotify-Inspired Midnight Glassmorphism + STI eLMS Grid Panels
+   Layered cleanly over tokens.css + dashboard-shell.css across all 4 portals.
+   ========================================================================== */
+
+:root {
+  --fz-glass-bg: #07110e;
+  --fz-glass-surface: rgba(15, 27, 23, 0.58);
+  --fz-glass-surface-strong: rgba(12, 23, 20, 0.78);
+  --fz-glass-surface-hover: rgba(24, 42, 36, 0.72);
+  --fz-glass-highlight: linear-gradient(145deg, rgba(255, 255, 255, 0.09) 0%, rgba(255, 255, 255, 0.025) 100%);
+  --fz-glass-border: rgba(255, 255, 255, 0.12);
+  --fz-glass-border-strong: rgba(255, 255, 255, 0.22);
+  --fz-glass-border-accent: rgba(30, 215, 96, 0.42);
+  --fz-glass-blur: blur(22px) saturate(165%);
+  --fz-glass-shadow: 0 20px 48px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.13);
+  --fz-glass-shadow-hover: 0 24px 56px rgba(0, 0, 0, 0.52), 0 0 0 1px rgba(30, 215, 96, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+
+  --fz-accent: #1db954;
+  --fz-accent-bright: #1ed760;
+  --fz-accent-cyan: #2dd4bf;
+  --fz-accent-glow: 0 8px 26px rgba(29, 185, 84, 0.36);
+
+  --fz-text-primary: #f4faf7;
+  --fz-text-secondary: rgba(226, 242, 234, 0.8);
+  --fz-text-muted: rgba(173, 204, 189, 0.68);
+}
+
+/* Override core design tokens on dashboard portals */
+body[data-portal-role] {
+  --fz-bg: #07110e;
+  --fz-surface: rgba(15, 27, 23, 0.58);
+  --fz-surface-subtle: rgba(255, 255, 255, 0.045);
+  --fz-surface-hover: rgba(30, 215, 96, 0.08);
+  --fz-border: rgba(255, 255, 255, 0.11);
+  --fz-border-strong: rgba(255, 255, 255, 0.2);
+  --fz-ink: #f4faf7;
+  --fz-ink-secondary: rgba(226, 242, 234, 0.85);
+  --fz-muted: rgba(173, 204, 189, 0.72);
+  --fz-muted-light: rgba(154, 188, 171, 0.62);
+  --fz-forest: #f4faf7;
+  --fz-pine: #e8f7ee;
+  --fz-leaf: #1db954;
+  --fz-leaf-hover: #1ed760;
+  --fz-leaf-soft: rgba(29, 185, 84, 0.16);
+  --fz-leaf-tint: rgba(29, 185, 84, 0.1);
+  --fz-success: #4ade80;
+  --fz-success-bg: rgba(34, 197, 94, 0.16);
+  --fz-success-border: rgba(74, 222, 128, 0.32);
+  --fz-warn: #fbbf24;
+  --fz-warn-bg: rgba(245, 158, 11, 0.16);
+  --fz-warn-border: rgba(251, 191, 36, 0.32);
+  --fz-danger: #f87171;
+  --fz-danger-bg: rgba(239, 68, 68, 0.16);
+  --fz-danger-border: rgba(248, 113, 113, 0.34);
+  --fz-info: #60a5fa;
+  --fz-info-bg: rgba(59, 130, 246, 0.16);
+  --fz-info-border: rgba(96, 165, 250, 0.32);
+  --forest: #f4faf7;
+  --pine: #e8f7ee;
+  --leaf: #1db954;
+  --spring: #1ed760;
+  --white: rgba(15, 27, 23, 0.62);
+  --sage: rgba(173, 204, 189, 0.72);
+  --mint: #07110e;
+
+  background-color: #07110e !important;
+  color: var(--fz-text-primary) !important;
+  position: relative;
+}
+
+/* Luminous Spotify-inspired ambient mesh behind frosted glass panels */
+body[data-portal-role]::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(620px circle at 12% 14%, rgba(29, 185, 84, 0.24), transparent 62%),
+    radial-gradient(560px circle at 84% 18%, rgba(45, 212, 191, 0.17), transparent 60%),
+    radial-gradient(680px circle at 78% 82%, rgba(56, 48, 138, 0.26), transparent 64%),
+    radial-gradient(520px circle at 22% 88%, rgba(16, 112, 66, 0.22), transparent 62%),
+    linear-gradient(145deg, #060e0b 0%, #0a1814 48%, #09131c 100%);
+}
+
+body[data-portal-role] .home-section,
+body[data-portal-role] .main-wrap,
+body[data-portal-role] .admin-shell {
+  background: transparent !important;
+  position: relative;
+  z-index: 1;
+}
+
+/* --------------------------------------------------------------------------
+   1. Frosted Dark Glass Sidebar (Spotify Rail)
+   -------------------------------------------------------------------------- */
+body[data-portal-role] .sidebar {
+  background: rgba(7, 15, 13, 0.76) !important;
+  backdrop-filter: blur(28px) saturate(170%);
+  -webkit-backdrop-filter: blur(28px) saturate(170%);
+  border-right: 1px solid rgba(255, 255, 255, 0.09) !important;
+  box-shadow: 6px 0 32px rgba(0, 0, 0, 0.42) !important;
+}
+
+body[data-portal-role] .sidebar .logo-details,
+body[data-portal-role] .sidebar .sidebar-brand {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+
+body[data-portal-role] .sidebar .nav-links li:not(.nav-section-label) a,
+body[data-portal-role] .sidebar .nav-single,
+body[data-portal-role] .sidebar .nav-group-toggle,
+body[data-portal-role] .sidebar .nav-sub .nav-link {
+  color: rgba(215, 236, 226, 0.78) !important;
+  border-radius: 12px;
+  transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+}
+
+body[data-portal-role] .sidebar .nav-links li:not(.nav-section-label) a:hover,
+body[data-portal-role] .sidebar .nav-single:hover,
+body[data-portal-role] .sidebar .nav-group-toggle:hover,
+body[data-portal-role] .sidebar .nav-sub .nav-link:hover {
+  background: rgba(255, 255, 255, 0.07) !important;
+  color: #ffffff !important;
+}
+
+body[data-portal-role] .sidebar .nav-links li.active a,
+body[data-portal-role] .sidebar .nav-link.active,
+body[data-portal-role] .sidebar .nav-single.active {
+  background: linear-gradient(135deg, rgba(29, 185, 84, 0.22), rgba(45, 212, 191, 0.1)) !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(30, 215, 96, 0.34);
+  box-shadow: 0 6px 20px rgba(29, 185, 84, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
+}
+
+body[data-portal-role] .sidebar .nav-links li.active a i,
+body[data-portal-role] .sidebar .nav-link.active i,
+body[data-portal-role] .sidebar .nav-single.active i {
+  color: var(--fz-accent-bright) !important;
+  filter: drop-shadow(0 0 8px rgba(30, 215, 96, 0.55));
+}
+
+body[data-portal-role] .sidebar .nav-badge {
+  background: rgba(255, 255, 255, 0.12) !important;
+  color: #e9f9f0 !important;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+body[data-portal-role] .sidebar .nav-badge.warn {
+  background: rgba(251, 191, 36, 0.22) !important;
+  color: #fde68a !important;
+  border-color: rgba(251, 191, 36, 0.36);
+}
+
+/* --------------------------------------------------------------------------
+   2. Frosted Sticky Topbar / Header
+   -------------------------------------------------------------------------- */
+body[data-portal-role] .top-header,
+body[data-portal-role] .topbar,
+body[data-portal-role] .home-section .header {
+  background: rgba(9, 19, 16, 0.68) !important;
+  backdrop-filter: blur(24px) saturate(170%);
+  -webkit-backdrop-filter: blur(24px) saturate(170%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.28) !important;
+  color: var(--fz-text-primary) !important;
+}
+
+body[data-portal-role] .top-header h1,
+body[data-portal-role] .topbar h1,
+body[data-portal-role] .header-title-wrap h1,
+body[data-portal-role] .fz-header-title,
+body[data-portal-role] .fz-header-context h1 {
+  color: #ffffff !important;
+}
+
+body[data-portal-role] .fz-header-context p,
+body[data-portal-role] .header-title-wrap p,
+body[data-portal-role] .user-role {
+  color: var(--fz-text-muted) !important;
+}
+
+body[data-portal-role] .menu-toggle,
+body[data-portal-role] .fz-menu-btn,
+body[data-portal-role] .sidebar-toggle,
+body[data-portal-role] .notif-bell-btn {
+  background: rgba(255, 255, 255, 0.07) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  color: #eaf7f0 !important;
+  border-radius: 12px;
+}
+
+body[data-portal-role] .menu-toggle:hover,
+body[data-portal-role] .fz-menu-btn:hover,
+body[data-portal-role] .sidebar-toggle:hover,
+body[data-portal-role] .notif-bell-btn:hover {
+  background: rgba(29, 185, 84, 0.18) !important;
+  border-color: rgba(30, 215, 96, 0.4) !important;
+  color: #ffffff !important;
+}
+
+body[data-portal-role] .user-chip,
+body[data-portal-role] .user-info {
+  background: rgba(255, 255, 255, 0.06) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  border-radius: 999px !important;
+  padding: 5px 12px 5px 14px !important;
+  color: #f4faf7 !important;
+}
+
+body[data-portal-role] .user-avatar {
+  background: linear-gradient(135deg, #1db954, #14b8a6) !important;
+  color: #05160c !important;
+  font-weight: 800 !important;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.16), 0 4px 14px rgba(29, 185, 84, 0.35);
+}
+
+/* --------------------------------------------------------------------------
+   3. Frosted Glassmorphism Cards, Panels, KPI Tiles & Modals
+   -------------------------------------------------------------------------- */
+body[data-portal-role] .kpi-card,
+body[data-portal-role] .chart-card,
+body[data-portal-role] .panel,
+body[data-portal-role] .stat-card,
+body[data-portal-role] .an-card,
+body[data-portal-role] .mgmt-card,
+body[data-portal-role] .profile-card,
+body[data-portal-role] .request-card,
+body[data-portal-role] .quick-card,
+body[data-portal-role] .worker-status-card,
+body[data-portal-role] .hierarchy-step,
+body[data-portal-role] .pending-detail-card,
+body[data-portal-role] .settings-card,
+body[data-portal-role] .crew-fit-card,
+body[data-portal-role] .crew-match-board,
+body[data-portal-role] .agency-card,
+body[data-portal-role] .info-card,
+body[data-portal-role] .fz-rail-card,
+body[data-portal-role] .fz-glass-hero {
+  background: var(--fz-glass-highlight), var(--fz-glass-surface) !important;
+  backdrop-filter: var(--fz-glass-blur);
+  -webkit-backdrop-filter: var(--fz-glass-blur);
+  border: 1px solid var(--fz-glass-border) !important;
+  border-radius: 20px !important;
+  box-shadow: var(--fz-glass-shadow) !important;
+  color: var(--fz-text-primary) !important;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+body[data-portal-role] .crew-match-board {
+  padding: 20px !important;
+}
+
+body[data-portal-role] .crew-match-kicker {
+  color: var(--fz-accent-bright) !important;
+  letter-spacing: 0.08em;
+}
+
+body[data-portal-role] .crew-match-head p {
+  color: var(--fz-text-muted) !important;
+}
+
+body[data-portal-role] .kpi-card:hover,
+body[data-portal-role] .stat-card:hover,
+body[data-portal-role] .mgmt-card:hover,
+body[data-portal-role] .quick-card:hover,
+body[data-portal-role] .request-card:hover,
+body[data-portal-role] .crew-fit-card:hover {
+  border-color: var(--fz-glass-border-accent) !important;
+  box-shadow: var(--fz-glass-shadow-hover) !important;
+  transform: translateY(-2px);
+}
+
+/* KPI Icon Wells & Badges */
+body[data-portal-role] .kpi-icon,
+body[data-portal-role] .mgmt-icon,
+body[data-portal-role] .activity-icon {
+  background: rgba(29, 185, 84, 0.16) !important;
+  border: 1px solid rgba(30, 215, 96, 0.3) !important;
+  color: var(--fz-accent-bright) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15);
+}
+
+body[data-portal-role] .kpi-badge,
+body[data-portal-role] .section-label,
+body[data-portal-role] .profile-focus-badge {
+  background: rgba(255, 255, 255, 0.08) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  color: #c6f6d5 !important;
+  border-radius: 999px !important;
+}
+
+body[data-portal-role] .kpi-value,
+body[data-portal-role] .stat-value,
+body[data-portal-role] .stat-card strong {
+  color: #ffffff !important;
+  font-weight: 800;
+  text-shadow: 0 2px 14px rgba(30, 215, 96, 0.16);
+}
+
+body[data-portal-role] .kpi-label,
+body[data-portal-role] .stat-label,
+body[data-portal-role] .stat-card label,
+body[data-portal-role] .kpi-sub,
+body[data-portal-role] .dash-lookup-sub,
+body[data-portal-role] .section-head p,
+body[data-portal-role] .chart-header p,
+body[data-portal-role] .fz-card-head p,
+body[data-portal-role] .panel-head p,
+body[data-portal-role] .welcome-area p,
+body[data-portal-role] .quick-card p,
+body[data-portal-role] .muted-note,
+body[data-portal-role] .empty-note,
+body[data-portal-role] .empty-cell {
+  color: var(--fz-text-muted) !important;
+}
+
+body[data-portal-role] h1,
+body[data-portal-role] h2,
+body[data-portal-role] h3,
+body[data-portal-role] h4,
+body[data-portal-role] .panel-header h2,
+body[data-portal-role] .panel-head h3,
+body[data-portal-role] .fz-card-head h3,
+body[data-portal-role] .section-head h3,
+body[data-portal-role] .chart-header h3,
+body[data-portal-role] .welcome-area h1,
+body[data-portal-role] .mgmt-card h3,
+body[data-portal-role] .quick-card h4 {
+  color: #f4faf7 !important;
+}
+
+body[data-portal-role] .fz-card-head,
+body[data-portal-role] .panel-header,
+body[data-portal-role] .panel-head {
+  border-bottom-color: rgba(255, 255, 255, 0.09) !important;
+}
+
+body[data-portal-role] .fz-card-link {
+  color: var(--fz-accent-bright) !important;
+  background: rgba(29, 185, 84, 0.1);
+  border: 1px solid rgba(30, 215, 96, 0.22);
+  border-radius: 999px !important;
+  padding: 6px 12px !important;
+}
+
+body[data-portal-role] .fz-card-link:hover {
+  background: rgba(29, 185, 84, 0.22) !important;
+}
+
+/* Super Admin hero card in frosted luminous emerald glass */
+body[data-portal-role] .hero {
+  background:
+    radial-gradient(460px circle at 85% 20%, rgba(45, 212, 191, 0.28), transparent 60%),
+    linear-gradient(135deg, rgba(29, 185, 84, 0.34) 0%, rgba(12, 34, 26, 0.78) 100%) !important;
+  backdrop-filter: var(--fz-glass-blur);
+  border: 1px solid rgba(30, 215, 96, 0.34) !important;
+  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.18) !important;
+}
+
+/* --------------------------------------------------------------------------
+   4. Glass Tables, Status Pills, Buttons, Inputs & Dropdowns
+   -------------------------------------------------------------------------- */
+body[data-portal-role] .table-wrap,
+body[data-portal-role] .jobs-table-wrap,
+body[data-portal-role] table,
+body[data-portal-role] .jobs-table,
+body[data-portal-role] .data-table {
+  background: transparent !important;
+  border-color: rgba(255, 255, 255, 0.09) !important;
+  box-shadow: none !important;
+}
+
+body[data-portal-role] .table-wrap {
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: rgba(6, 14, 11, 0.34) !important;
+}
+
+body[data-portal-role] table thead th,
+body[data-portal-role] .jobs-table thead th,
+body[data-portal-role] .data-table thead th {
+  background: rgba(255, 255, 255, 0.055) !important;
+  color: rgba(196, 224, 210, 0.84) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
+  padding: 11px 12px !important;
+}
+
+body[data-portal-role] table tbody td,
+body[data-portal-role] .jobs-table tbody td,
+body[data-portal-role] .data-table tbody td {
+  background: transparent !important;
+  color: #edf7f2 !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07) !important;
+  padding: 11px 12px !important;
+  font-size: 13px;
+}
+
+body[data-portal-role] table tbody tr:hover td,
+body[data-portal-role] .jobs-table tbody tr:hover td,
+body[data-portal-role] .data-table tbody tr:hover td {
+  background: rgba(30, 215, 96, 0.08) !important;
+}
+
+/* Status Banner & Filter Toolbars */
+body[data-portal-role] .load-status {
+  background: rgba(15, 27, 23, 0.72) !important;
+  backdrop-filter: var(--fz-glass-blur);
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  color: #e6f7ee !important;
+  border-radius: 14px !important;
+}
+
+body[data-portal-role] .load-status.ok {
+  background: rgba(29, 185, 84, 0.16) !important;
+  border-color: rgba(74, 222, 128, 0.34) !important;
+  color: #a7f3d0 !important;
+}
+
+body[data-portal-role] .load-status.error {
+  background: rgba(239, 68, 68, 0.18) !important;
+  border-color: rgba(248, 113, 113, 0.38) !important;
+  color: #fecaca !important;
+}
+
+body[data-portal-role] .filter-toolbar,
+body[data-portal-role] .filter-bar,
+body[data-portal-role] .filter-date-range {
+  background: rgba(255, 255, 255, 0.045) !important;
+  border: 1px solid rgba(255, 255, 255, 0.11) !important;
+  color: var(--fz-text-secondary) !important;
+  border-radius: 14px !important;
+}
+
+body[data-portal-role] .filter-date-range {
+  padding: 4px 10px !important;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+body[data-portal-role] .filter-date-label,
+body[data-portal-role] .filter-bar label {
+  color: var(--fz-text-muted) !important;
+}
+
+/* Semantic Status Pills & Badges */
+body[data-portal-role] .status-badge,
+body[data-portal-role] .status-pill,
+body[data-portal-role] .type-pill,
+body[data-portal-role] .skill-chip,
+body[data-portal-role] .mgmt-pill,
+body[data-portal-role] .badge {
+  background: rgba(255, 255, 255, 0.08) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  color: #e6f7ee !important;
+  border-radius: 999px !important;
+}
+
+body[data-portal-role] .mgmt-pill.approved,
+body[data-portal-role] .status-pill.pill-active,
+body[data-portal-role] .status-badge.status-approved,
+body[data-portal-role] .status-badge.status-completed,
+body[data-portal-role] .badge-approved,
+body[data-portal-role] .status-approved {
+  background: rgba(29, 185, 84, 0.18) !important;
+  border-color: rgba(74, 222, 128, 0.36) !important;
+  color: #86efac !important;
+}
+
+body[data-portal-role] .mgmt-pill.pending,
+body[data-portal-role] .status-pill.pill-pending,
+body[data-portal-role] .badge-pending,
+body[data-portal-role] .status-pending {
+  background: rgba(245, 158, 11, 0.18) !important;
+  border-color: rgba(251, 191, 36, 0.36) !important;
+  color: #fde68a !important;
+}
+
+body[data-portal-role] .mgmt-pill.declined,
+body[data-portal-role] .status-pill.pill-suspended,
+body[data-portal-role] .status-pill.pill-flagged,
+body[data-portal-role] .badge-declined,
+body[data-portal-role] .badge-rejected,
+body[data-portal-role] .status-declined {
+  background: rgba(239, 68, 68, 0.18) !important;
+  border-color: rgba(248, 113, 113, 0.36) !important;
+  color: #fca5a5 !important;
+}
+
+/* Spotify Luminous Emerald Primary Buttons */
+body[data-portal-role] .post-job-btn,
+body[data-portal-role] .btn-primary,
+body[data-portal-role] .btn-primary-sm,
+body[data-portal-role] .btn-primary-modal {
+  background: linear-gradient(135deg, #1db954 0%, #17a34a 100%) !important;
+  color: #04150a !important;
+  font-weight: 700 !important;
+  border: 1px solid rgba(134, 239, 172, 0.42) !important;
+  border-radius: 999px !important;
+  box-shadow: var(--fz-accent-glow) !important;
+}
+
+body[data-portal-role] .post-job-btn:hover,
+body[data-portal-role] .btn-primary:hover,
+body[data-portal-role] .btn-primary-sm:hover,
+body[data-portal-role] .btn-primary-modal:hover {
+  background: linear-gradient(135deg, #22c55e 0%, #1ed760 100%) !important;
+  transform: translateY(-1px);
+  box-shadow: 0 10px 30px rgba(30, 215, 96, 0.48) !important;
+}
+
+body[data-portal-role] .btn-secondary,
+body[data-portal-role] .btn-outline,
+body[data-portal-role] .btn-outline-sm,
+body[data-portal-role] .btn-outline-profile,
+body[data-portal-role] .filter-clear-btn,
+body[data-portal-role] .action-menu-btn,
+body[data-portal-role] .btn-action {
+  background: rgba(255, 255, 255, 0.07) !important;
+  border: 1px solid rgba(255, 255, 255, 0.15) !important;
+  color: #eaf7f0 !important;
+  border-radius: 12px !important;
+}
+
+body[data-portal-role] .btn-secondary:hover,
+body[data-portal-role] .btn-outline:hover,
+body[data-portal-role] .btn-outline-sm:hover,
+body[data-portal-role] .action-menu-btn:hover,
+body[data-portal-role] .btn-action:hover {
+  background: rgba(255, 255, 255, 0.14) !important;
+  border-color: rgba(30, 215, 96, 0.42) !important;
+  color: #ffffff !important;
+}
+
+/* Frosted Form Inputs, Selects & Search Bars */
+body[data-portal-role] input[type="text"],
+body[data-portal-role] input[type="email"],
+body[data-portal-role] input[type="password"],
+body[data-portal-role] input[type="number"],
+body[data-portal-role] input[type="date"],
+body[data-portal-role] input[type="time"],
+body[data-portal-role] input[type="search"],
+body[data-portal-role] select,
+body[data-portal-role] textarea,
+body[data-portal-role] .search-box {
+  background: rgba(7, 16, 13, 0.64) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  color: #f4faf7 !important;
+  border-radius: 12px !important;
+}
+
+body[data-portal-role] input::placeholder,
+body[data-portal-role] textarea::placeholder {
+  color: rgba(173, 204, 189, 0.52) !important;
+}
+
+body[data-portal-role] input:focus,
+body[data-portal-role] select:focus,
+body[data-portal-role] textarea:focus {
+  outline: none !important;
+  border-color: var(--fz-accent-bright) !important;
+  box-shadow: 0 0 0 3px rgba(30, 215, 96, 0.22) !important;
+}
+
+body[data-portal-role] select option {
+  background: #0d1c17;
+  color: #f4faf7;
+}
+
+/* Dropdowns, Notification Popovers, Modals & SweetAlert2 */
+body[data-portal-role] .user-dropdown,
+body[data-portal-role] .notif-dropdown,
+body[data-portal-role] .action-dropdown,
+body[data-portal-role] .modal-content,
+body[data-portal-role] .review-dialog,
+body[data-portal-role] .swal2-popup {
+  background: rgba(11, 22, 18, 0.92) !important;
+  backdrop-filter: blur(26px) saturate(170%) !important;
+  -webkit-backdrop-filter: blur(26px) saturate(170%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.15) !important;
+  color: #f4faf7 !important;
+  box-shadow: 0 28px 64px rgba(0, 0, 0, 0.62) !important;
+}
+
+body[data-portal-role] .user-dropdown button,
+body[data-portal-role] .notif-item,
+body[data-portal-role] .swal2-title,
+body[data-portal-role] .swal2-html-container {
+  color: #eaf7f0 !important;
+}
+
+body[data-portal-role] .user-dropdown button:hover,
+body[data-portal-role] .notif-item:hover {
+  background: rgba(30, 215, 96, 0.14) !important;
+}
+
+body[data-portal-role] .activity-list li,
+body[data-portal-role] .activity-list li.empty-note,
+body[data-portal-role] .activity-list .fz-skel-list-item,
+body[data-portal-role] .activity-row {
+  background: rgba(255, 255, 255, 0.045) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border-radius: 12px !important;
+  padding: 10px 12px !important;
+  color: var(--fz-text-secondary) !important;
+}
+
+body[data-portal-role] .activity-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+body[data-portal-role] .activity-list li time,
+body[data-portal-role] .activity-row time {
+  color: var(--fz-text-muted) !important;
+}
+
+body[data-portal-role] .request-status-msg {
+  background: rgba(245, 158, 11, 0.14) !important;
+  border: 1px solid rgba(251, 191, 36, 0.3) !important;
+  color: #fde68a !important;
+}
+
+body[data-portal-role] .posting-status-tabs button,
+body[data-portal-role] .request-status-filters button,
+body[data-portal-role] .filter-tab-btn,
+body[data-portal-role] .aw-qual-pill {
+  background: rgba(255, 255, 255, 0.06) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  color: var(--fz-text-secondary) !important;
+  border-radius: 999px !important;
+}
+
+body[data-portal-role] .posting-status-tabs button.active,
+body[data-portal-role] .request-status-filters button.active,
+body[data-portal-role] .filter-tab-btn.active,
+body[data-portal-role] .aw-qual-pill.is-active {
+  background: linear-gradient(135deg, #1db954, #17a34a) !important;
+  border-color: rgba(134, 239, 172, 0.45) !important;
+  color: #04150a !important;
+  font-weight: 700 !important;
+}
+
+/* --------------------------------------------------------------------------
+   5. STI eLMS-Inspired 2-Column Workspace + Sticky Right Utility Panel Rail
+   -------------------------------------------------------------------------- */
+.fz-elms-shell {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 280px;
+  gap: 18px;
+  align-items: start;
+}
+
+.fz-elms-main {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.fz-elms-main > .section-block,
+.fz-elms-main > .fz-overview-grid,
+.fz-elms-main > .kpi-grid,
+.fz-elms-main > .stat-grid,
+.fz-elms-main > .dash-mgmt-grid,
+.fz-elms-main > .panel,
+.fz-elms-main > .dashboard-header-row {
+  margin-bottom: 0 !important;
+}
+
+.fz-elms-rail {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  position: sticky;
+  top: 84px;
+}
+
+@media (max-width: 1240px) {
+  .fz-elms-shell {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .fz-elms-rail {
+    position: static;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  }
+}
+
+/* Right Rail Glass Panels (Calendar, To-do, Announcements, Upcoming) */
+.fz-rail-card {
+  padding: 16px 18px !important;
+}
+
+.fz-rail-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.fz-rail-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #ffffff;
+  letter-spacing: -0.01em;
+}
+
+.fz-rail-title i {
+  color: var(--fz-accent-bright);
+  font-size: 14px;
+}
+
+.fz-rail-action {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #e6f7ee;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 12px;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.fz-rail-action:hover {
+  background: rgba(29, 185, 84, 0.22);
+  border-color: rgba(30, 215, 96, 0.45);
+}
+
+/* Mini Calendar Grid (7 columns — STI eLMS style in Spotify Glass) */
+.fz-cal-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.fz-cal-month {
+  font-size: 13px;
+  font-weight: 700;
+  color: #f4faf7;
+}
+
+.fz-cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  text-align: center;
+}
+
+.fz-cal-dow {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--fz-text-muted);
+  padding: 4px 0;
+}
+
+.fz-cal-day {
+  position: relative;
+  height: 30px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 500;
+  color: rgba(236, 248, 242, 0.86);
+  border-radius: 999px;
+  transition: background 0.15s ease;
+}
+
+.fz-cal-day.is-out {
+  color: rgba(154, 188, 171, 0.32);
+}
+
+.fz-cal-day.is-today {
+  background: linear-gradient(135deg, #1db954, #14b8a6);
+  color: #04150a;
+  font-weight: 800;
+  box-shadow: 0 4px 14px rgba(29, 185, 84, 0.45);
+}
+
+.fz-cal-day.has-event::after {
+  content: "";
+  position: absolute;
+  bottom: 3px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--fz-accent-bright);
+  box-shadow: 0 0 6px var(--fz-accent-bright);
+}
+
+.fz-cal-day.is-today.has-event::after {
+  background: #04150a;
+}
+
+/* Rail To-Do / Announcements / Upcoming Lists */
+.fz-rail-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.fz-rail-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 9px 11px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: var(--fz-text-secondary);
+  font-size: 12.5px;
+  line-height: 1.4;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.fz-rail-item:hover {
+  background: rgba(29, 185, 84, 0.12);
+  border-color: rgba(30, 215, 96, 0.32);
+  color: #ffffff;
+}
+
+.fz-rail-item i {
+  color: var(--fz-accent-bright);
+  margin-top: 2px;
+  flex-shrink: 0;
+}
+
+.fz-rail-item strong {
+  display: block;
+  color: #f4faf7;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.fz-rail-item span {
+  display: block;
+  color: var(--fz-text-muted);
+  font-size: 11.5px;
+  margin-top: 2px;
+}
+
+.fz-rail-pill-date {
+  display: inline-block;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #a7f3d0;
+  background: rgba(29, 185, 84, 0.16);
+  border: 1px solid rgba(74, 222, 128, 0.28);
+  padding: 2px 8px;
+  border-radius: 999px;
+  margin-bottom: 6px;
+}
+
+.fz-rail-empty {
+  font-size: 12.5px;
+  color: var(--fz-text-muted);
+  padding: 8px 2px;
+}
+
+/* Dark-glass overrides for Best Matches (.crew-fit-card & .scale-open) */
+body[data-portal-role] .crew-fit-score {
+  background: conic-gradient(#1ed760 calc(var(--score) * 1%), rgba(255, 255, 255, 0.12) 0) !important;
+}
+
+body[data-portal-role] .crew-fit-score-inner {
+  background: rgba(11, 22, 18, 0.94) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+}
+
+body[data-portal-role] .crew-fit-score-inner strong {
+  color: #4ade80 !important;
+}
+
+body[data-portal-role] .crew-fit-score-inner span {
+  color: var(--fz-text-secondary) !important;
+}
+
+body[data-portal-role] .scale-open {
+  background: rgba(255, 255, 255, 0.055) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  color: var(--fz-text-primary) !important;
+}
+
+body[data-portal-role] .scale-open:hover {
+  background: rgba(29, 185, 84, 0.14) !important;
+  border-color: rgba(30, 215, 96, 0.34) !important;
+}
+
+body[data-portal-role] .scale-open-copy strong {
+  color: #f4faf7 !important;
+}
+
+body[data-portal-role] .scale-open-copy small {
+  color: var(--fz-text-muted) !important;
+}
+
+body[data-portal-role] .scale-open em {
+  color: #4ade80 !important;
+}
+
+body[data-portal-role] .crew-fit-workers li {
+  background: rgba(255, 255, 255, 0.045) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+
+body[data-portal-role] .crew-fit-worker-copy strong,
+body[data-portal-role] .crew-fit-meta strong,
+body[data-portal-role] .crew-fit-rating span {
+  color: #f4faf7 !important;
+}
+
+body[data-portal-role] .crew-fit-worker-copy small,
+body[data-portal-role] .crew-fit-each,
+body[data-portal-role] .crew-fit-meta span,
+body[data-portal-role] .crew-fit-rating small {
+  color: var(--fz-text-muted) !important;
+}
+
+body[data-portal-role] .crew-fit-chips span {
+  background: rgba(29, 185, 84, 0.16) !important;
+  color: #a7f3d0 !important;
+  border: 1px solid rgba(74, 222, 128, 0.25) !important;
+}
+
+body[data-portal-role] .crew-fit-primary {
+  background: linear-gradient(135deg, #1db954, #16a34a) !important;
+  color: #03150a !important;
+  border: none !important;
+  font-weight: 700 !important;
+}
+
+body[data-portal-role] .crew-fit-ghost {
+  background: rgba(255, 255, 255, 0.07) !important;
+  color: var(--fz-text-primary) !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+}
+
+body[data-portal-role] .crew-fit-ghost:hover:not(:disabled) {
+  background: rgba(29, 185, 84, 0.18) !important;
+  border-color: rgba(30, 215, 96, 0.36) !important;
+  color: #ffffff !important;
+}
+
+/* Custom Sleek Scrollbar for Midnight Glass */
+body[data-portal-role] ::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+body[data-portal-role] ::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.03);
+}
+body[data-portal-role] ::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+}
+body[data-portal-role] ::-webkit-scrollbar-thumb:hover {
+  background: rgba(30, 215, 96, 0.42);
+}

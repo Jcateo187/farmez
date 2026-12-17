@@ -151,6 +151,18 @@ service cloud.firestore {
         || (isSignedIn() && resource.data.userId == request.auth.uid);
     }
 
+    // Official labor-service catalog + client custom entries
+    match /labor_services/{serviceId} {
+      allow read: if isSignedIn();
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /unrecognized_services/{serviceId} {
+      allow read: if isAdmin();
+      allow create, update: if isSignedIn();
+      allow delete: if isAdmin();
+    }
+
     // Password reset uses Firebase Auth email links. This collection is closed.
     match /password_reset_codes/{requestId} {
       allow read, write: if false;

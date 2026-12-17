@@ -1,0 +1,4 @@
+/* Modular stylesheet entry for client/css/dashboard.css — organized into ./sections/ */
+@import url("./sections/01-base-layout.css");
+@import url("./sections/02-cards-tables-profile.css");
+@import url("./sections/03-requests-analytics-help.css");

@@ -1,0 +1,384 @@
+/**
+ * FarmEZ — Row & Column Grid-Based Panel Skeleton System
+ * Combines Spotify frosted-glass shimmer aesthetics with STI eLMS-style
+ * independent per-panel row/column grid loading states (zero layout shift).
+ */
+
+@keyframes fz-skeleton-shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+@keyframes fz-elms-spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes fz-loaded-fade {
+  from { opacity: 0.35; transform: translateY(2px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Base Frosted Glass Shimmer Primitive */
+.fz-skel {
+  display: inline-block;
+  position: relative;
+  overflow: hidden;
+  vertical-align: middle;
+  border-radius: 7px;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.055) 0%,
+    rgba(74, 222, 128, 0.16) 48%,
+    rgba(255, 255, 255, 0.055) 100%
+  );
+  background-size: 240% 100%;
+  animation: fz-skeleton-shimmer 1.4s ease-in-out infinite;
+  color: transparent !important;
+  user-select: none;
+  pointer-events: none;
+}
+
+/* Metric / Badge / Text Primitives */
+.fz-skel-kpi {
+  width: 64px;
+  height: 1.05em;
+  min-height: 28px;
+  border-radius: 9px;
+}
+
+.fz-skel-badge {
+  width: 24px;
+  height: 15px;
+  border-radius: 999px;
+}
+
+.fz-skel-inline-num {
+  width: 28px;
+  height: 1em;
+  min-height: 15px;
+  border-radius: 6px;
+}
+
+.fz-skel-line {
+  display: block;
+  height: 12px;
+  width: 100%;
+  border-radius: 6px;
+}
+
+.fz-skel-line.h-lg { height: 16px; border-radius: 8px; }
+.fz-skel-line.h-sm { height: 9px; opacity: 0.72; }
+
+.fz-skel-line.w-xs { width: 30%; }
+.fz-skel-line.w-sm { width: 48%; }
+.fz-skel-line.w-md { width: 68%; }
+.fz-skel-line.w-lg { width: 85%; }
+.fz-skel-line.w-xl { width: 96%; }
+
+.fz-skel-pill {
+  width: 80px;
+  height: 22px;
+  border-radius: 999px;
+}
+
+.fz-skel-btn {
+  width: 66px;
+  height: 28px;
+  border-radius: 999px;
+}
+
+.fz-skel-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.fz-skel-thumb {
+  display: block;
+  width: 100%;
+  height: 86px;
+  border-radius: 12px;
+}
+
+.fz-skel-bar {
+  display: block;
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+}
+
+/* --------------------------------------------------------------------------
+   Row & Column Grid Skeleton Layouts (STI eLMS Panel Grid Rhythm)
+   -------------------------------------------------------------------------- */
+.fz-skel-grid {
+  display: grid;
+  gap: 14px;
+  width: 100%;
+}
+
+.fz-skel-grid.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.fz-skel-grid.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.fz-skel-grid.cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+@media (max-width: 960px) {
+  .fz-skel-grid.cols-4,
+  .fz-skel-grid.cols-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .fz-skel-grid.cols-4,
+  .fz-skel-grid.cols-3,
+  .fz-skel-grid.cols-2 {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Grid Card Skeleton Tile (Glassmorphic) */
+.fz-skel-card {
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 16px;
+  padding: 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.fz-skel-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.fz-skel-card-meta {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 2px;
+}
+
+/* Table Column-Aligned Skeleton Rows */
+.fz-skel-row td {
+  padding-top: 13px !important;
+  padding-bottom: 13px !important;
+  pointer-events: none;
+}
+
+.fz-skel-cell-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* Activity / Rail List Skeleton Items */
+.fz-skel-list-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  list-style: none;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.fz-skel-list-item:last-child {
+  border-bottom: none;
+}
+
+.fz-skel-list-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+}
+
+/* --------------------------------------------------------------------------
+   STI eLMS-Style Independent Per-Panel Loading Ring + Frosted Glass Overlay
+   -------------------------------------------------------------------------- */
+.fz-panel-loading-box {
+  position: relative;
+  min-height: 120px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.fz-panel-ring-overlay {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 22px 12px;
+  color: rgba(188, 224, 206, 0.72);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.fz-elms-ring {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 2.5px solid rgba(255, 255, 255, 0.14);
+  border-top-color: #1ed760;
+  border-right-color: rgba(45, 212, 191, 0.7);
+  animation: fz-elms-spin 0.85s cubic-bezier(0.55, 0.15, 0.45, 0.85) infinite;
+  box-shadow: 0 0 14px rgba(30, 215, 96, 0.28);
+}
+
+.fz-elms-ring.is-sm {
+  width: 22px;
+  height: 22px;
+  border-width: 2px;
+}
+
+/* Panel-level 1-by-1 queue state indicators (Waiting vs Loading) */
+[data-skel-panel].is-panel-loading,
+[data-skel-panel].is-panel-waiting {
+  position: relative;
+}
+
+/* Calm static frosted state while waiting in the 1-by-1 queue (no competing animations) */
+.is-panel-waiting .fz-skel,
+.fz-row-waiting .fz-skel {
+  animation: none !important;
+  opacity: 0.52;
+}
+
+[data-skel-panel].is-panel-waiting::after {
+  content: attr(data-queue-label);
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: rgba(196, 224, 210, 0.78);
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  pointer-events: none;
+}
+
+[data-skel-panel].is-panel-loading::after {
+  content: "";
+  position: absolute;
+  top: 16px;
+  right: 18px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.14);
+  border-top-color: #1ed760;
+  animation: fz-elms-spin 0.85s linear infinite;
+  pointer-events: none;
+}
+
+/* KPI grid tiles already shimmer individually; keep top-right corner clear of KPI badges */
+.kpi-grid[data-skel-panel].is-panel-loading::after {
+  display: none;
+}
+
+/* Give header action links room so spinner / Waiting pill never overlaps them */
+[data-skel-panel].is-panel-loading .fz-card-link {
+  margin-right: 34px;
+}
+
+[data-skel-panel].is-panel-waiting .fz-card-link {
+  margin-right: 76px;
+}
+
+/* Smooth 1-by-1 row entrance */
+@keyframes fz-row-enter {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.fz-row-enter {
+  animation: fz-row-enter 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Non-blocking Frosted Cloud Quota / Offline Banner */
+.fz-cloud-quota-banner {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 13px 16px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.18), rgba(15, 27, 23, 0.82));
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  border: 1px solid rgba(251, 191, 36, 0.36);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+  color: #fef3c7;
+  flex-wrap: wrap;
+}
+
+.fz-cloud-quota-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: rgba(251, 191, 36, 0.2);
+  border: 1px solid rgba(251, 191, 36, 0.38);
+  color: #fbbf24;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.fz-cloud-quota-copy {
+  flex: 1;
+  min-width: 220px;
+}
+
+.fz-cloud-quota-copy strong {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  color: #fef3c7;
+}
+
+.fz-cloud-quota-copy span {
+  display: block;
+  font-size: 12px;
+  color: rgba(254, 243, 199, 0.82);
+  margin-top: 2px;
+  line-height: 1.45;
+}
+
+.fz-cloud-quota-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Smooth reveal when live data replaces skeleton */
+.fz-loaded-fade {
+  animation: fz-loaded-fade 0.22s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fz-skel {
+    animation: none;
+    background: rgba(255, 255, 255, 0.08);
+  }
+  .fz-elms-ring,
+  [data-skel-panel].is-panel-loading::after {
+    animation: none;
+  }
+  .fz-loaded-fade {
+    animation: none;
+  }
+}

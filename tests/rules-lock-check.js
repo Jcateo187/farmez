@@ -4,8 +4,8 @@ const path = require("path");
 const root = path.join(__dirname, "..");
 const rules = fs.readFileSync(path.join(root, "firestore.rules"), "utf8");
 const storage = fs.readFileSync(path.join(root, "storage.rules"), "utf8");
-const password = fs.readFileSync(path.join(root, "js", "firebase-password-service.js"), "utf8");
-const auth = fs.readFileSync(path.join(root, "js", "firebase-auth-service.js"), "utf8");
+const password = fs.readFileSync(path.join(root, "shared", "js", "services", "firebase-password-service.js"), "utf8");
+const auth = fs.readFileSync(path.join(root, "shared", "js", "services", "firebase-auth-service.js"), "utf8");
 
 const failures = [];
 

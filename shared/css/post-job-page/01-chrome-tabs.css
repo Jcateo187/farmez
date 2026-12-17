@@ -1,0 +1,701 @@
+/* FarmEZ — Full-Screen Job Posting Workspace
+ * Clean, structured enterprise layout (LinkedIn / JobStreet style)
+ * Keeps the left sidebar intact while occupying the full main workspace.
+ */
+
+.home-section.is-post-job-open,
+.home-section.is-workspace-open {
+    background: #f3f5f8;
+}
+
+.home-section.is-post-job-open>.header,
+.home-section.is-post-job-open>#mainContent,
+.home-section.is-workspace-open>.header,
+.home-section.is-workspace-open>#mainContent {
+    display: none !important;
+}
+
+.post-job-view {
+    display: none;
+    min-height: 100vh;
+    background: #f3f5f8;
+    color: #111827;
+}
+
+.post-job-view.is-active {
+    display: block;
+}
+
+.post-job-form {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+/* Single sticky chrome wrapper so topbar + tabs never overlap at any screen height */
+.jp-sticky-chrome {
+    position: sticky;
+    top: 0;
+    z-index: 500;
+    background: #ffffff;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+}
+
+/* Top workspace bar */
+.jp-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 12px 28px;
+    background: #ffffff;
+    border-bottom: 1px solid #e2e8f0;
+    min-height: 62px;
+}
+
+.jp-topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+}
+
+.jp-back-btn {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    border: 1px solid #dbe3ec;
+    background: #ffffff;
+    color: #1f2937;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.jp-back-btn:hover {
+    background: #f3f7f4;
+    border-color: #1f7b3e;
+    color: #1f7b3e;
+}
+
+.jp-back-btn:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(31, 123, 62, 0.2);
+}
+
+.jp-title-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+
+.jp-page-title {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: #0f172a;
+    white-space: nowrap;
+}
+
+.jp-farm-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: #edf7f0;
+    border: 1px solid #cce6d4;
+    color: #166534;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.jp-topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+}
+
+.jp-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    height: 38px;
+    padding: 0 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.jp-btn i {
+    font-size: 13px;
+}
+
+.jp-btn-ghost {
+    background: #ffffff;
+    color: #334155;
+    border: 1px solid #cbd5e1;
+}
+
+.jp-btn-ghost:hover {
+    background: #f8fafc;
+    border-color: #94a3b8;
+    color: #0f172a;
+}
+
+.jp-btn-secondary {
+    background: #f2f9f4;
+    color: #166534;
+    border: 1px solid #b7dec3;
+}
+
+.jp-btn-secondary:hover {
+    background: #e4f4e9;
+    border-color: #1f7b3e;
+}
+
+.jp-btn-primary {
+    background: #1f7b3e;
+    color: #ffffff;
+    border: 1px solid #1f7b3e;
+    padding: 0 20px;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+}
+
+.jp-btn-primary:hover {
+    background: #166534;
+    border-color: #166534;
+}
+
+.jp-btn-primary:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+}
+
+/* Horizontal section tab bar (scroll-synced) */
+.jp-tabs-shell {
+    background: #ffffff;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.jp-tabs-track {
+    display: flex;
+    align-items: stretch;
+    gap: 8px;
+    padding: 0 28px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    scroll-behavior: smooth;
+}
+
+.jp-tabs-track::-webkit-scrollbar {
+    display: none;
+}
+
+.jp-tab-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 13px 16px;
+    border: none;
+    background: transparent;
+    color: #64748b;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: color 0.15s ease, background 0.15s ease;
+}
+
+.jp-tab-btn i {
+    font-size: 12.5px;
+    color: #94a3b8;
+    transition: color 0.15s ease;
+}
+
+.jp-tab-btn:hover {
+    color: #0f172a;
+    background: #f8fafc;
+}
+
+.jp-tab-btn:hover i {
+    color: #475569;
+}
+
+.jp-tab-btn::after {
+    content: "";
+    position: absolute;
+    left: 10px;
+    right: 10px;
+    bottom: 0;
+    height: 2.5px;
+    border-radius: 2px 2px 0 0;
+    background: transparent;
+    transition: background 0.18s ease;
+}
+
+.jp-tab-btn.is-active {
+    color: #166534;
+    background: #f6fbf7;
+}
+
+.jp-tab-btn.is-active i {
+    color: #1f7b3e;
+}
+
+.jp-tab-btn.is-active::after {
+    background: #1f7b3e;
+}
+
+.jp-tab-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #cbd5e1;
+    transition: background 0.18s ease;
+}
+
+.jp-tab-btn.is-filled .jp-tab-dot {
+    background: #1f7b3e;
+}
+
+.jp-tab-req {
+    color: #dc2626;
+    font-weight: 700;
+}
+
+/* Main workspace container */
+.jp-workspace {
+    width: 100%;
+    max-width: 1060px;
+    margin: 0 auto;
+    padding: 24px 28px 180px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+/* Structured white section cards */
+.jp-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    overflow: visible;
+    scroll-margin-top: 132px;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.jp-card.is-current-section {
+    border-color: #b7dec3;
+    box-shadow: 0 2px 8px rgba(31, 123, 62, 0.06);
+}
+
+.jp-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 24px;
+    border-bottom: 1px solid #edf2f7;
+    background: #fafbfc;
+    border-radius: 12px 12px 0 0;
+}
+
+.jp-card-heading {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #475569;
+}
+
+.jp-card-heading i {
+    color: #1f7b3e;
+    font-size: 13px;
+}
+
+/* Individual scroll-tracked field rows (2-column enterprise grid) */
+.jp-section-row {
+    display: grid;
+    grid-template-columns: 230px minmax(0, 1fr);
+    gap: 24px;
+    padding: 24px;
+    border-bottom: 1px solid #eef2f6;
+    scroll-margin-top: 132px;
+    transition: background 0.2s ease;
+}
+
+.jp-section-row:last-child {
+    border-bottom: none;
+}
+
+.jp-section-row.is-current-section {
+    background: linear-gradient(90deg, rgba(31, 123, 62, 0.03) 0%, rgba(255, 255, 255, 0) 28%);
+}
+
+.jp-row-label-col {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding-top: 4px;
+}
+
+.jp-row-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    background: #eff7f1;
+    color: #1f7b3e;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    flex-shrink: 0;
+    border: 1px solid #dceee1;
+}
+
+.jp-row-label-text {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.jp-row-label {
+    font-size: 14px;
+    font-weight: 700;
+    color: #0f172a;
+    line-height: 1.3;
+    margin: 0;
+}
+
+.jp-req-star {
+    color: #dc2626;
+    margin-left: 2px;
+}
+
+.jp-badge-req,
+.jp-badge-opt {
+    display: inline-block;
+    width: fit-content;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 6px;
+}
+
+.jp-badge-req {
+    background: #fef2f2;
+    color: #b91c1c;
+}
+
+.jp-badge-opt {
+    background: #f1f5f9;
+    color: #64748b;
+}
+
+.jp-row-control-col {
+    min-width: 0;
+}
+
+/* Inputs, selects, textareas */
+.post-job-view input[type="text"],
+.post-job-view input[type="number"],
+.post-job-view input[type="date"],
+.post-job-view input[type="time"],
+.post-job-view select,
+.post-job-view textarea {
+    width: 100%;
+    min-height: 42px;
+    padding: 9px 13px;
+    border-radius: 8px;
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    color: #0f172a;
+    font-size: 14px;
+    font-weight: 500;
+    font-family: inherit;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+}
+
+.post-job-view input::placeholder,
+.post-job-view textarea::placeholder {
+    color: #94a3b8;
+    font-weight: 400;
+}
+
+.post-job-view input:hover,
+.post-job-view select:hover,
+.post-job-view textarea:hover {
+    border-color: #94a3b8;
+}
+
+.post-job-view input:focus,
+.post-job-view select:focus,
+.post-job-view textarea:focus {
+    outline: none;
+    border-color: #1f7b3e;
+    box-shadow: 0 0 0 3px rgba(31, 123, 62, 0.14);
+}
+
+.post-job-view textarea {
+    min-height: 112px;
+    resize: vertical;
+    line-height: 1.55;
+}
+
+/* Input groups with clean prefix/suffix units */
+.jp-input-group {
+    display: flex;
+    align-items: stretch;
+    max-width: 360px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background: #ffffff;
+    overflow: hidden;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.jp-input-group:hover {
+    border-color: #94a3b8;
+}
+
+.jp-input-group:focus-within {
+    border-color: #1f7b3e;
+    box-shadow: 0 0 0 3px rgba(31, 123, 62, 0.14);
+}
+
+.jp-input-group input {
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    flex: 1;
+    min-width: 0;
+}
+
+.jp-input-addon {
+    display: inline-flex;
+    align-items: center;
+    padding: 0 13px;
+    background: #f8fafc;
+    color: #475569;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.jp-input-addon.is-prefix {
+    border-right: 1px solid #e2e8f0;
+    color: #0f172a;
+    font-weight: 700;
+}
+
+.jp-input-addon.is-suffix {
+    border-left: 1px solid #e2e8f0;
+}
+
+.jp-max-md {
+    max-width: 520px;
+}
+
+/* Skills picker polish inside Post Job workspace */
+.post-job-view .svc-trigger-mark {
+    left: 14px;
+    width: 16px;
+    height: 16px;
+}
+
+.post-job-view input[type="text"].svc-search-input,
+.post-job-view .svc-search-input {
+    height: 44px;
+    min-height: 44px;
+    border-radius: 8px;
+    border: 1px solid #cbd5e1;
+    padding: 0 42px 0 44px;
+    font-size: 14px;
+    font-weight: 500;
+    color: #0f172a;
+}
+
+.post-job-view input[type="text"].svc-search-input:focus,
+.post-job-view .svc-search-input:focus {
+    border-color: #1f7b3e;
+    box-shadow: 0 0 0 3px rgba(31, 123, 62, 0.14);
+}
+
+.post-job-view .svc-chip {
+    background: #edf7f0;
+    color: #14532d;
+    border: 1px solid #cce6d4;
+    border-radius: 6px;
+    padding: 5px 6px 5px 10px;
+    font-size: 12.5px;
+    font-weight: 600;
+}
+
+.post-job-view .skill-input-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin-top: 10px;
+}
+
+.post-job-view #workTypeOther {
+    height: 42px;
+    border-radius: 8px;
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    padding: 0 13px;
+    font-size: 13.5px;
+    color: #0f172a;
+}
+
+.post-job-view #workTypeOther:focus {
+    background: #ffffff;
+    border-color: #1f7b3e;
+}
+
+.post-job-view .btn-add-skill {
+    height: 42px;
+    border-radius: 8px;
+    padding: 0 16px;
+    font-size: 13px;
+    font-weight: 600;
+    background: #0f172a;
+    color: #ffffff;
+    border: none;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: background 0.15s ease;
+}
+
+.post-job-view .btn-add-skill:hover {
+    background: #1f7b3e;
+}
+
+/* Organized 2-column sub-grids for Location & Date */
+.jp-subgrid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px 16px;
+}
+
+.jp-field-cell {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+
+.jp-field-cell label {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #334155;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+}
+
+.jp-field-cell label i {
+    color: #64748b;
+    font-size: 12px;
+}
+
+/* Map block (NO bottom location bar) */
+.jp-map-block {
+    position: relative;
+    z-index: 1;
+    isolation: isolate;
+    margin-top: 16px;
+    border: 1px solid #dbe3ec;
+    border-radius: 10px;
+    overflow: hidden;
+    background: #ffffff;
+}
+
+.jp-map-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding: 10px 14px;
+    background: #f8fafc;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.jp-map-toolbar-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #334155;
+}
+
+.jp-map-toolbar-title i {
+    color: #1f7b3e;
+}
+
+.jp-map-toolbar-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.post-job-view .location-icon-btn {
+    height: 32px;
+    padding: 0 12px;
+    border-radius: 7px;
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    color: #1e293b;
+    font-size: 12px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.post-job-view .location-icon-btn:hover {
+    background: #f1f5f9;
+    border-color: #94a3b8;
+}
+
+.post-job-view .location-gps-icon-btn {
+    background: #1f7b3e;
+    border-color: #1f7b3e;
+    color: #ffffff;
+}
+
+.post-job-view .location-gps-icon-btn:hover {
+    background: #166534;
+    border-color: #166534;
+}

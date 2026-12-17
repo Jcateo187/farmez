@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <link rel="icon" type="image/svg+xml" href="../images/brand/farmez-favicon.svg">
+    <!-- CSP removed for Firebase compatibility -->
+    <title>FarmEZ | Agency Registration - Negros Occidental</title>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+        rel="stylesheet">
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Leaflet CSS for Geomapping -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="../auth/css/auth-portal.css?v=20261028ad">
+    <link rel="stylesheet" href="css/register.css?v=20261207app1">
+</head>
+
+<body class="auth-portal auth-scroll">
+
+    <header class="reg-home-header">
+        <a href="../index.html" class="brand" aria-label="Back to FarmEZ home">
+            <div class="brand-icon"><i class="fas fa-leaf"></i></div>
+            <div class="brand-name">Farm<span>EZ</span></div>
+        </a>
+    </header>
+
+    <div class="auth-shell auth-shell-wide">
+        <div class="hero-text">
+            <h1>Register as an agency</h1>
+            <p>Workforce management platform specifically for the agricultural industry</p>
+        </div>
+
+        <div class="reg-card">
+            <ol class="reg-progress" id="regStepper" aria-label="Registration steps">
+                <li class="is-current" data-reg-step="1"><span class="reg-progress-num">1</span><span class="reg-progress-name">Your details</span></li>
+                <li data-reg-step="2"><span class="reg-progress-num">2</span><span class="reg-progress-name">Verification</span></li>
+                <li data-reg-step="3"><span class="reg-progress-num">3</span><span class="reg-progress-name">Documents</span></li>
+            </ol>
+            <div class="reg-sub">Complete the form below to join the FarmEZ labor network</div>
+            <form id="registrationForm">
+                <!-- Step 1: Agency details -->
+                <div id="regStep1" class="reg-step reg-step-info reg-step-active">
+                <!-- Agency Name -->
+                <div class="form-group">
+                    <label><i class="fas fa-building"></i> Agency Name</label>
+                    <input type="text" id="agencyName" placeholder="e.g., Negros Harvest Pro">
+                    <div class="error-msg" id="nameError">Please enter agency name</div>
+                </div>
+
+                <!-- Contact Number & Email Row -->
+                <div class="form-row">
+                    <div class="form-group">
+                        <label><i class="fas fa-phone-alt"></i> Contact Number</label>
+                        <div class="phone-input">
+                            <span>+63</span>
+                            <input type="tel" id="contactNumber" placeholder="9123456789" maxlength="10">
+                        </div>
+                        <div class="error-msg" id="phoneError">Enter valid 10-digit number</div>
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-envelope"></i> Email Address</label>
+                        <input type="email" id="email" placeholder="admin@negrosagency.com">
+                        <div class="error-msg" id="emailError">Enter valid email</div>
+                    </div>
+                </div>
+
+                <!-- Password -->
+                <div class="form-group">
+                    <label><i class="fas fa-lock"></i> Password</label>
+                    <input type="password" id="password" placeholder="********">
+                    <div class="error-msg" id="passwordError">Password must be at least 6 characters</div>
+                </div>
+
+                <!-- Map Location -->
+                <div class="form-group" style="margin-bottom: 24px;">
+                    <label><i class="fas fa-map"></i> Pin Office Location on Map</label>
+                    <p style="font-size: 12px; color: #8aa79a; margin-bottom: 8px;">Click the map, drag the pin, or use GPS.</p>
+                    <p id="exactLocationLabel" style="font-size: 13px; color: #0f4b2b; margin-bottom: 8px;">Exact location will appear after you pin the map.</p>
+                    <input type="hidden" id="exactLocation" value="">
+                    <button type="button" id="gpsBtn" class="btn btn-secondary"
+                        style="margin-bottom: 10px; width: auto; padding: 8px 16px; font-size: 14px;"><i
+                            class="fas fa-crosshairs"></i> Use My GPS Location</button>
+                    <div id="map" style="height: 300px; border-radius: 12px; border: 2px solid #e2ede5; z-index: 1;">
+                    </div>
+                    <input type="hidden" id="latitude">
+                    <input type="hidden" id="longitude">
+                    <div class="error-msg" id="mapError">Please pin your location on the map</div>
+                </div>
+
+                <!-- Job Types Supported -->
+                <div class="form-group">
+                    <label><i class="fas fa-tasks"></i> Job Types Supported</label>
+                    <div class="job-types" id="agencyJobTypes"></div>
+                    <div class="error-msg" id="jobError">Please select at least one job type</div>
+                </div>
+
+                <button type="button" class="register-btn" id="continueBtn">
+                    <i class="fas fa-arrow-right"></i> Continue
+                </button>
+                </div>
+
+                <!-- Step 2: OTP verification -->
+                <div id="regStepOtp" class="reg-step reg-step-otp" hidden>
+                    <div class="otp-status-badge otp-pending" id="otpStatusBadge">OTP Pending</div>
+                    <div class="form-group">
+                        <label><i class="fas fa-shield-alt"></i> Verification code</label>
+                        <input type="text" id="otpInput" class="otp-input" inputmode="numeric" autocomplete="one-time-code" placeholder="6-digit code">
+                        <div class="error-msg" id="otpError">That code does not match the FarmEZ email.</div>
+                    </div>
+                    <button type="button" class="register-btn" id="verifyOtpBtn">
+                        <i class="fas fa-check-circle"></i> Verify code
+                    </button>
+                    <div class="otp-actions">
+                        <button type="button" class="otp-btn-link" id="resendOtpBtn">Resend email</button>
+                        <span id="otpCountdown"></span>
+                    </div>
+                    <button type="button" class="btn btn-secondary otp-back-btn" id="otpBackBtn">
+                        <i class="fas fa-arrow-left"></i> Back to Registration
+                    </button>
+                </div>
+
+                <!-- Step 3: Documents & submit -->
+                <div id="regStep2" class="reg-step reg-step-docs" hidden>
+                <div class="otp-verified-banner" id="otpVerifiedBanner">
+                    <i class="fas fa-check-circle"></i> Email verified
+                </div>
+
+                <!-- REQUIRED DOCUMENTATION Section -->
+                <div class="doc-section">
+                    <div class="doc-title">REQUIRED DOCUMENTATION</div>
+
+                    <!-- Business permit -->
+                    <div class="form-group upload-wrapper">
+                        <div class="field-label"><i class="fas fa-id-card"></i> Business Permit</div>
+                        <div class="upload-area" id="uploadIdArea">
+                            <input type="file" id="idUpload" accept="image/*,.pdf,.png,.jpg,.jpeg,.webp,application/pdf">
+                            <div class="upload-content">
+                                <i class="fas fa-cloud-upload-alt"></i>
+                                <p>Click to upload — PDF or JPG up to 5MB</p>
+                                <div class="file-name" id="idFileName">No file chosen</div>
+                            </div>
+                        </div>
+                        <div class="error-msg" id="idError">Please upload the business permit</div>
+                    </div>
+                </div>
+
+                <p style="font-size:13px;color:#3d6b4f;margin:0 0 10px;">Beta: your account and documents are used to verify you and match farm work. Data may be reset. Report problems from Help after you sign in.</p>
+                <div class="checkbox-group terms-checkbox">
+                    <input type="checkbox" id="termsCheckbox">
+                    <label for="termsCheckbox">I have read and agree to the <a href="#" id="termsLink" class="terms-link">Terms and Agreement</a>.</label>
+                </div>
+                <div class="error-msg" id="termsError" style="margin-bottom: 12px;">You must agree to the Terms and Agreement</div>
+
+                <button type="button" class="register-btn" id="registerBtn" disabled>
+                    <i class="fas fa-user-check"></i> Register Agency
+                </button>
+                </div>
+            </form>
+
+            <!-- Login Link at the bottom -->
+            <div class="login-link">
+                <a href="#" id="loginLink">
+                    Already have an account? <strong>Log in</strong> <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+
+        <a href="../index.html" class="back-link"><i class="fas fa-arrow-left"></i> Back to FarmEZ Home</a>
+    </div>
+    <script src="../shared/js/main.js?v=20261217p" data-app-page="agency-register"></script>
+</body>
+
+</html>

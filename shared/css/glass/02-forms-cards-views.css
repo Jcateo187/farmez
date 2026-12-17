@@ -1,0 +1,552 @@
+/* ==========================================================================
+   FarmEZ Spotify Midnight Glass — Forms, Cards & Full-Screen Workspaces
+   Covers Post Job form workspace, Matched Agencies, Assigned Workers,
+   Track Progress, Messages/Chat Inbox, Profile, Analytics, Help Center,
+   Agency pending/worker/request cards, and Admin/Super Admin secondary views.
+   ========================================================================== */
+
+/* 1. Native Form Controls Dark Color-Scheme & Universal Labels */
+body[data-portal-role] {
+  color-scheme: dark;
+}
+
+body[data-portal-role] input[type="checkbox"],
+body[data-portal-role] input[type="radio"] {
+  accent-color: #1ed760;
+}
+
+body[data-portal-role] .form-group label,
+body[data-portal-role] .jp-row-label,
+body[data-portal-role] .jp-field-cell label,
+body[data-portal-role] .fz-filter-field label,
+body[data-portal-role] .an-range-bar label,
+body[data-portal-role] .settings-check {
+  color: rgba(214, 238, 226, 0.9) !important;
+}
+
+body[data-portal-role] input[type="file"] {
+  background: rgba(7, 16, 13, 0.62) !important;
+  border: 1px dashed rgba(255, 255, 255, 0.2) !important;
+  color: #d6ede1 !important;
+  border-radius: 12px !important;
+  padding: 10px 12px !important;
+}
+
+body[data-portal-role] input[type="file"]::file-selector-button {
+  background: rgba(29, 185, 84, 0.2) !important;
+  border: 1px solid rgba(74, 222, 128, 0.36) !important;
+  color: #a7f3d0 !important;
+  border-radius: 8px !important;
+  padding: 5px 12px !important;
+  margin-right: 10px !important;
+  cursor: pointer;
+}
+
+/* 2. Full-Screen Post Job & Matched Agencies Form Workspaces */
+body[data-portal-role] .home-section.is-post-job-open,
+body[data-portal-role] .home-section.is-workspace-open,
+body[data-portal-role] .post-job-view,
+body[data-portal-role] .matched-agencies-view {
+  background: transparent !important;
+  color: #f4faf7 !important;
+}
+
+body[data-portal-role] .jp-sticky-chrome,
+body[data-portal-role] .jp-topbar,
+body[data-portal-role] .jp-tabs-shell {
+  background: rgba(7, 15, 13, 0.84) !important;
+  backdrop-filter: blur(22px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(160%) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
+  color: #f4faf7 !important;
+}
+
+body[data-portal-role] .jp-page-title {
+  color: #ffffff !important;
+}
+
+body[data-portal-role] .jp-farm-pill {
+  background: rgba(29, 185, 84, 0.18) !important;
+  border: 1px solid rgba(74, 222, 128, 0.34) !important;
+  color: #86efac !important;
+}
+
+body[data-portal-role] .jp-back-btn,
+body[data-portal-role] .jp-btn-ghost,
+body[data-portal-role] .jp-btn-secondary,
+body[data-portal-role] .post-job-view .location-icon-btn,
+body[data-portal-role] .btn-add-skill,
+body[data-portal-role] .ma-btn-profile,
+body[data-portal-role] .ma-btn-toggle,
+body[data-portal-role] .jp-page-btn {
+  background: rgba(255, 255, 255, 0.07) !important;
+  border: 1px solid rgba(255, 255, 255, 0.15) !important;
+  color: #eaf7f0 !important;
+}
+
+body[data-portal-role] .jp-back-btn:hover,
+body[data-portal-role] .jp-btn-ghost:hover,
+body[data-portal-role] .jp-btn-secondary:hover,
+body[data-portal-role] .post-job-view .location-icon-btn:hover,
+body[data-portal-role] .btn-add-skill:hover,
+body[data-portal-role] .ma-btn-profile:hover,
+body[data-portal-role] .ma-btn-toggle:hover,
+body[data-portal-role] .jp-page-btn:hover:not(:disabled) {
+  background: rgba(29, 185, 84, 0.18) !important;
+  border-color: rgba(30, 215, 96, 0.42) !important;
+  color: #ffffff !important;
+}
+
+body[data-portal-role] .jp-btn-primary,
+body[data-portal-role] .jp-page-btn.is-active {
+  background: linear-gradient(135deg, #1db954, #17a34a) !important;
+  color: #04150a !important;
+  border: none !important;
+  font-weight: 700 !important;
+}
+
+body[data-portal-role] .jp-btn-danger-outline {
+  background: rgba(239, 68, 68, 0.14) !important;
+  border: 1px solid rgba(248, 113, 113, 0.34) !important;
+  color: #fca5a5 !important;
+}
+
+body[data-portal-role] .jp-tab-btn {
+  background: transparent !important;
+  color: rgba(196, 224, 210, 0.72) !important;
+}
+
+body[data-portal-role] .jp-tab-btn:hover {
+  background: rgba(255, 255, 255, 0.06) !important;
+  color: #ffffff !important;
+}
+
+body[data-portal-role] .jp-tab-btn.is-active {
+  background: rgba(29, 185, 84, 0.14) !important;
+  color: #4ade80 !important;
+  border-bottom-color: #1ed760 !important;
+}
+
+body[data-portal-role] .jp-card {
+  background:
+    linear-gradient(155deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.015) 45%, transparent 100%),
+    rgba(13, 25, 21, 0.72) !important;
+  backdrop-filter: blur(22px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(160%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  border-radius: 20px !important;
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.42) !important;
+}
+
+body[data-portal-role] .jp-card-header,
+body[data-portal-role] .jp-map-toolbar,
+body[data-portal-role] .ma-search-bar,
+body[data-portal-role] .ma-table-head,
+body[data-portal-role] .ma-card-footer,
+body[data-portal-role] .jp-pagination {
+  background: rgba(255, 255, 255, 0.04) !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+  color: #e6f5ed !important;
+}
+
+body[data-portal-role] .jp-card-heading {
+  color: #f4faf7 !important;
+}
+
+body[data-portal-role] .jp-section-row {
+  border-bottom-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+body[data-portal-role] .jp-row-icon,
+body[data-portal-role] .ma-agency-avatar {
+  background: rgba(29, 185, 84, 0.18) !important;
+  border: 1px solid rgba(74, 222, 128, 0.3) !important;
+  color: #4ade80 !important;
+}
+
+body[data-portal-role] .jp-badge-req {
+  background: rgba(239, 68, 68, 0.16) !important;
+  color: #fca5a5 !important;
+  border: 1px solid rgba(248, 113, 113, 0.3) !important;
+}
+
+body[data-portal-role] .jp-badge-opt {
+  background: rgba(255, 255, 255, 0.08) !important;
+  color: rgba(196, 224, 210, 0.78) !important;
+}
+
+body[data-portal-role] .jp-input-group,
+body[data-portal-role] .jp-map-block,
+body[data-portal-role] .farm-site-card {
+  background: rgba(7, 16, 13, 0.56) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  border-radius: 12px !important;
+}
+
+body[data-portal-role] .jp-input-addon {
+  background: rgba(255, 255, 255, 0.06) !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+  color: #b7d7c7 !important;
+}
+
+body[data-portal-role] .post-job-view .svc-chip,
+body[data-portal-role] .svc-chip,
+body[data-portal-role] .skill-tag {
+  background: rgba(29, 185, 84, 0.18) !important;
+  border: 1px solid rgba(74, 222, 128, 0.34) !important;
+  color: #a7f3d0 !important;
+}
+
+body[data-portal-role] .ma-agency-row {
+  background: transparent !important;
+  border-bottom-color: rgba(255, 255, 255, 0.08) !important;
+  color: #eaf7f0 !important;
+}
+
+body[data-portal-role] .ma-agency-row:hover {
+  background: rgba(255, 255, 255, 0.045) !important;
+}
+
+body[data-portal-role] .ma-agency-row.is-selected {
+  background: rgba(29, 185, 84, 0.12) !important;
+}
+
+body[data-portal-role] .ma-rank-badge,
+body[data-portal-role] .ma-skill-tag,
+body[data-portal-role] .ma-score-pill {
+  background: rgba(255, 255, 255, 0.08) !important;
+  color: #d6ede1 !important;
+}
+
+body[data-portal-role] .ma-rank-badge.is-top,
+body[data-portal-role] .ma-score-pill.is-high {
+  background: rgba(29, 185, 84, 0.2) !important;
+  color: #86efac !important;
+}
+
+body[data-portal-role] .ma-score-pill.is-mid {
+  background: rgba(245, 158, 11, 0.2) !important;
+  color: #fde68a !important;
+}
+
+/* 3. Assigned Workers (Client) & Track Progress (Agency) */
+body[data-portal-role] .aw-summary-card,
+body[data-portal-role] .aw-toolbar,
+body[data-portal-role] .aw-agency-section,
+body[data-portal-role] .aw-agency-card,
+body[data-portal-role] .aw-detail-hero,
+body[data-portal-role] .aw-job-block,
+body[data-portal-role] .aw-farm-section,
+body[data-portal-role] .aw-worker-card,
+body[data-portal-role] .aw-workday-bar,
+body[data-portal-role] .aw-empty-box,
+body[data-portal-role] .deploy-summary-card,
+body[data-portal-role] .farm-progress-board,
+body[data-portal-role] .track-crew-card,
+body[data-portal-role] .tp-summary-card,
+body[data-portal-role] .tp-toolbar,
+body[data-portal-role] .tp-jobs-wrap,
+body[data-portal-role] .tp-detail-card {
+  background:
+    linear-gradient(155deg, rgba(255, 255, 255, 0.075) 0%, rgba(255, 255, 255, 0.015) 45%, transparent 100%),
+    rgba(13, 25, 21, 0.68) !important;
+  backdrop-filter: blur(20px) saturate(155%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(155%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  border-radius: 18px !important;
+  color: #f4faf7 !important;
+  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.36) !important;
+}
+
+body[data-portal-role] .aw-search-box,
+body[data-portal-role] .aw-sort-wrap,
+body[data-portal-role] .aw-standalone-btn,
+body[data-portal-role] .aw-icon-btn,
+body[data-portal-role] .aw-hero-btn,
+body[data-portal-role] .aw-job-tab,
+body[data-portal-role] .aw-workday-picker,
+body[data-portal-role] .tp-date-nav-btn,
+body[data-portal-role] .tp-btn,
+body[data-portal-role] .attendance-choice {
+  background: rgba(255, 255, 255, 0.06) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  color: #eaf7f0 !important;
+}
+
+body[data-portal-role] .aw-chip,
+body[data-portal-role] .tp-chip,
+body[data-portal-role] .aw-job-pill {
+  background: rgba(255, 255, 255, 0.06) !important;
+  border: 1px solid rgba(255, 255, 255, 0.13) !important;
+  color: #d6ede1 !important;
+}
+
+body[data-portal-role] .aw-chip.is-active,
+body[data-portal-role] .tp-chip.is-active,
+body[data-portal-role] .aw-job-tab.is-active {
+  background: linear-gradient(135deg, #1db954, #17a34a) !important;
+  border-color: rgba(134, 239, 172, 0.45) !important;
+  color: #04150a !important;
+  font-weight: 700 !important;
+}
+
+body[data-portal-role] .aw-kpi-icon,
+body[data-portal-role] .tp-kpi-icon,
+body[data-portal-role] .aw-header-icon {
+  background: rgba(29, 185, 84, 0.18) !important;
+  border: 1px solid rgba(74, 222, 128, 0.3) !important;
+  color: #4ade80 !important;
+}
+
+body[data-portal-role] .aw-kpi-icon.is-blue { background: rgba(56, 189, 248, 0.18) !important; color: #7dd3fc !important; }
+body[data-portal-role] .aw-kpi-icon.is-amber,
+body[data-portal-role] .tp-kpi-icon.is-late { background: rgba(245, 158, 11, 0.2) !important; color: #fde68a !important; }
+body[data-portal-role] .tp-kpi-icon.is-absent { background: rgba(239, 68, 68, 0.2) !important; color: #fca5a5 !important; }
+
+body[data-portal-role] .aw-summary-meta strong,
+body[data-portal-role] .deploy-summary-card strong,
+body[data-portal-role] .aw-agency-name,
+body[data-portal-role] .aw-worker-name,
+body[data-portal-role] .aw-farm-title {
+  color: #ffffff !important;
+}
+
+body[data-portal-role] .aw-summary-meta span,
+body[data-portal-role] .deploy-summary-card span,
+body[data-portal-role] .aw-worker-sub,
+body[data-portal-role] .aw-farm-loc,
+body[data-portal-role] .aw-result-hint {
+  color: rgba(173, 204, 189, 0.78) !important;
+}
+
+body[data-portal-role] .aw-progress-track,
+body[data-portal-role] .harvest-bar {
+  background: rgba(255, 255, 255, 0.1) !important;
+}
+
+body[data-portal-role] .tp-job-row {
+  background: transparent !important;
+  border-bottom-color: rgba(255, 255, 255, 0.08) !important;
+  color: #eaf7f0 !important;
+}
+
+body[data-portal-role] .tp-job-row:hover {
+  background: rgba(29, 185, 84, 0.1) !important;
+}
+
+/* Semantic Attendance & Work Status Pills in Dark Glass */
+body[data-portal-role] .work-pill-deployed,
+body[data-portal-role] .work-pill-in-progress,
+body[data-portal-role] .work-pill-available,
+body[data-portal-role] .attend-present,
+body[data-portal-role] .tp-att-pill.is-present {
+  background: rgba(29, 185, 84, 0.2) !important;
+  border: 1px solid rgba(74, 222, 128, 0.34) !important;
+  color: #86efac !important;
+}
+
+body[data-portal-role] .work-pill-pending,
+body[data-portal-role] .attend-late,
+body[data-portal-role] .tp-att-pill.is-late {
+  background: rgba(245, 158, 11, 0.2) !important;
+  border: 1px solid rgba(251, 191, 36, 0.34) !important;
+  color: #fde68a !important;
+}
+
+body[data-portal-role] .work-pill-unavailable,
+body[data-portal-role] .attend-absent,
+body[data-portal-role] .tp-att-pill.is-absent {
+  background: rgba(239, 68, 68, 0.2) !important;
+  border: 1px solid rgba(248, 113, 113, 0.34) !important;
+  color: #fca5a5 !important;
+}
+
+body[data-portal-role] .work-pill-completed {
+  background: rgba(56, 189, 248, 0.18) !important;
+  border: 1px solid rgba(125, 211, 252, 0.32) !important;
+  color: #7dd3fc !important;
+}
+
+body[data-portal-role] .work-pill-inactive,
+body[data-portal-role] .tp-att-pill.is-unmarked {
+  background: rgba(255, 255, 255, 0.08) !important;
+  color: #b7d7c7 !important;
+}
+
+/* 4. Messages / Chat Inbox (Client & Agency) */
+body[data-portal-role] #messagesView .messages-layout,
+body[data-portal-role] #messagesView .ig-inbox {
+  background: rgba(11, 22, 18, 0.78) !important;
+  backdrop-filter: blur(22px) saturate(160%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.13) !important;
+  border-radius: 20px !important;
+}
+
+body[data-portal-role] #messagesView .conv-list-panel,
+body[data-portal-role] #messagesView .chat-panel,
+body[data-portal-role] #messagesView .chat-agency-header,
+body[data-portal-role] #messagesView .chat-messages-area,
+body[data-portal-role] #messagesView .chat-input-wrap {
+  background: transparent !important;
+  border-color: rgba(255, 255, 255, 0.09) !important;
+  color: #f4faf7 !important;
+}
+
+body[data-portal-role] #messagesView .conv-list-panel {
+  border-right: 1px solid rgba(255, 255, 255, 0.1) !important;
+  background: rgba(7, 15, 12, 0.45) !important;
+}
+
+body[data-portal-role] #messagesView .conv-item {
+  background: transparent !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06) !important;
+  color: #eaf7f0 !important;
+}
+
+body[data-portal-role] #messagesView .conv-item:hover,
+body[data-portal-role] #messagesView .conv-item.active {
+  background: rgba(29, 185, 84, 0.14) !important;
+}
+
+body[data-portal-role] #messagesView .conv-item.unread {
+  background: rgba(45, 212, 191, 0.14) !important;
+}
+
+body[data-portal-role] #messagesView .chat-msg.incoming .chat-bubble,
+body[data-portal-role] #messagesView .chat-msg.incoming .chat-msg-text {
+  background: rgba(255, 255, 255, 0.09) !important;
+  color: #f4faf7 !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+}
+
+body[data-portal-role] #messagesView .chat-msg.outgoing .chat-bubble,
+body[data-portal-role] #messagesView .chat-msg.outgoing .chat-msg-text {
+  background: linear-gradient(135deg, #1db954, #17a34a) !important;
+  color: #04150a !important;
+  font-weight: 500 !important;
+}
+
+body[data-portal-role] #messagesView .chat-input-row input,
+body[data-portal-role] #messagesView #clientMessagesSearch,
+body[data-portal-role] #messagesView #messagesFilterSearch {
+  background: rgba(7, 16, 13, 0.7) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  color: #f4faf7 !important;
+}
+
+/* 5. Profile, Analytics, Help Center, Filter Drawers & Agency/Admin Secondary Cards */
+body[data-portal-role] .profile-field {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+
+body[data-portal-role] .profile-field-label {
+  color: rgba(173, 204, 189, 0.78) !important;
+}
+
+body[data-portal-role] .profile-field-value {
+  color: #f4faf7 !important;
+}
+
+body[data-portal-role] .status-badge-profile {
+  background: rgba(29, 185, 84, 0.2) !important;
+  border: 1px solid rgba(74, 222, 128, 0.36) !important;
+  color: #86efac !important;
+}
+
+body[data-portal-role] .an-range-bar,
+body[data-portal-role] .fz-match-toolbar,
+body[data-portal-role] .fz-filter-drawer,
+body[data-portal-role] .fz-how-tip,
+body[data-portal-role] .agency-filter-toolbar,
+body[data-portal-role] .toolbar,
+body[data-portal-role] .help-guide-tile,
+body[data-portal-role] .help-support-card,
+body[data-portal-role] .worker-card,
+body[data-portal-role] .match-criteria,
+body[data-portal-role] .schedule-choice,
+body[data-portal-role] .roadmap-item,
+body[data-portal-role] .step-item,
+body[data-portal-role] .perm-card,
+body[data-portal-role] .monitor-card,
+body[data-portal-role] .monitor-log,
+body[data-portal-role] .request-split-pane,
+body[data-portal-role] .support-ticket-card {
+  background: rgba(255, 255, 255, 0.048) !important;
+  border: 1px solid rgba(255, 255, 255, 0.11) !important;
+  border-radius: 16px !important;
+  color: #eaf7f0 !important;
+}
+
+body[data-portal-role] .an-insight-list,
+body[data-portal-role] .an-insight-list li,
+body[data-portal-role] .help-guide-tile p,
+body[data-portal-role] .help-support-line,
+body[data-portal-role] .an-measure,
+body[data-portal-role] .fz-how-tip p,
+body[data-portal-role] .roadmap-content p,
+body[data-portal-role] .step-content p,
+body[data-portal-role] .perm-card p {
+  color: rgba(196, 224, 210, 0.82) !important;
+}
+
+body[data-portal-role] .an-card strong,
+body[data-portal-role] .monitor-card strong,
+body[data-portal-role] .an-breakdown-row strong,
+body[data-portal-role] .help-support-card strong,
+body[data-portal-role] .fz-how-tip summary {
+  color: #ffffff !important;
+}
+
+body[data-portal-role] .an-icon,
+body[data-portal-role] .help-guide-icon,
+body[data-portal-role] .roadmap-icon {
+  background: rgba(29, 185, 84, 0.18) !important;
+  border: 1px solid rgba(74, 222, 128, 0.3) !important;
+  color: #4ade80 !important;
+}
+
+body[data-portal-role] .an-breakdown-row {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+  color: #d6ede1 !important;
+}
+
+body[data-portal-role] .fz-filter-toggle,
+body[data-portal-role] .status-filter,
+body[data-portal-role] .request-tabs button,
+body[data-portal-role] .perm-toggle {
+  background: rgba(255, 255, 255, 0.06) !important;
+  border: 1px solid rgba(255, 255, 255, 0.13) !important;
+  color: #eaf7f0 !important;
+}
+
+body[data-portal-role] .status-filter.active,
+body[data-portal-role] .request-tabs button.active,
+body[data-portal-role] .perm-toggle.on,
+body[data-portal-role] .schedule-choice.is-on {
+  background: rgba(29, 185, 84, 0.2) !important;
+  border-color: rgba(74, 222, 128, 0.42) !important;
+  color: #86efac !important;
+}
+
+body[data-portal-role] .verification-banner.banner-verified,
+body[data-portal-role] .assign-success {
+  background: rgba(29, 185, 84, 0.15) !important;
+  border: 1px solid rgba(74, 222, 128, 0.34) !important;
+  color: #bbf7d0 !important;
+  border-radius: 16px !important;
+}
+
+body[data-portal-role] .verification-banner.banner-pending,
+body[data-portal-role] .rejected-panel {
+  background: rgba(245, 158, 11, 0.16) !important;
+  border: 1px solid rgba(251, 191, 36, 0.36) !important;
+  color: #fde68a !important;
+  border-radius: 16px !important;
+}
+
+body[data-portal-role] .failed-panel {
+  background: rgba(239, 68, 68, 0.16) !important;
+  border: 1px solid rgba(248, 113, 113, 0.36) !important;
+  color: #fecaca !important;
+  border-radius: 16px !important;
+}

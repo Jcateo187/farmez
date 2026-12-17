@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <link rel="icon" type="image/svg+xml" href="../images/brand/farmez-favicon.svg">
+    <title>FarmEZ | Admin Login</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../auth/css/auth-portal.css">
+</head>
+<body class="auth-portal">
+
+<div class="auth-shell">
+    <div class="auth-brand">
+        <div class="logo">Farm<span style="color:#c8e6b5;">EZ</span></div>
+        <p>Administrator access portal</p>
+    </div>
+
+    <div class="auth-card">
+        <div class="auth-title">Admin Login</div>
+        <div class="auth-sub">Admin dashboard — review and verify client &amp; agency applications</div>
+
+        <form id="loginForm">
+            <div class="form-group">
+                <label><i class="fas fa-envelope"></i> Email Address</label>
+                <input type="email" id="adminEmail" placeholder="admin@farmez.com" autocomplete="username">
+                <div class="error-msg" id="emailError">Please enter a valid email address</div>
+            </div>
+            <div class="form-group">
+                <label><i class="fas fa-lock"></i> Password</label>
+                <input type="password" id="adminPassword" placeholder="Enter your password" autocomplete="current-password">
+                <div class="error-msg" id="passwordError">Please enter your password</div>
+            </div>
+            <button type="submit" class="auth-btn" id="loginBtn">
+                SIGN IN <i class="fas fa-arrow-right"></i>
+            </button>
+        </form>
+
+        <div id="statusMsg" style="display:none; margin-top:12px; padding:10px; border-radius:6px; font-size:13px;"></div>
+
+        <div class="portal-note">
+            <strong>Admin</strong> — Need Super Admin instead?
+            <a href="../super-admin/login.html" style="color:#1b7b44; font-weight:700;">Open Super Admin login</a>
+        </div>
+        <div class="portal-note" style="margin-top:8px;">
+            Need an account? Ask a super admin to create one for you.
+        </div>
+    </div>
+
+    <a href="../index.html" class="back-link"><i class="fas fa-arrow-left"></i> Back to FarmEZ Home</a>
+</div>
+    <script src="../shared/js/main.js?v=20261217p" data-app-page="admin-login"></script>
+</body>
+</html>

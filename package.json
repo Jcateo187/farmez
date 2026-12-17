@@ -1,0 +1,10 @@
+{
+  "name": "farmez",
+  "version": "2.0.0",
+  "private": true,
+  "description": "FarmEZ — Agricultural Labor Matching & Workforce Platform (Firebase + Supabase)",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node tests/mvvm-check.js && node tests/rules-lock-check.js"
+  }
+}

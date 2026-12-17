@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <link rel="icon" type="image/svg+xml" href="../images/brand/farmez-favicon.svg">
+    <!-- CSP removed for Firebase compatibility -->
+    <title>FarmEZ | Create Account</title>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../auth/css/auth-portal.css?v=20261028ad">
+     <link rel="stylesheet" href="css/register.css?v=20261207app1">
+</head>
+<body class="auth-portal auth-scroll">
+
+<header class="reg-home-header">
+    <a href="../index.html" class="brand" aria-label="Back to FarmEZ home">
+        <div class="brand-icon"><i class="fas fa-leaf"></i></div>
+        <div class="brand-name">Farm<span>EZ</span></div>
+    </a>
+</header>
+
+<div class="auth-shell auth-shell-wide">
+    <div class="hero-text">
+        <h1>Register as a client</h1>
+        <p>Job request platform built specifically for farm clients in the agricultural industry</p>
+    </div>
+
+    <div class="reg-card">
+        <ol class="reg-progress" id="regStepper" aria-label="Registration steps">
+            <li class="is-current" data-reg-step="1"><span class="reg-progress-num">1</span><span class="reg-progress-name">Your details</span></li>
+            <li data-reg-step="2"><span class="reg-progress-num">2</span><span class="reg-progress-name">Verification</span></li>
+            <li data-reg-step="3"><span class="reg-progress-num">3</span><span class="reg-progress-name">Documents</span></li>
+        </ol>
+        <div class="reg-sub">Complete the form below to join the FarmEZ labor network</div>
+
+        <form id="registrationForm">
+            <!-- Step 1: Account details -->
+            <div id="regStep1" class="reg-step reg-step-info reg-step-active">
+            <!-- Full Name -->
+            <div class="form-group">
+                <label><i class="fas fa-user"></i> Full Name</label>
+                <input type="text" id="fullName" placeholder="e.g., Juan Dela Cruz">
+                <div class="error-msg" id="nameError">Please enter your full name</div>
+            </div>
+
+            <!-- Contact Number -->
+            <div class="form-group">
+                <label><i class="fas fa-phone-alt"></i> Contact Number</label>
+                <div class="phone-input">
+                    <span class="country-code">+63</span>
+                    <input type="tel" id="contactNumber" placeholder="9123456789" maxlength="10">
+                </div>
+                <div class="char-counter" id="phoneCounter">0 / 10 digits</div>
+                <div class="error-msg" id="phoneError">Please enter a valid 10-digit Philippine mobile number (e.g., 9123456789)</div>
+            </div>
+
+            <!-- Email or Username -->
+            <div class="form-group">
+                <label><i class="fas fa-envelope"></i> Email or Username</label>
+                <input type="email" id="email" placeholder="e.g., juan@farmez.com">
+                <div class="error-msg" id="emailError">Please enter a valid email address</div>
+            </div>
+
+            <!-- Password -->
+            <div class="form-group">
+                <label><i class="fas fa-lock"></i> Password</label>
+                <input type="password" id="password" placeholder="Create a strong password (min. 6 characters)">
+                <div class="error-msg" id="passwordError">Password must be at least 6 characters</div>
+            </div>
+
+            <!-- General residential address (not a verified farm location) -->
+            <div class="form-group" style="margin-bottom: 24px;">
+                <label><i class="fas fa-home"></i> Residential Address</label>
+                <p style="font-size: 12px; color: #8aa79a; margin-bottom: 8px;">Enter your general residential address. This is for contact purposes only and is not a verified farm location.</p>
+                <textarea id="residentialAddress" rows="3" placeholder="e.g., Sitio Mabini, Brgy. San Jose, Bacolod City, Negros Occidental" style="width:100%;resize:vertical;min-height:72px;"></textarea>
+                <div class="error-msg" id="addressError">Please enter your residential address</div>
+            </div>
+
+            <button type="button" class="register-btn" id="continueBtn">
+                <i class="fas fa-arrow-right"></i> Continue
+            </button>
+            </div>
+
+            <!-- Review before OTP -->
+            <div id="regStepReview" class="reg-step reg-step-review" hidden>
+                <div class="otp-status-badge otp-pending">Review your details</div>
+                <p class="otp-sent-msg">Check this information before FarmEZ emails you a verification link. You can go back and change anything.</p>
+                <div class="review-list">
+                    <div class="review-row"><span>Full name</span><strong id="reviewName"></strong></div>
+                    <div class="review-row"><span>Contact number</span><strong id="reviewPhone"></strong></div>
+                    <div class="review-row"><span>Email</span><strong id="reviewEmail"></strong></div>
+                    <div class="review-row"><span>Residential address</span><strong id="reviewLocation"></strong></div>
+                    <div class="review-row"><span>Password</span><strong>Saved and hidden</strong></div>
+                </div>
+                <button type="button" class="register-btn" id="confirmReviewBtn">
+                    <i class="fas fa-shield-alt"></i> Send verification code
+                </button>
+                <button type="button" class="btn btn-secondary otp-back-btn" id="editReviewBtn">
+                    <i class="fas fa-arrow-left"></i> Edit details
+                </button>
+            </div>
+
+            <!-- Step 2: OTP verification -->
+            <div id="regStepOtp" class="reg-step reg-step-otp" hidden>
+                <div class="otp-status-badge otp-pending" id="otpStatusBadge">OTP Pending</div>
+                <div class="form-group">
+                    <label><i class="fas fa-shield-alt"></i> Verification code</label>
+                    <input type="text" id="otpInput" class="otp-input" inputmode="numeric" autocomplete="one-time-code" placeholder="6-digit code">
+                    <div class="error-msg" id="otpError">That code does not match the FarmEZ email.</div>
+                </div>
+                <button type="button" class="register-btn" id="verifyOtpBtn">
+                    <i class="fas fa-check-circle"></i> Verify code
+                </button>
+                <div class="otp-actions">
+                    <button type="button" class="otp-btn-link" id="resendOtpBtn">Resend email</button>
+                    <span id="otpCountdown"></span>
+                </div>
+                <button type="button" class="btn btn-secondary otp-back-btn" id="otpBackBtn">
+                    <i class="fas fa-arrow-left"></i> Back to Registration
+                </button>
+            </div>
+
+            <!-- Step 3: Documents & submit -->
+            <div id="regStep2" class="reg-step reg-step-docs" hidden>
+            <div class="otp-verified-banner" id="otpVerifiedBanner">
+                <i class="fas fa-check-circle"></i> Email verified
+            </div>
+
+            <!-- Valid Identification Upload -->
+            <div class="form-group">
+                <label><i class="fas fa-id-card"></i> Valid Identification</label>
+                <div class="upload-area" id="uploadArea">
+                    <input type="file" id="idUpload" accept=".pdf,.png,.jpg,.jpeg,.webp,image/*,application/pdf">
+                    <div class="upload-content">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                        <p>Click to upload or drag and drop ID</p>
+                        <p style="font-size: 11px;">PDF, PNG, JPG (max 5MB)</p>
+                        <div class="file-name" id="fileNameDisplay">No file chosen</div>
+                    </div>
+                </div>
+                <div class="error-msg" id="fileError">Please upload a valid ID document</div>
+            </div>
+            <div class="form-group">
+                <label><i class="fas fa-camera"></i> Selfie holding your ID</label>
+                <p style="font-size: 12px; color: #8aa79a; margin-bottom: 8px;">Hold the same ID beside your face so admin can match it to you.</p>
+                <div class="upload-area" id="selfieUploadArea">
+                    <input type="file" id="selfieUpload" accept="image/*,.png,.jpg,.jpeg,.webp">
+                    <div class="upload-content">
+                        <i class="fas fa-camera"></i>
+                        <p>Upload a photo of you holding your ID</p>
+                        <div class="file-name" id="selfieFileName">No file chosen</div>
+                    </div>
+                </div>
+                <div class="error-msg" id="selfieError">Please upload a selfie holding your ID</div>
+            </div>
+
+            <!-- Land / farm title or supporting document -->
+            <div class="form-group">
+                <label><i class="fas fa-file-contract"></i> Land / Farm Title or Supporting Document</label>
+                <p style="font-size: 12px; color: #8aa79a; margin-bottom: 8px;">Upload a photo or scan of your land/farm title, lease, or another document that supports the farm you operate.</p>
+                <div class="upload-area" id="titleUploadArea">
+                    <input type="file" id="titleUpload" accept=".pdf,.png,.jpg,.jpeg,.webp,image/*,application/pdf">
+                    <div class="upload-content">
+                        <i class="fas fa-file-upload"></i>
+                        <p>Click to upload or drag and drop title / supporting document</p>
+                        <p style="font-size: 11px;">PDF, PNG, JPG (max 5MB)</p>
+                        <div class="file-name" id="titleFileName">No file chosen</div>
+                    </div>
+                </div>
+                <div class="error-msg" id="titleError">Please upload a land/farm title or supporting document</div>
+            </div>
+
+            <!-- Terms Checkbox -->
+            <p style="font-size:13px;color:#3d6b4f;margin:0 0 10px;">Beta: your account and documents are used to verify you and match farm work. Data may be reset. Report problems from Help after you sign in.</p>
+            <div class="checkbox-group terms-checkbox">
+                <input type="checkbox" id="termsCheckbox">
+                <label for="termsCheckbox">I have read and agree to the <a href="#" id="termsLink" class="terms-link">Terms and Agreement</a>.</label>
+            </div>
+            <div class="error-msg" id="termsError" style="margin-top: -12px; margin-bottom: 10px;">You must agree to the Terms and Agreement</div>
+
+            <!-- Register Button -->
+            <button type="button" class="register-btn" id="registerBtn" disabled>
+                <i class="fas fa-user-check"></i> Create Account
+            </button>
+            </div>
+        </form>
+
+        <!-- Login Link at the bottom -->
+        <div class="login-link">
+            <a href="javascript:void(0)" id="backToLogin">
+                Already have an account? <strong>Log in</strong> <i class="fas fa-arrow-right"></i>
+            </a>
+        </div>
+
+    </div>
+
+    <a href="../index.html" class="back-link"><i class="fas fa-arrow-left"></i> Back to FarmEZ Home</a>
+</div>
+    <script src="../shared/js/main.js?v=20261217p" data-app-page="client-register"></script>
+</body>
+</html>

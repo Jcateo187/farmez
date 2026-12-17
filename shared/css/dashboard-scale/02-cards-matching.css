@@ -1,0 +1,897 @@
+#compareAgenciesModal .compare-grid::-webkit-scrollbar-thumb {
+    background: #8fbfa0;
+    border-radius: 999px;
+}
+
+#compareAgenciesModal {
+    background: rgba(15, 43, 27, 0);
+    transition: background 0.28s ease;
+}
+
+#compareAgenciesModal .modal-content {
+    opacity: 0;
+    transform: translateY(16px) scale(0.96);
+}
+
+#compareAgenciesModal.is-open {
+    background: rgba(15, 43, 27, 0.46);
+}
+
+#compareAgenciesModal.is-open .modal-content {
+    animation: comparePop 0.42s cubic-bezier(0.16, 0.84, 0.28, 1) forwards;
+}
+
+#compareAgenciesModal.is-open .compare-card {
+    animation: compareCardIn 0.4s cubic-bezier(0.16, 0.84, 0.28, 1) both;
+}
+
+#compareAgenciesModal.is-open .compare-card:nth-child(2) { animation-delay: 0.06s; }
+#compareAgenciesModal.is-open .compare-card:nth-child(3) { animation-delay: 0.12s; }
+#compareAgenciesModal.is-open .compare-card:nth-child(4) { animation-delay: 0.18s; }
+#compareAgenciesModal.is-open .compare-card:nth-child(n + 5) { animation-delay: 0.22s; }
+
+@keyframes comparePop {
+    from { opacity: 0; transform: translateY(18px) scale(0.96); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes compareCardIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #compareAgenciesModal,
+    #compareAgenciesModal .modal-content,
+    #compareAgenciesModal .compare-card {
+        animation: none;
+        transition: none;
+        opacity: 1;
+        transform: none;
+    }
+    #compareAgenciesModal.is-open { background: rgba(15, 43, 27, 0.46); }
+}
+
+.request-tabs, .posting-status-tabs {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin: 0 0 14px;
+}
+
+.request-tabs button, .posting-status-tabs button {
+    border: 1px solid #d7ebda;
+    background: #fff;
+    color: #1c3a2b;
+    border-radius: 999px;
+    padding: 8px 14px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.request-tabs button.active, .posting-status-tabs button.active {
+    background: #1f7b3e;
+    color: #fff;
+    border-color: #1f7b3e;
+}
+
+.compare-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+}
+
+.compare-card {
+    border: 1px solid #d7ebda;
+    border-radius: 16px;
+    padding: 14px;
+    background: #fff;
+    min-width: 0;
+}
+
+.compare-card h3 {
+    margin: 0 0 6px;
+    color: #0f4b2b;
+    font-size: 16px;
+}
+
+.compare-card dl {
+    display: grid;
+    grid-template-columns: 92px 1fr;
+    gap: 4px 8px;
+    margin: 10px 0;
+    font-size: 13px;
+}
+
+.compare-card dt { color: #6f9a7c; }
+.compare-card dd { margin: 0; color: #1c3a2b; word-break: break-word; }
+
+.compare-card.locked, .agency-card.locked {
+    opacity: 0.48;
+    filter: grayscale(0.65);
+    background: #f3f5f3;
+}
+
+.compare-card button:disabled, .agency-card button:disabled {
+    cursor: not-allowed;
+    opacity: 0.7;
+}
+
+.match-criteria {
+    background: #f4faf5;
+    border: 1px solid #d7ebda;
+    border-radius: 14px;
+    padding: 12px 14px;
+    margin-bottom: 14px;
+    color: #1c3a2b;
+    font-size: 13px;
+    line-height: 1.55;
+}
+
+.idle-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1400;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(244, 250, 245, 0.94);
+}
+
+.idle-overlay[hidden] {
+    display: none !important;
+}
+
+.idle-card {
+    text-align: center;
+    color: #0f4b2b;
+    padding: 28px 32px;
+}
+
+.idle-orbit {
+    width: 88px;
+    height: 88px;
+    margin: 0 auto 16px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: #e7f6ea;
+    color: #1f7b3e;
+    font-size: 34px;
+    animation: idleFloat 1.8s ease-in-out infinite;
+}
+
+.idle-orbit i {
+    animation: idleSway 1.8s ease-in-out infinite;
+}
+
+.idle-card p {
+    font-size: 18px;
+    font-weight: 700;
+    margin: 0 0 14px;
+}
+
+.idle-dots {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+}
+
+.idle-dots span {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #1f7b3e;
+    animation: idleDot 1.2s ease-in-out infinite;
+}
+
+.idle-dots span:nth-child(2) { animation-delay: 0.15s; }
+.idle-dots span:nth-child(3) { animation-delay: 0.3s; }
+
+@keyframes idleFloat {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-12px); }
+}
+
+@keyframes idleSway {
+    0%, 100% { transform: rotate(-12deg); }
+    50% { transform: rotate(12deg); }
+}
+
+@keyframes idleDot {
+    0%, 100% { transform: translateY(0); opacity: 0.35; }
+    50% { transform: translateY(-6px); opacity: 1; }
+}
+
+/* Instagram-style direct messages, shared by the client and agency dashboards. */
+#messagesView .messages-layout {
+    display: grid;
+    grid-template-columns: 340px minmax(0, 1fr);
+    min-height: calc(100vh - 130px);
+    height: calc(100vh - 130px);
+    border: none;
+    border-radius: 16px;
+    overflow: hidden;
+    background: #fff;
+    box-shadow: 0 0 0 1px #dbdbdb;
+}
+
+#messagesView .conv-list-panel {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    padding: 0;
+    border-right: 1px solid #dbdbdb;
+    background: #fff;
+    overflow: hidden;
+}
+
+#messagesView .ig-inbox-head {
+    display: flex;
+    align-items: center;
+    height: 68px;
+    padding: 0 20px;
+    border-bottom: 1px solid #efefef;
+    flex-shrink: 0;
+}
+
+#messagesView .ig-inbox-head h2 {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 700;
+    color: #262626;
+}
+
+#messagesView #messagesFilterMount {
+    padding: 8px 16px 0;
+    flex-shrink: 0;
+}
+
+#messagesView #messagesFilterMount .filter-bar {
+    margin: 0 0 8px;
+}
+
+#messagesView #messagesFilterMount input,
+#messagesView #clientMessagesFilter input {
+    flex: 1;
+    width: auto;
+    min-width: 0;
+    border: none;
+    background: #efefef;
+    border-radius: 8px;
+    padding: 8px 12px;
+}
+
+#messagesView .agency-filter-toolbar {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 8px;
+    align-items: center;
+    margin: 0;
+}
+
+#messagesView #clientMessagesFilter {
+    padding: 8px 16px 0;
+}
+
+.filter-clear-btn {
+    padding: 8px 14px;
+    border-radius: 999px;
+    border: 1px solid #dbdbdb;
+    background: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    color: #262626;
+    flex-shrink: 0;
+}
+
+#messagesView .ig-thread-list {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 8px 0;
+}
+
+#messagesView .conv-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    margin: 0;
+    padding: 8px 16px;
+    border: none;
+    border-radius: 0;
+    background: transparent;
+    cursor: pointer;
+    text-align: left;
+}
+
+#messagesView .conv-item:hover,
+#messagesView .conv-item.active {
+    background: #fafafa;
+}
+
+#messagesView .conv-item.unread {
+    background: #e7f3ff;
+}
+
+#messagesView .conv-item.unread:hover,
+#messagesView .conv-item.unread.active {
+    background: #d7ebff;
+}
+
+#messagesView .conv-item.unread strong {
+    color: #050505;
+    font-weight: 700;
+}
+
+#messagesView .conv-item.unread small,
+#messagesView .conv-item.unread .ig-conv-copy span {
+    color: #050505;
+    font-weight: 600;
+}
+
+#messagesView .unread-dot {
+    width: 10px;
+    height: 10px;
+    margin: 0;
+    border-radius: 50%;
+    background: #0095f6;
+    flex-shrink: 0;
+}
+
+#messagesView .ig-avatar,
+#messagesView .conv-item span.ig-avatar,
+#messagesView .chat-agency-header .ig-avatar {
+    width: 56px;
+    height: 56px;
+    margin: 0;
+    padding: 0;
+    border-radius: 50%;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #1f7b3e;
+    color: #fff;
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: 0;
+    text-align: center;
+    overflow: hidden;
+}
+
+#messagesView .chat-agency-header .ig-avatar {
+    width: 44px;
+    height: 44px;
+    font-size: 18px;
+}
+
+#messagesView .ig-conv-copy {
+    min-width: 0;
+    flex: 1;
+}
+
+#messagesView .conv-item strong {
+    display: block;
+    color: #262626;
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+#messagesView .conv-item small,
+#messagesView .conv-item span:not(.ig-avatar) {
+    display: block;
+    margin: 2px 0 0;
+    color: #8e8e8e;
+    font-size: 13px;
+    font-weight: 400;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+#messagesView .conv-item time {
+    flex-shrink: 0;
+    color: #8e8e8e;
+    font-size: 12px;
+}
+
+#messagesView .ig-empty,
+#messagesView .empty-note {
+    margin: 28px 20px;
+    color: #8e8e8e;
+    font-size: 14px;
+    text-align: center;
+}
+
+#messagesView .chat-panel {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    min-width: 0;
+    background: #fff;
+}
+
+#messagesView .chat-agency-header {
+    display: flex;
+    align-items: center;
+    min-height: 68px;
+    padding: 10px 16px;
+    border-bottom: 1px solid #dbdbdb;
+}
+
+#messagesView .ig-chat-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+}
+
+#messagesView .ig-chat-id {
+    min-width: 0;
+    flex: 1;
+}
+
+#messagesView .ig-chat-id h3,
+#messagesView .chat-agency-header h3 {
+    margin: 0;
+    color: #262626;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+#messagesView .ig-chat-id p,
+#messagesView .chat-agency-header p {
+    margin: 2px 0 0;
+    color: #8e8e8e;
+    font-size: 12px;
+}
+
+#messagesView .chat-offer-row {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 10px;
+}
+
+#messagesView .chat-offer-row[hidden] {
+    display: none;
+}
+
+#messagesView .ig-icon-btn,
+#messagesView .chat-header-actions .btn-outline-sm {
+    width: 36px;
+    height: 36px;
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+    color: #262626;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+#messagesView .chat-header-actions {
+    display: flex;
+    gap: 4px;
+    margin: 0;
+}
+
+#messagesView .chat-messages-area {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 18px 20px 8px;
+    background: #fff;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+#messagesView .chat-empty {
+    margin: auto;
+    color: #8e8e8e;
+    font-size: 14px;
+    text-align: center;
+}
+
+#messagesView .chat-msg {
+    max-width: 68%;
+    margin: 1px 0;
+    padding: 0;
+    border: none;
+    background: transparent;
+    display: flex;
+    flex-direction: column;
+}
+
+#messagesView .chat-msg.incoming {
+    align-self: flex-start;
+    align-items: flex-start;
+}
+
+#messagesView .chat-msg.outgoing {
+    align-self: flex-end;
+    align-items: flex-end;
+    margin-left: 0;
+}
+
+#messagesView .chat-msg.system {
+    align-self: center;
+    max-width: 80%;
+    margin: 10px 0;
+}
+
+#messagesView .chat-bubble,
+#messagesView .chat-msg-text {
+    padding: 10px 14px;
+    border-radius: 22px;
+    font-size: 14px;
+    line-height: 1.4;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+#messagesView .chat-msg.incoming .chat-bubble,
+#messagesView .chat-msg.incoming .chat-msg-text {
+    background: #efefef;
+    color: #262626;
+}
+
+#messagesView .chat-msg.outgoing .chat-bubble,
+#messagesView .chat-msg.outgoing .chat-msg-text {
+    background: #1f7b3e;
+    color: #fff;
+}
+
+#messagesView .chat-msg.system .chat-bubble {
+    background: transparent;
+    color: #8e8e8e;
+    font-size: 12px;
+    text-align: center;
+    padding: 0;
+}
+
+#messagesView .chat-msg time,
+#messagesView .chat-msg-meta {
+    margin-top: 3px;
+    color: #8e8e8e;
+    font-size: 11px;
+}
+
+#messagesView .chat-input-wrap {
+    padding: 12px 16px 16px;
+    border-top: none;
+    background: #fff;
+}
+
+#messagesView .chat-submit-row {
+    margin: 0 0 8px;
+}
+
+#messagesView .chat-submit-row button {
+    background: transparent;
+    border: none;
+    color: #1f7b3e;
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+    padding: 0;
+}
+
+#messagesView .chat-input-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border: 1px solid #dbdbdb;
+    border-radius: 24px;
+    padding: 6px 6px 6px 16px;
+}
+
+#messagesView .chat-input-row input {
+    flex: 1;
+    border: none;
+    background: transparent;
+    border-radius: 0;
+    padding: 8px 0;
+    font-size: 14px;
+    outline: none;
+}
+
+#messagesView .chat-input-row button {
+    width: 36px;
+    height: 36px;
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+    color: #1f7b3e;
+    font-weight: 700;
+    cursor: pointer;
+    padding: 0;
+}
+
+.posting-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+}
+
+.posting-toolbar .posting-status-tabs {
+    margin: 0;
+    flex: 1 1 auto;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.posting-toolbar #jobPostingFilters {
+    flex: 1 1 auto;
+    min-width: 0;
+    margin: 0;
+    flex-wrap: nowrap;
+    align-items: center;
+}
+
+.posting-toolbar #jobPostingFilters input[type="search"] {
+    flex: 1 1 auto;
+    min-width: 0;
+    width: auto;
+}
+
+.posting-toolbar #jobPostingFilters input[type="date"] {
+    flex: 0 0 148px;
+    width: 148px;
+}
+
+.score-breakdown {
+    margin: 8px 0 4px;
+    padding: 8px 10px;
+    border-radius: 12px;
+    background: #f4faf5;
+    border: 1px solid #d7ebda;
+}
+
+.score-breakdown p {
+    margin: 0 0 6px;
+    font-size: 11px;
+    line-height: 1.4;
+    color: #5a7f6a;
+    font-weight: 700;
+}
+
+.score-breakdown ul {
+    list-style: none;
+    margin: 0 0 6px;
+    padding: 0;
+    display: grid;
+    gap: 3px;
+}
+
+.score-breakdown li {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 12px;
+    color: #1c3a2b;
+}
+
+.score-breakdown li span {
+    color: #5a7f6a;
+}
+
+.row-icons {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+}
+
+.row-icons .btn-icon {
+    margin: 0;
+}
+
+.crew-table .crew-skills {
+    max-width: 240px;
+    white-space: normal;
+    line-height: 1.4;
+    vertical-align: middle;
+}
+
+.crew-table .crew-skill-line {
+    display: inline;
+}
+
+.crew-table .crew-skills .btn-icon {
+    width: 28px;
+    height: 28px;
+    margin: 0 0 0 6px;
+    vertical-align: middle;
+}
+
+.crew-table th:last-child,
+.crew-table td:last-child {
+    text-align: center;
+    vertical-align: middle;
+    width: 150px;
+}
+
+.crew-active {
+    display: inline-block;
+    color: #1f7b3e;
+    font-weight: 700;
+    line-height: 1.3;
+    text-align: center;
+}
+
+.crew-status-hit {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    margin: 0 auto;
+    text-align: center;
+    line-height: 1.3;
+}
+
+.crew-reason-btn {
+    color: #9a3412;
+    font-weight: 700;
+}
+
+#workerPoolTable th:nth-child(7),
+#workerPoolTable td.pool-status {
+    text-align: center;
+    vertical-align: middle;
+}
+
+.pool-status-stack {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    margin: 0 auto;
+}
+
+.notif-badge {
+    display: none !important;
+}
+
+.notif-count {
+    margin-left: 6px;
+    color: #8a8a8a;
+    font-weight: 700;
+}
+
+.notif-dropdown {
+    border: 0 !important;
+    border-radius: 22px !important;
+    box-shadow: 0 18px 50px rgba(15, 23, 20, 0.16) !important;
+}
+
+
+.swal2-popup {
+    color: #111;
+    border-radius: 28px !important;
+    padding: 26px 22px 18px !important;
+    box-shadow: 0 24px 60px rgba(15, 23, 20, 0.18) !important;
+}
+
+.swal2-icon {
+    display: none !important;
+}
+
+.swal2-title {
+    font-size: 20px !important;
+    font-weight: 700 !important;
+    letter-spacing: -0.03em;
+    line-height: 1.25 !important;
+    padding: 0 28px 0 0 !important;
+}
+
+.swal2-actions {
+    width: 100%;
+    gap: 8px;
+    margin: 18px 0 0 !important;
+}
+
+.swal2-styled.swal2-confirm {
+    border-radius: 999px !important;
+    min-height: 44px;
+    padding: 0 22px !important;
+    font-weight: 700 !important;
+    background: #1f7b3e !important;
+    color: #fff !important;
+    box-shadow: none !important;
+}
+
+.swal2-styled.swal2-cancel,
+.swal2-styled.swal2-deny {
+    border-radius: 999px !important;
+    min-height: 44px;
+    background: #f3f3f3 !important;
+    color: #111 !important;
+    font-weight: 700 !important;
+    box-shadow: none !important;
+}
+
+.swal2-input,
+.swal2-textarea,
+.swal2-select,
+.swal2-file {
+    border-radius: 14px !important;
+    border: 1px solid #ecefec !important;
+    box-shadow: none !important;
+}
+
+.swal2-title,
+.swal2-html-container,
+.swal2-html-container * {
+    color: #111 !important;
+}
+
+.swal2-html-container .agreement-file-btn,
+.swal2-html-container .agreement-file-btn i {
+    color: #fff !important;
+}
+
+.swal2-html-container .ig-star {
+    color: #d0d0d0 !important;
+    background: transparent;
+    border: 0;
+    font-size: 36px;
+    line-height: 1;
+    cursor: pointer;
+    padding: 0 4px;
+}
+
+.swal2-html-container .ig-star.is-on {
+    color: #111 !important;
+}
+
+.ig-rate-lead {
+    margin: 0 0 12px;
+    text-align: center;
+    color: #8a8a8a !important;
+    font-size: 14px;
+}
+
+.ig-stars {
+    display: flex;
+    justify-content: center;
+    gap: 4px;
+}
+
+.ig-rate-note {
+    width: 100%;
+    margin-top: 16px;
+    border: 1px solid #efefef;
+    border-radius: 16px;
+    padding: 12px 14px;
+    font: inherit;
+    font-size: 14px;
+    resize: none;
+    box-sizing: border-box;
+}
+
+.swal2-close {
+    color: #111 !important;
+    font-size: 32px !important;
+}
+
+.harvest-cell,
+.harvest-job {
+    min-width: 190px;
+}
+
+.harvest-job {
+    padding: 0 18px 14px;
+}

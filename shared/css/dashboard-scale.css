@@ -1,0 +1,6 @@
+/* Modular stylesheet entry for shared/css/dashboard-scale.css — organized into ./dashboard-scale/ */
+@import url("./dashboard-scale/01-shell-notifications.css");
+@import url("./dashboard-scale/02-cards-matching.css");
+@import url("./dashboard-scale/03-messaging-inbox.css");
+@import url("./dashboard-scale/04-progress-attendance.css");
+@import url("./dashboard-scale/05-settlement-modals.css");

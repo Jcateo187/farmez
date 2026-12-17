@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FarmEZ — Supabase &amp; Firebase DSS Health Check</title>
+  <style>
+    body {
+      font-family: Inter, Segoe UI, system-ui, sans-serif;
+      margin: 0;
+      background: #f4faf6;
+      color: #143024;
+      padding: 28px 18px 48px;
+    }
+    main {
+      max-width: 780px;
+      margin: 0 auto;
+      background: #fff;
+      border: 1px solid #d7ebda;
+      border-radius: 14px;
+      padding: 24px 26px;
+      box-shadow: 0 8px 24px rgba(15, 75, 43, 0.06);
+    }
+    h1 { margin: 0 0 6px; font-size: 1.5rem; color: #0f4b2b; }
+    .sub { margin: 0 0 18px; color: #526b5c; font-size: 0.94rem; line-height: 1.5; }
+    .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 18px; }
+    button {
+      background: #1f7b3e;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.92rem;
+    }
+    button.secondary { background: #eaf4ed; color: #143024; border: 1px solid #cde3d3; }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid #e6f0e8;
+      font-size: 0.9rem;
+    }
+    th { background: #f4faf6; color: #2d4c3b; font-weight: 700; }
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.78rem;
+    }
+    .pass { background: #dcfce7; color: #166534; }
+    .fail { background: #fee2e2; color: #991b1b; }
+    .wait { background: #fef3c7; color: #92400e; }
+    .note {
+      margin-top: 18px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      background: #f8fbf9;
+      border: 1px solid #dcebe0;
+      font-size: 0.88rem;
+      line-height: 1.55;
+    }
+    code { background: #eef6f0; padding: 2px 5px; border-radius: 4px; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>FarmEZ — Supabase + Firebase DSS Check</h1>
+    <p class="sub">
+      Verifies that <strong>Firebase Auth &amp; DSS matching rules</strong> are loaded and that all
+      <strong>Supabase PostgreSQL tables &amp; Storage</strong> for user data are ready.
+    </p>
+    <div class="actions">
+      <button id="runReadCheck">Check Tables &amp; DSS Rules</button>
+      <button id="runWriteTest" class="secondary">Run Live Write + Storage Test</button>
+      <a href="../index.html" style="align-self:center;margin-left:auto;color:#1f7b3e;font-weight:600;text-decoration:none;">← Back to FarmEZ</a>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th style="width:32%;">Check</th>
+          <th style="width:14%;">Status</th>
+          <th>Details</th>
+        </tr>
+      </thead>
+      <tbody id="resultsBody">
+        <tr><td colspan="3">Running checks…</td></tr>
+      </tbody>
+    </table>
+
+    <div class="note">
+      <strong>If any Supabase table shows FAIL:</strong> Open
+      <strong>Supabase Dashboard → SQL Editor → New query</strong>, paste the contents of
+      <code>database/supabase_schema.sql</code>, click <strong>Run</strong>, and re-run this check.
+    </div>
+  </main>
+
+  <script src="../shared/js/core/farmez-matching-config.js"></script>
+  <script type="module">
+    import { supabase, SUPABASE_URL, SUPABASE_BUCKET, formatSupabaseError, makeId, resetSupabaseCircuit } from "../shared/js/services/supabase-config.js";
+    import { uploadDataUrlToSupabaseStorage } from "../shared/js/services/supabase-storage-service.js";
+    import { DEFAULT_WEIGHTS } from "../shared/js/services/firebase-matching-engine.js";
+    import { auth } from "../shared/js/services/firebase-config.js";
+
+    const TABLES = [
+      "labor_requests",
+      "job_flows",
+      "job_matches",
+      "agency_listings",
+      "agency_ratings",
+      "notifications",
+      "application_messages",
+    ];
+
+    const tbody = document.getElementById("resultsBody");
+    const rows = [];
+
+    function esc(s) {
+      return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+
+    function render() {
+      tbody.innerHTML = rows.map((r) => `
+        <tr>
+          <td><strong>${esc(r.name)}</strong></td>
+          <td><span class="badge ${r.ok === true ? "pass" : (r.ok === false ? "fail" : "wait")}">${r.ok === true ? "PASS" : (r.ok === false ? "FAIL" : "WAIT")}</span></td>
+          <td>${esc(r.detail)}</td>
+        </tr>
+      `).join("");
+    }
+
+    function setRow(name, ok, detail) {
+      const idx = rows.findIndex((r) => r.name === name);
+      if (idx >= 0) rows[idx] = { name, ok, detail };
+      else rows.push({ name, ok, detail });
+      render();
+    }
+
+    async function runReadChecks() {
+      resetSupabaseCircuit();
+      rows.length = 0;
+
+      // 1. Firebase Auth & DSS rules
+      const dssOk = Boolean(DEFAULT_WEIGHTS && window.FarmEZMatchingConfig);
+      const weightsText = dssOk
+        ? window.FarmEZMatchingConfig.weightsSummary(DEFAULT_WEIGHTS)
+        : "Missing DSS config";
+      setRow("Firebase Auth + DSS Rules", dssOk && Boolean(auth), dssOk ? `Active (${weightsText})` : "DSS config not loaded");
+
+      // 2. Supabase endpoint
+      setRow("Supabase Client", Boolean(supabase), `${SUPABASE_URL} (bucket: ${SUPABASE_BUCKET})`);
+
+      // 3. Check all 7 PostgreSQL tables
+      for (const tbl of TABLES) {
+        setRow(`Table: ${tbl}`, null, "Checking…");
+        const { count, error } = await supabase
+          .from(tbl)
+          .select("id", { count: "exact", head: true });
+        if (error) {
+          setRow(`Table: ${tbl}`, false, formatSupabaseError(error));
+        } else {
+          setRow(`Table: ${tbl}`, true, `Reachable (${count ?? 0} rows)`);
+        }
+      }
+    }
+
+    async function runWriteSmokeTest() {
+      const btn = document.getElementById("runWriteTest");
+      btn.disabled = true;
+      try {
+        // Test job post write + cleanup
+        const reqId = makeId("smoke_lr");
+        setRow("Write Test: labor_requests", null, "Inserting test job post…");
+        const { error: lrErr } = await supabase.from("labor_requests").insert({
+          id: reqId,
+          client_id: "smoke_client",
+          title: "Smoke Test Harvest Job",
+          workers_needed: 2,
+          status: "Matching Agencies",
+        });
+        if (lrErr) throw new Error("labor_requests: " + formatSupabaseError(lrErr));
+        await supabase.from("labor_requests").delete().eq("id", reqId);
+        setRow("Write Test: labor_requests", true, "Insert + delete succeeded");
+
+        // Test job flow write + cleanup
+        const flowId = makeId("smoke_flow");
+        setRow("Write Test: job_flows", null, "Upserting test job flow…");
+        const { error: jfErr } = await supabase.from("job_flows").upsert({
+          id: flowId,
+          job_id: reqId,
+          client_id: "smoke_client",
+          agency_id: "smoke_agency",
+          job_title: "Smoke Test Harvest Job",
+          flow_status: "request_sent",
+          payload: { id: flowId, test: true },
+        });
+        if (jfErr) throw new Error("job_flows: " + formatSupabaseError(jfErr));
+        await supabase.from("job_flows").delete().eq("id", flowId);
+        setRow("Write Test: job_flows", true, "Upsert + delete succeeded");
+
+        // Test Storage upload (1x1 transparent PNG)
+        setRow("Storage Upload: farmez-uploads", null, "Uploading test PNG…");
+        const tinyPng = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
+        const url = await uploadDataUrlToSupabaseStorage(tinyPng, "smoke_check.png", "smoke_tests", "check");
+        setRow("Storage Upload: farmez-uploads", true, `Uploaded OK -> ${url}`);
+      } catch (err) {
+        setRow("Live Write + Storage Test", false, err.message || String(err));
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    document.getElementById("runReadCheck").addEventListener("click", runReadChecks);
+    document.getElementById("runWriteTest").addEventListener("click", runWriteSmokeTest);
+    runReadChecks();
+  </script>
+</body>
+</html>

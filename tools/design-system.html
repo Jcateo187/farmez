@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" type="image/svg+xml" href="../images/brand/farmez-favicon.svg">
+  <title>FarmEZ — Design System & Brand Showcase</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="../shared/css/tokens.css?v=20261207ds2">
+  <link rel="stylesheet" href="../shared/css/components.css?v=20261207ds2">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--fz-font);
+      background: var(--fz-bg);
+      color: var(--fz-ink);
+      line-height: var(--fz-leading-normal);
+    }
+    .ds-topbar {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(255,255,255,0.94); backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--fz-border);
+      padding: 12px 24px;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+    }
+    .ds-nav { display: flex; gap: 14px; flex-wrap: wrap; }
+    .ds-nav a {
+      text-decoration: none; color: var(--fz-ink-secondary); font-size: 13px; font-weight: 600;
+      padding: 6px 10px; border-radius: 8px;
+    }
+    .ds-nav a:hover { background: var(--fz-leaf-tint); color: var(--fz-leaf); }
+    .ds-wrap { max-width: 1180px; margin: 0 auto; padding: 28px 24px 72px; }
+    .ds-hero {
+      border-radius: 20px; padding: 36px 32px; margin-bottom: 32px;
+      display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; flex-wrap: wrap;
+    }
+    .ds-hero h1 { font-size: clamp(1.8rem, 3.2vw, 2.5rem); letter-spacing: -0.03em; color: #fff; margin: 8px 0; }
+    .ds-hero p { color: rgba(235,247,239,0.88); max-width: 620px; font-size: 15px; }
+    .ds-kicker {
+      display: inline-block; font-size: 11px; font-weight: 800; letter-spacing: 0.1em;
+      text-transform: uppercase; color: var(--fz-lime);
+    }
+    .ds-section { margin-bottom: 40px; scroll-margin-top: 84px; }
+    .ds-section-head { margin-bottom: 16px; }
+    .ds-section-head h2 { font-size: 20px; color: var(--fz-forest); letter-spacing: -0.02em; }
+    .ds-section-head p { font-size: 13.5px; color: var(--fz-muted); margin-top: 3px; }
+    .ds-logo-stage {
+      display: flex; align-items: center; justify-content: center; min-height: 110px;
+      border-radius: 14px; padding: 20px; border: 1px solid var(--fz-border);
+    }
+    .ds-logo-stage.light { background: #ffffff; }
+    .ds-logo-stage.dark {
+      background: var(--fz-field-pattern) center / 260px auto repeat, linear-gradient(135deg, #0b2416, #164028);
+      border-color: rgba(200,230,181,0.16);
+    }
+    .ds-clearspace {
+      display: inline-flex; padding: 18px; border: 1.5px dashed rgba(27,123,68,0.45);
+      border-radius: 14px; background: rgba(232,245,236,0.35);
+    }
+    .swatch-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 12px; }
+    .swatch {
+      background: #fff; border: 1px solid var(--fz-border); border-radius: 14px; overflow: hidden;
+      box-shadow: var(--fz-shadow-xs);
+    }
+    .swatch-chip { height: 64px; position: relative; }
+    .swatch-meta { padding: 10px 12px; }
+    .swatch-meta strong { display: block; font-size: 13px; color: var(--fz-ink); }
+    .swatch-meta code { font-size: 11px; color: var(--fz-muted); display: block; margin-top: 2px; }
+    .swatch-ratio {
+      display: inline-block; margin-top: 6px; font-size: 10.5px; font-weight: 700;
+      padding: 2px 7px; border-radius: 999px; background: var(--fz-leaf-soft); color: var(--fz-success);
+    }
+    .type-row {
+      display: grid; grid-template-columns: 180px 1fr; gap: 16px; align-items: baseline;
+      padding: 14px 0; border-bottom: 1px solid var(--fz-border);
+    }
+    .type-row:last-child { border-bottom: none; }
+    .type-meta { font-size: 12px; color: var(--fz-muted); }
+    .type-meta code { display: block; color: var(--fz-pine); font-weight: 600; }
+    .space-row { display: flex; align-items: center; gap: 14px; padding: 6px 0; font-size: 13px; }
+    .space-bar { height: 14px; border-radius: 4px; background: linear-gradient(90deg, #1b7b44, #2fb360); }
+    .voice-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .voice-box { border-radius: 14px; padding: 16px; border: 1px solid var(--fz-border); }
+    .voice-box.do { background: var(--fz-success-bg); border-color: var(--fz-success-border); }
+    .voice-box.dont { background: var(--fz-danger-bg); border-color: var(--fz-danger-border); }
+    .voice-box h4 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 10px; }
+    .voice-box ul { padding-left: 18px; font-size: 13.5px; line-height: 1.6; }
+    .fz-toast-stack {
+      position: fixed; right: 20px; bottom: 20px; z-index: 2500;
+      display: flex; flex-direction: column; gap: 8px; max-width: 360px; pointer-events: none;
+    }
+    .fz-toast {
+      pointer-events: auto; display: flex; align-items: center; gap: 10px; padding: 12px 14px;
+      border-radius: 12px; background: #102b1c; color: #fff; font-size: 13.5px; font-weight: 500;
+      box-shadow: var(--fz-shadow-lg);
+    }
+    .fz-toast.is-success { background: #0f4b2b; }
+    .fz-toast.is-warn { background: #7c4706; }
+    .fz-toast.is-error { background: #8f2319; }
+    @media (max-width: 720px) {
+      .type-row, .voice-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="ds-topbar">
+    <a href="../index.html" class="fz-brand-lockup">
+      <img src="../images/brand/farmez-mark.svg" alt="" class="fz-brand-mark" width="34" height="34">
+      <span class="fz-brand-wordmark">Farm<span>EZ</span></span>
+    </a>
+    <nav class="ds-nav" aria-label="Design system sections">
+      <a href="#brand">Brand Mark</a>
+      <a href="#colors">Colors</a>
+      <a href="#type">Typography</a>
+      <a href="#components">Components</a>
+      <a href="#empty">Empty States</a>
+      <a href="#rhythm">Spacing &amp; Voice</a>
+    </nav>
+    <a href="../index.html" class="fz-btn fz-btn-secondary is-sm"><i class="fas fa-arrow-left"></i> Back to FarmEZ</a>
+  </header>
+
+  <main class="ds-wrap">
+    <section class="ds-hero fz-card-pattern">
+      <div>
+        <span class="ds-kicker">Living Design System v2.0</span>
+        <h1>FarmEZ Brand &amp; UI Language</h1>
+        <p>Shared tokens, SVG brand marks, accessible colors, interactive states, spot illustrations, and human microcopy powering Client, Agency, Admin, and Super Admin portals.</p>
+      </div>
+      <div class="fz-cluster">
+        <button type="button" class="fz-btn fz-btn-primary" id="demoToastBtn"><i class="fas fa-bell"></i> Preview Toast</button>
+        <button type="button" class="fz-btn fz-btn-secondary" id="demoLoadingBtn"><i class="fas fa-sync-alt"></i> Toggle Loading</button>
+      </div>
+    </section>
+
+    <!-- 1. LOGO & BRAND MARK -->
+    <section class="ds-section" id="brand">
+      <div class="ds-section-head">
+        <h2>1. Logo, Brand Mark &amp; Pattern</h2>
+        <p>Responsive SVG marks legible from 16 px browser favicons to marketing heroes. Maintain at least 0.5× mark width clear space.</p>
+      </div>
+      <div class="fz-grid-3">
+        <div class="fz-card">
+          <div class="ds-logo-stage light">
+            <img src="../images/brand/farmez-logo-light.svg" alt="FarmEZ light lockup" height="44">
+          </div>
+          <p class="fz-field-hint" style="margin-top:10px;"><strong>Light Lockup</strong> — <code>images/brand/farmez-logo-light.svg</code> (min 96 px wide)</p>
+        </div>
+        <div class="fz-card">
+          <div class="ds-logo-stage dark">
+            <img src="../images/brand/farmez-logo-dark.svg" alt="FarmEZ dark lockup" height="44">
+          </div>
+          <p class="fz-field-hint" style="margin-top:10px;"><strong>Dark Lockup + Contour Pattern</strong> — <code>images/brand/farmez-logo-dark.svg</code></p>
+        </div>
+        <div class="fz-card">
+          <div class="ds-logo-stage light">
+            <div class="ds-clearspace" title="0.5x clear-space zone">
+              <img src="../images/brand/farmez-mark.svg" alt="FarmEZ icon mark" width="40" height="40">
+            </div>
+          </div>
+          <p class="fz-field-hint" style="margin-top:10px;"><strong>Icon Mark &amp; Clear Space</strong> — <code>farmez-mark.svg</code> (min 24 px)</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. COLOR PALETTE -->
+    <section class="ds-section" id="colors">
+      <div class="ds-section-head">
+        <h2>2. Color Palette &amp; Contrast</h2>
+        <p>Deep agricultural greens balanced with Warm Harvest Gold, crisp Warm Mist surfaces, and WCAG AA/AAA text pairs.</p>
+      </div>
+      <div class="swatch-grid" id="swatchGrid"></div>
+    </section>
+
+    <!-- 3. TYPOGRAPHY -->
+    <section class="ds-section" id="type">
+      <div class="ds-section-head">
+        <h2>3. Typography Pairing &amp; Scale</h2>
+        <p><strong>Plus Jakarta Sans</strong> for headings &amp; brand character paired with <strong>Inter</strong> (+ <code>tabular-nums</code>) for dense operational tables and rates.</p>
+      </div>
+      <div class="fz-card">
+        <div class="type-row">
+          <div class="type-meta"><code>--fz-text-xl</code>24px · 800 · Plus Jakarta Sans</div>
+          <div style="font-family:var(--fz-font-display);font-size:var(--fz-text-xl);font-weight:800;letter-spacing:-0.025em;">Sugarcane Harvesting Crew — Bacolod</div>
+        </div>
+        <div class="type-row">
+          <div class="type-meta"><code>--fz-text-lg</code>20px · 700 · Plus Jakarta Sans</div>
+          <div style="font-family:var(--fz-font-display);font-size:var(--fz-text-lg);font-weight:700;">Partner Agencies &amp; Deployed Workers</div>
+        </div>
+        <div class="type-row">
+          <div class="type-meta"><code>--fz-text-base</code>15px · 400 · Inter</div>
+          <div style="font-size:var(--fz-text-base);">Matched agencies confirm the offer, deploy verified workers, and upload signed face-to-face contracts in one place.</div>
+        </div>
+        <div class="type-row">
+          <div class="type-meta"><code>--fz-text-sm + .fz-num</code>13.5px · 600 · Tabular Numerals</div>
+          <div class="fz-num" style="font-size:var(--fz-text-sm);font-weight:600;">12 workers · ₱480 / day · Total ₱28,800 · Dec 07–12, 2026</div>
+        </div>
+        <div class="type-row">
+          <div class="type-meta"><code>--fz-text-2xs</code>11px · 700 · Uppercase Kicker</div>
+          <div style="font-size:var(--fz-text-2xs);font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--fz-muted);">TOTAL JOB REQUESTS · VERIFIED AGENCY · ACTION REQUIRED</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. INTERACTIVE COMPONENTS & STATES -->
+    <section class="ds-section" id="components">
+      <div class="ds-section-head">
+        <h2>4. Interactive Components &amp; 6-State Rules</h2>
+        <p>Consistent radii (10 px controls, 16 px cards, 999 px pills), tactile press feedback, focus-visible rings, disabled and loading states.</p>
+      </div>
+      <div class="fz-grid-2">
+        <div class="fz-card fz-stack">
+          <h3>Buttons &amp; States</h3>
+          <div class="fz-cluster">
+            <button type="button" class="fz-btn fz-btn-primary"><i class="fas fa-plus-circle"></i> Post Job</button>
+            <button type="button" class="fz-btn fz-btn-secondary">Compare Agencies</button>
+            <button type="button" class="fz-btn fz-btn-ghost">Cancel</button>
+            <button type="button" class="fz-btn fz-btn-danger"><i class="fas fa-times"></i> Decline</button>
+          </div>
+          <div class="fz-cluster">
+            <button type="button" class="fz-btn fz-btn-primary" disabled>Disabled</button>
+            <button type="button" class="fz-btn fz-btn-primary is-loading">Submitting…</button>
+            <button type="button" class="fz-btn fz-btn-secondary is-sm">Small Action</button>
+          </div>
+          <h3 style="margin-top:8px;">Semantic Badges &amp; Status Pills</h3>
+          <div class="fz-cluster">
+            <span class="fz-badge is-success"><span class="fz-status-dot"></span> Approved</span>
+            <span class="fz-badge is-warn"><span class="fz-status-dot"></span> Pending Review</span>
+            <span class="fz-badge is-danger"><span class="fz-status-dot"></span> Declined</span>
+            <span class="fz-badge is-info"><span class="fz-status-dot"></span> Deployed</span>
+            <span class="fz-badge is-earth"><i class="fas fa-star"></i> Top Match 94%</span>
+            <span class="fz-badge is-neutral">Completed</span>
+          </div>
+        </div>
+
+        <div class="fz-card fz-stack">
+          <h3>Form Controls &amp; Validation States</h3>
+          <div class="fz-field">
+            <label class="fz-label" for="demoOk">Job Title (Valid)</label>
+            <input id="demoOk" class="fz-input is-valid" type="text" value="Sugarcane Harvesting Crew">
+          </div>
+          <div class="fz-field">
+            <label class="fz-label" for="demoErr">Daily Rate per Worker (Invalid)</label>
+            <input id="demoErr" class="fz-input is-invalid" type="number" value="350">
+            <span class="fz-field-error">Daily rate must be at least ₱450 per worker.</span>
+          </div>
+          <div class="fz-field">
+            <label class="fz-label" for="demoDis">Verification Status (Disabled)</label>
+            <input id="demoDis" class="fz-input" type="text" value="Verified Farm Owner" disabled>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. EMPTY-STATE SPOT ILLUSTRATIONS -->
+    <section class="ds-section" id="empty">
+      <div class="ds-section-head">
+        <h2>5. Empty-State Spot Illustrations</h2>
+        <p>Generated via <code>FarmEZEmptyState.renderHtml({ type })</code> with consistent 2 px rounded strokes and actionable human microcopy.</p>
+      </div>
+      <div class="fz-grid-3" id="emptyStatesDemo"></div>
+    </section>
+
+    <!-- 6. SPATIAL RHYTHM & VOICE -->
+    <section class="ds-section" id="rhythm">
+      <div class="ds-section-head">
+        <h2>6. Spatial Rhythm &amp; Microcopy Voice</h2>
+        <p>4 px spacing grid for predictable visual breathing room paired with grounded, clear copy.</p>
+      </div>
+      <div class="fz-grid-2">
+        <div class="fz-card">
+          <h3 style="margin-bottom:12px;">4 px Spacing Scale</h3>
+          <div id="spaceScale"></div>
+        </div>
+        <div class="fz-stack">
+          <div class="voice-box do">
+            <h4 style="color:var(--fz-success);"><i class="fas fa-check-circle"></i> Do — Clear &amp; Grounded</h4>
+            <ul>
+              <li><strong>Actionable CTAs:</strong> <em>Post Job</em>, <em>Confirm Offer</em>, <em>Upload Signed Scan</em></li>
+              <li><strong>Specific errors:</strong> <em>Daily rate must be at least ₱450 per worker.</em></li>
+              <li><strong>Calm feedback:</strong> Non-blocking toast for saved changes.</li>
+            </ul>
+          </div>
+          <div class="voice-box dont">
+            <h4 style="color:var(--fz-danger);"><i class="fas fa-times-circle"></i> Don't — Cluttered or Robotic</h4>
+            <ul>
+              <li>Generic buttons like <em>Submit</em> or <em>Click Here</em>.</li>
+              <li>3-sentence instruction paragraphs crammed under every page title.</li>
+              <li>Full-screen modal popups for routine status updates.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="../shared/js/ui/dashboard-shell.js?v=20261207ds2"></script>
+  <script src="../shared/js/ui/empty-states.js?v=20261207ds2"></script>
+  <script>
+    const SWATCHES = [
+      { name: 'Deep Canopy', token: '--fz-forest', hex: '#0a3620', ratio: '13.7:1 AAA' },
+      { name: 'Pine', token: '--fz-pine', hex: '#0f4b2b', ratio: '10.1:1 AAA' },
+      { name: 'Harvest Leaf', token: '--fz-leaf', hex: '#1b7b44', ratio: '5.2:1 AA' },
+      { name: 'Soft Lime', token: '--fz-lime', hex: '#c8e6b5', ratio: '10.6:1 on dark' },
+      { name: 'Harvest Gold', token: '--fz-earth', hex: '#c98512', ratio: 'Earth Accent' },
+      { name: 'Warm Mist', token: '--fz-bg', hex: '#f6f8f6', ratio: 'Canvas' },
+      { name: 'Primary Ink', token: '--fz-ink', hex: '#0f2419', ratio: '15.1:1 AAA' },
+      { name: 'Muted Ink', token: '--fz-muted', hex: '#4e695a', ratio: '5.8:1 AA+' },
+      { name: 'Success', token: '--fz-success', hex: '#166a3a', ratio: '6.1:1 AA+' },
+      { name: 'Warning', token: '--fz-warn', hex: '#8c5108', ratio: '5.9:1 AA+' },
+      { name: 'Danger', token: '--fz-danger', hex: '#b42d20', ratio: '5.8:1 AA+' },
+      { name: 'Info', token: '--fz-info', hex: '#1b56bf', ratio: '6.4:1 AA+' },
+    ];
+    document.getElementById('swatchGrid').innerHTML = SWATCHES.map((s) => `
+      <div class="swatch">
+        <div class="swatch-chip" style="background:${s.hex};"></div>
+        <div class="swatch-meta">
+          <strong>${s.name}</strong>
+          <code>${s.token} · ${s.hex}</code>
+          <span class="swatch-ratio">${s.ratio}</span>
+        </div>
+      </div>
+    `).join('');
+
+    document.getElementById('emptyStatesDemo').innerHTML = ['jobs', 'workers', 'contracts', 'messages', 'search', 'analytics']
+      .map((type) => `<div class="fz-card" style="padding:0;">${FarmEZEmptyState.renderHtml({ type, ctaLabel: FarmEZEmptyState.DEFAULTS[type].ctaLabel || '' })}</div>`)
+      .join('');
+
+    document.getElementById('spaceScale').innerHTML = [1, 2, 3, 4, 5, 6, 8, 10, 12]
+      .map((n) => `<div class="space-row"><code style="width:96px;color:var(--fz-pine);font-weight:600;">--fz-space-${n}</code><div class="space-bar" style="width:${n * 4}px;"></div><span style="color:var(--fz-muted);">${n * 4}px</span></div>`)
+      .join('');
+
+    document.getElementById('demoToastBtn').addEventListener('click', () => {
+      FarmEZUI.toast('Job request sent to GreenHarvest Labor Solutions.', 'success');
+    });
+    document.getElementById('demoLoadingBtn').addEventListener('click', function () {
+      this.classList.toggle('is-loading');
+      setTimeout(() => this.classList.remove('is-loading'), 1600);
+    });
+  </script>
+</body>
+</html>
