@@ -1,0 +1,907 @@
+/* ==========================================================================
+   FarmEZ Midnight Glassmorphism — Assigned Workers, Track Progress,
+   Crew-Fit Match Cards, Daily Attendance & Settlement Modals
+   ========================================================================== */
+
+/* 1. Client Assigned Workers — Screen 1 (Approved & Contract-Signed Jobs List) */
+body[data-portal-role] .aw-agency-section-head h3,
+body[data-portal-role] .aw-empty-box h4,
+body[data-portal-role] .aw-job-title-line h3,
+body[data-portal-role] .aw-screen-crumb strong,
+body[data-portal-role] .aw-workday-label,
+body[data-portal-role] .tp-jobs-head h3,
+body[data-portal-role] .tp-summary-meta strong,
+body[data-portal-role] .tp-job-title,
+body[data-portal-role] .tp-empty h4 {
+  color: #ffffff !important;
+}
+
+body[data-portal-role] .aw-agency-section-head p,
+body[data-portal-role] .aw-empty-box p,
+body[data-portal-role] .aw-job-meta-row,
+body[data-portal-role] .aw-screen-crumb,
+body[data-portal-role] .aw-job-row-agency,
+body[data-portal-role] .aw-agency-row-date,
+body[data-portal-role] .aw-agency-row-metrics,
+body[data-portal-role] .aw-agency-metrics,
+body[data-portal-role] .tp-jobs-head p,
+body[data-portal-role] .tp-summary-meta span,
+body[data-portal-role] .tp-job-sub,
+body[data-portal-role] .tp-result-hint,
+body[data-portal-role] .tp-empty p {
+  color: rgba(186, 216, 201, 0.78) !important;
+}
+
+body[data-portal-role] .aw-agency-list,
+body[data-portal-role] .tp-job-list {
+  background: rgba(7, 15, 12, 0.52) !important;
+  border: 1px solid rgba(255, 255, 255, 0.11) !important;
+  border-radius: 16px !important;
+  overflow: hidden;
+}
+
+body[data-portal-role] .aw-agency-list-head,
+body[data-portal-role] .aw-agency-row {
+  grid-template-columns: minmax(220px, 2fr) minmax(175px, 1.15fr) minmax(175px, 1.15fr) minmax(130px, 0.85fr) 115px;
+}
+
+body[data-portal-role] .aw-agency-row-date {
+  white-space: normal !important;
+  line-height: 1.35 !important;
+  min-width: 0 !important;
+}
+
+@media (max-width: 960px) {
+  body[data-portal-role] .aw-agency-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+body[data-portal-role] .aw-agency-list-head,
+body[data-portal-role] .tp-job-list-head {
+  background: rgba(255, 255, 255, 0.055) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
+  color: rgba(186, 216, 201, 0.75) !important;
+}
+
+body[data-portal-role] .aw-agency-row,
+body[data-portal-role] .tp-job-row {
+  background: transparent !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+  color: #f0f8f4 !important;
+}
+
+body[data-portal-role] .aw-agency-row:hover,
+body[data-portal-role] .tp-job-row:hover {
+  background: rgba(29, 185, 84, 0.1) !important;
+}
+
+body[data-portal-role] .aw-agency-row-date i,
+body[data-portal-role] .aw-agency-row-metrics i,
+body[data-portal-role] .aw-job-row-agency .aw-verified-dot,
+body[data-portal-role] .aw-job-title-line h3 i,
+body[data-portal-role] .aw-farm-title i,
+body[data-portal-role] .aw-worker-row i,
+body[data-portal-role] .aw-empty-box i.aw-empty-icon,
+body[data-portal-role] .tp-empty i {
+  color: #4ade80 !important;
+}
+
+body[data-portal-role] .aw-agency-row-open,
+body[data-portal-role] .tp-row-open {
+  color: #4ade80 !important;
+}
+
+body[data-portal-role] .aw-agency-row:hover .aw-agency-row-open,
+body[data-portal-role] .tp-job-row:hover .tp-row-open {
+  color: #86efac !important;
+}
+
+body[data-portal-role] .aw-agency-monogram.is-signed {
+  background: linear-gradient(135deg, #1ed760, #16a34a) !important;
+  color: #03150a !important;
+  box-shadow: 0 6px 16px rgba(29, 185, 84, 0.28) !important;
+}
+
+body[data-portal-role] .aw-agency-monogram.is-approved {
+  background: linear-gradient(135deg, #f59e0b, #d97706) !important;
+  color: #1c1002 !important;
+}
+
+body[data-portal-role] .aw-qual-badge.is-signed {
+  background: rgba(29, 185, 84, 0.18) !important;
+  border: 1px solid rgba(74, 222, 128, 0.36) !important;
+  color: #86efac !important;
+}
+
+body[data-portal-role] .aw-qual-badge.is-approved {
+  background: rgba(245, 158, 11, 0.18) !important;
+  border: 1px solid rgba(251, 191, 36, 0.36) !important;
+  color: #fde68a !important;
+}
+
+body[data-portal-role] .aw-job-status-pill {
+  background: rgba(29, 185, 84, 0.18) !important;
+  border: 1px solid rgba(74, 222, 128, 0.34) !important;
+  color: #86efac !important;
+}
+
+body[data-portal-role] .aw-job-status-pill.is-done {
+  background: rgba(56, 189, 248, 0.18) !important;
+  border: 1px solid rgba(125, 211, 252, 0.34) !important;
+  color: #7dd3fc !important;
+}
+
+body[data-portal-role] .aw-job-status-pill.is-pending {
+  background: rgba(245, 158, 11, 0.18) !important;
+  border: 1px solid rgba(251, 191, 36, 0.36) !important;
+  color: #fde68a !important;
+}
+
+body[data-portal-role] .aw-contract-file-chip,
+body[data-portal-role] .tp-worker-chip {
+  background: rgba(255, 255, 255, 0.07) !important;
+  border: 1px solid rgba(255, 255, 255, 0.13) !important;
+  color: #dcefe5 !important;
+}
+
+body[data-portal-role] .tp-client-tag {
+  background: rgba(56, 189, 248, 0.18) !important;
+  border: 1px solid rgba(125, 211, 252, 0.32) !important;
+  color: #7dd3fc !important;
+}
+
+/* 2. Screen 2 — Selected Agency Drill-Down, Topbar, Workday Bar & Farm Sections */
+body[data-portal-role] .aw-detail-stage,
+body[data-portal-role] .aw-detail-screen,
+body[data-portal-role] .tp-detail-screen {
+  animation: none !important;
+}
+
+body[data-portal-role] .aw-screen-topbar,
+body[data-portal-role] .tp-screen-topbar,
+body[data-portal-role] .aw-detail-stage {
+  background:
+    linear-gradient(155deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0.015) 50%, transparent 100%),
+    rgba(11, 22, 18, 0.74) !important;
+  backdrop-filter: blur(22px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(160%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  border-radius: 18px !important;
+  color: #f0f8f4 !important;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.4) !important;
+}
+
+body[data-portal-role] .aw-detail-hero,
+body[data-portal-role] .tp-detail-hero {
+  background:
+    radial-gradient(circle at 12% 20%, rgba(30, 215, 96, 0.24) 0%, transparent 55%),
+    linear-gradient(135deg, rgba(13, 38, 26, 0.92) 0%, rgba(9, 26, 19, 0.96) 100%) !important;
+  border: none !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+body[data-portal-role] .aw-back-screen-btn,
+body[data-portal-role] .tp-back-btn {
+  background: rgba(29, 185, 84, 0.14) !important;
+  border: 1px solid rgba(74, 222, 128, 0.38) !important;
+  color: #86efac !important;
+}
+
+body[data-portal-role] .aw-back-screen-btn:hover,
+body[data-portal-role] .tp-back-btn:hover {
+  background: linear-gradient(135deg, #1ed760, #16a34a) !important;
+  border-color: #4ade80 !important;
+  color: #03150a !important;
+}
+
+body[data-portal-role] .aw-icon-group {
+  background: rgba(255, 255, 255, 0.05) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+}
+
+body[data-portal-role] .aw-icon-btn.is-active,
+body[data-portal-role] .aw-standalone-btn.is-active {
+  background: linear-gradient(135deg, #1ed760, #16a34a) !important;
+  border-color: rgba(134, 239, 172, 0.5) !important;
+  color: #03150a !important;
+  font-weight: 700 !important;
+}
+
+body[data-portal-role] .aw-job-tabs,
+body[data-portal-role] .aw-workday-bar,
+body[data-portal-role] .tp-detail-daybar {
+  background: rgba(255, 255, 255, 0.035) !important;
+  border: none !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.09) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+body[data-portal-role] .aw-job-block {
+  background: transparent !important;
+  border: none !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+body[data-portal-role] .aw-farm-section {
+  background: rgba(255, 255, 255, 0.03) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  box-shadow: none !important;
+}
+
+body[data-portal-role] .aw-farm-head {
+  border-bottom: 1px dashed rgba(255, 255, 255, 0.12) !important;
+}
+
+body[data-portal-role] .aw-workday-picker,
+body[data-portal-role] .tp-date-picker-group {
+  background: rgba(6, 14, 11, 0.55) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  border-radius: 12px !important;
+  padding: 5px 10px !important;
+}
+
+body[data-portal-role] .tp-date-label {
+  color: #dcefe5 !important;
+}
+
+body[data-portal-role] .aw-date-nav-btn,
+body[data-portal-role] .aw-date-input,
+body[data-portal-role] .aw-today-btn,
+body[data-portal-role] .tp-date-input {
+  background: rgba(255, 255, 255, 0.07) !important;
+  border: 1px solid rgba(255, 255, 255, 0.15) !important;
+  color: #f0f8f4 !important;
+}
+
+body[data-portal-role] .aw-date-nav-btn:hover,
+body[data-portal-role] .aw-today-btn:hover {
+  background: rgba(29, 185, 84, 0.22) !important;
+  border-color: rgba(74, 222, 128, 0.45) !important;
+  color: #86efac !important;
+}
+
+body[data-portal-role] .aw-day-pill.is-present {
+  background: rgba(29, 185, 84, 0.18) !important;
+  border: 1px solid rgba(74, 222, 128, 0.34) !important;
+  color: #86efac !important;
+}
+
+body[data-portal-role] .aw-day-pill.is-late {
+  background: rgba(245, 158, 11, 0.18) !important;
+  border: 1px solid rgba(251, 191, 36, 0.34) !important;
+  color: #fde68a !important;
+}
+
+body[data-portal-role] .aw-day-pill.is-absent {
+  background: rgba(239, 68, 68, 0.18) !important;
+  border: 1px solid rgba(248, 113, 113, 0.34) !important;
+  color: #fca5a5 !important;
+}
+
+body[data-portal-role] .aw-day-pill.is-unmarked {
+  background: rgba(255, 255, 255, 0.08) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  color: #c2dfd0 !important;
+}
+
+body[data-portal-role] .aw-stage-notice {
+  background: rgba(245, 158, 11, 0.13) !important;
+  border: 1px solid rgba(251, 191, 36, 0.32) !important;
+  color: #fde68a !important;
+}
+
+body[data-portal-role] .aw-stage-notice strong {
+  color: #fef3c7 !important;
+}
+
+body[data-portal-role] .aw-stage-notice p {
+  color: rgba(253, 230, 138, 0.84) !important;
+}
+
+/* 3. Worker Cards & Daily Attendance / Clock In-Out / Progress Controls */
+body[data-portal-role] .aw-worker-card {
+  background: rgba(10, 21, 17, 0.72) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  border-radius: 16px !important;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.32) !important;
+}
+
+body[data-portal-role] .aw-worker-card:hover {
+  border-color: rgba(74, 222, 128, 0.42) !important;
+}
+
+body[data-portal-role] .aw-worker-avatar {
+  background: rgba(29, 185, 84, 0.2) !important;
+  border: 1px solid rgba(74, 222, 128, 0.36) !important;
+  color: #86efac !important;
+}
+
+body[data-portal-role] .aw-worker-details {
+  color: #d6ede1 !important;
+}
+
+body[data-portal-role] .aw-worker-details strong {
+  color: #ffffff !important;
+}
+
+body[data-portal-role] .aw-daily-panel {
+  background: rgba(5, 13, 10, 0.62) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  border-radius: 12px !important;
+}
+
+body[data-portal-role] .aw-daily-panel-head {
+  color: #c7e6d6 !important;
+}
+
+body[data-portal-role] .aw-log-btn,
+body[data-portal-role] .aw-now-btn {
+  background: rgba(255, 255, 255, 0.08) !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  color: #dcefe5 !important;
+}
+
+body[data-portal-role] .aw-log-btn:hover,
+body[data-portal-role] .aw-now-btn:hover {
+  background: rgba(29, 185, 84, 0.24) !important;
+  border-color: rgba(74, 222, 128, 0.48) !important;
+  color: #86efac !important;
+}
+
+body[data-portal-role] .aw-att-btn {
+  background: rgba(255, 255, 255, 0.06) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  color: #d6ede1 !important;
+}
+
+body[data-portal-role] .aw-att-btn:hover {
+  background: rgba(255, 255, 255, 0.12) !important;
+  border-color: rgba(255, 255, 255, 0.24) !important;
+  color: #ffffff !important;
+}
+
+body[data-portal-role] .aw-att-btn.is-present.is-active {
+  background: linear-gradient(135deg, #1ed760, #16a34a) !important;
+  border-color: #4ade80 !important;
+  color: #03150a !important;
+}
+
+body[data-portal-role] .aw-att-btn.is-late.is-active {
+  background: linear-gradient(135deg, #f59e0b, #d97706) !important;
+  border-color: #fbbf24 !important;
+  color: #1c1002 !important;
+}
+
+body[data-portal-role] .aw-att-btn.is-absent.is-active {
+  background: linear-gradient(135deg, #ef4444, #dc2626) !important;
+  border-color: #f87171 !important;
+  color: #ffffff !important;
+}
+
+body[data-portal-role] .aw-time-field label,
+body[data-portal-role] .aw-progress-editor span {
+  color: rgba(186, 216, 201, 0.82) !important;
+}
+
+body[data-portal-role] .aw-time-input,
+body[data-portal-role] .aw-tbl-time {
+  background: rgba(7, 16, 13, 0.82) !important;
+  border: 1px solid rgba(255, 255, 255, 0.15) !important;
+  color: #f4faf7 !important;
+}
+
+body[data-portal-role] .aw-progress-slider {
+  accent-color: #1ed760 !important;
+}
+
+body[data-portal-role] .aw-progress-pct {
+  color: #4ade80 !important;
+}
+
+body[data-portal-role] .aw-worker-foot {
+  border-top: 1px solid rgba(255, 255, 255, 0.09) !important;
+}
+
+body[data-portal-role] .work-note,
+body[data-portal-role] .empty-note {
+  color: rgba(186, 216, 201, 0.74) !important;
+}
+
+/* Daily Log History Modal inside SweetAlert / modal */
+body[data-portal-role] .aw-daylog-modal {
+  color: #eaf7f0 !important;
+}
+
+body[data-portal-role] .aw-daylog-form {
+  background: rgba(255, 255, 255, 0.045) !important;
+  border: 1px solid rgba(255, 255, 255, 0.11) !important;
+}
+
+body[data-portal-role] .aw-daylog-field label {
+  color: #c7e6d6 !important;
+}
+
+body[data-portal-role] .aw-daylog-field input,
+body[data-portal-role] .aw-daylog-field select,
+body[data-portal-role] .aw-daylog-field textarea {
+  background: rgba(6, 14, 11, 0.8) !important;
+  border: 1px solid rgba(255, 255, 255, 0.15) !important;
+  color: #f4faf7 !important;
+}
+
+body[data-portal-role] .aw-daylog-history {
+  border-color: rgba(255, 255, 255, 0.12) !important;
+}
+
+body[data-portal-role] .aw-daylog-history th {
+  background: rgba(255, 255, 255, 0.07) !important;
+  color: #dcefe5 !important;
+}
+
+body[data-portal-role] .aw-daylog-history td {
+  border-bottom-color: rgba(255, 255, 255, 0.08) !important;
+  color: #eaf7f0 !important;
+}
+
+/* 4. Recommended Agencies / Crew-Fit Cards (04-progress-attendance.css & 05-settlement-modals.css) */
+body[data-portal-role] .crew-match-board,
+body[data-portal-role] .modal-content.crew-match-sheet,
+body[data-portal-role] .modal-content.confirm-sheet {
+  background: rgba(11, 22, 18, 0.92) !important;
+  border: 1px solid rgba(255, 255, 255, 0.13) !important;
+  color: #f0f8f4 !important;
+}
+
+body[data-portal-role] .crew-match-head h1,
+body[data-portal-role] .crew-match-head h2,
+body[data-portal-role] .crew-match-head h3,
+body[data-portal-role] .confirm-sheet-top h2,
+body[data-portal-role] .crew-fit-top h3,
+body[data-portal-role] .crew-fit-worker-copy strong,
+body[data-portal-role] .crew-fit-meta strong,
+body[data-portal-role] .crew-fit-rating span,
+body[data-portal-role] .crew-fit-meter-label {
+  color: #ffffff !important;
+}
+
+body[data-portal-role] .crew-match-kicker,
+body[data-portal-role] .crew-fit-place i,
+body[data-portal-role] .crew-fit-pay,
+body[data-portal-role] .crew-fit-meter-label strong {
+  color: #4ade80 !important;
+}
+
+body[data-portal-role] .crew-match-head p,
+body[data-portal-role] #matchResultsSubtitle,
+body[data-portal-role] .crew-match-job,
+body[data-portal-role] .confirm-sheet-top p,
+body[data-portal-role] .crew-fit-place,
+body[data-portal-role] .crew-fit-worker-copy small,
+body[data-portal-role] .crew-fit-each,
+body[data-portal-role] .crew-fit-meta span,
+body[data-portal-role] .crew-fit-rating small,
+body[data-portal-role] #matchOtherAgencies h3,
+body[data-portal-role] .match-section-title {
+  color: rgba(186, 216, 201, 0.78) !important;
+}
+
+body[data-portal-role] .crew-fit-card {
+  background:
+    linear-gradient(155deg, rgba(255, 255, 255, 0.075) 0%, rgba(255, 255, 255, 0.015) 50%, transparent 100%),
+    rgba(13, 25, 20, 0.74) !important;
+  backdrop-filter: blur(22px) saturate(160%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.42) !important;
+}
+
+body[data-portal-role] .crew-fit-card.is-chosen {
+  border-color: rgba(74, 222, 128, 0.55) !important;
+  box-shadow: 0 0 0 1px rgba(74, 222, 128, 0.25), 0 20px 44px rgba(0, 0, 0, 0.48) !important;
+}
+
+body[data-portal-role] .crew-fit-picked,
+body[data-portal-role] .crew-fit-chips span {
+  background: rgba(29, 185, 84, 0.18) !important;
+  border: 1px solid rgba(74, 222, 128, 0.34) !important;
+  color: #86efac !important;
+}
+
+body[data-portal-role] .crew-fit-score {
+  background: conic-gradient(#1ed760 calc(var(--score) * 1%), rgba(255, 255, 255, 0.12) 0) !important;
+}
+
+body[data-portal-role] .crew-fit-score-inner {
+  background: #0c1914 !important;
+}
+
+body[data-portal-role] .crew-fit-score-inner strong,
+body[data-portal-role] .crew-fit-score-inner span {
+  color: #86efac !important;
+}
+
+body[data-portal-role] .crew-fit-meter-track,
+body[data-portal-role] .tp-progress-track {
+  background: rgba(255, 255, 255, 0.1) !important;
+}
+
+body[data-portal-role] .crew-fit-meter-track span,
+body[data-portal-role] .tp-progress-fill,
+body[data-portal-role] .aw-progress-fill {
+  background: linear-gradient(90deg, #1ed760, #2dd4bf) !important;
+}
+
+body[data-portal-role] .crew-fit-workers li {
+  background: rgba(255, 255, 255, 0.05) !important;
+  border: 1px solid rgba(255, 255, 255, 0.09) !important;
+}
+
+body[data-portal-role] .crew-fit-avatar {
+  background: linear-gradient(135deg, #1ed760, #16a34a) !important;
+  color: #03150a !important;
+}
+
+body[data-portal-role] .crew-fit-primary {
+  background: linear-gradient(135deg, #1ed760, #16a34a) !important;
+  color: #03150a !important;
+  font-weight: 800 !important;
+}
+
+body[data-portal-role] .crew-fit-ghost {
+  background: rgba(255, 255, 255, 0.06) !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  color: #e6f5ed !important;
+}
+
+body[data-portal-role] .crew-fit-ghost:hover:not(:disabled) {
+  background: rgba(29, 185, 84, 0.18) !important;
+  border-color: rgba(74, 222, 128, 0.45) !important;
+  color: #86efac !important;
+}
+
+body[data-portal-role] .sheet-close,
+body[data-portal-role] .crew-match-sheet-top > button {
+  background: rgba(255, 255, 255, 0.08) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  color: #e6f5ed !important;
+}
+
+body[data-portal-role] #matchOtherSearch {
+  background: rgba(6, 14, 11, 0.78) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  color: #f4faf7 !important;
+}
+
+/* 5. Agency Assign/Deploy Split Pane & Settlement / Payment Cards */
+body[data-portal-role] .deploy-decision-note {
+  background: rgba(245, 158, 11, 0.15) !important;
+  border: 1px solid rgba(251, 191, 36, 0.34) !important;
+  color: #fde68a !important;
+}
+
+body[data-portal-role] .deploy-selection-counter,
+body[data-portal-role] .match-badge.is-recommendation {
+  background: rgba(29, 185, 84, 0.16) !important;
+  border: 1px solid rgba(74, 222, 128, 0.34) !important;
+  color: #86efac !important;
+}
+
+body[data-portal-role] .deploy-selection-counter.is-over {
+  background: rgba(239, 68, 68, 0.18) !important;
+  border-color: rgba(248, 113, 113, 0.38) !important;
+  color: #fca5a5 !important;
+}
+
+body[data-portal-role] .settle-method,
+body[data-portal-role] .settle-total,
+body[data-portal-role] .settle-instructions,
+body[data-portal-role] .pay-method {
+  background: rgba(255, 255, 255, 0.05) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  color: #eaf7f0 !important;
+}
+
+body[data-portal-role] .settle-method.is-selected,
+body[data-portal-role] .pay-method.is-selected {
+  background: rgba(29, 185, 84, 0.16) !important;
+  border-color: rgba(74, 222, 128, 0.48) !important;
+}
+
+body[data-portal-role] .settle-method-copy strong,
+body[data-portal-role] .pay-method-copy strong,
+body[data-portal-role] .pay-top h2,
+body[data-portal-role] .pay-phone h3,
+body[data-portal-role] .pay-lines strong,
+body[data-portal-role] .settle-total strong,
+body[data-portal-role] .settle-proof-fields label,
+body[data-portal-role] .pay-field label {
+  color: #ffffff !important;
+}
+
+body[data-portal-role] .settle-later,
+body[data-portal-role] .pay-top button,
+body[data-portal-role] .pay-btn-ghost {
+  background: rgba(255, 255, 255, 0.07) !important;
+  border: 1px solid rgba(255, 255, 255, 0.15) !important;
+  color: #eaf7f0 !important;
+}
+
+body[data-portal-role] .settle-go {
+  background: linear-gradient(135deg, #1ed760, #16a34a) !important;
+  color: #03150a !important;
+}
+
+body[data-portal-role] .settle-proof-fields input[type="text"],
+body[data-portal-role] .settle-proof-fields textarea,
+body[data-portal-role] .pay-field input,
+body[data-portal-role] .ph-field {
+  background: rgba(6, 14, 11, 0.78) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  color: #f4faf7 !important;
+}
+
+body[data-portal-role] .tp-empty {
+  background: rgba(255, 255, 255, 0.035) !important;
+  border: 1.5px dashed rgba(255, 255, 255, 0.14) !important;
+  color: rgba(186, 216, 201, 0.8) !important;
+}
+
+/* 6. Job Progress Board, Farm Progress Bars & Worker Progress Sheet */
+body[data-portal-role] .job-progress-board,
+body[data-portal-role] .job-progress-worker {
+  background: rgba(255, 255, 255, 0.045) !important;
+  border: 1px solid rgba(255, 255, 255, 0.11) !important;
+  border-radius: 14px !important;
+  color: #eaf7f0 !important;
+}
+
+body[data-portal-role] .job-progress-board-head h4,
+body[data-portal-role] .farm-progress-copy strong,
+body[data-portal-role] .job-progress-activity strong,
+body[data-portal-role] .job-progress-facts dd,
+body[data-portal-role] .job-progress-worker strong {
+  color: #ffffff !important;
+}
+
+body[data-portal-role] .job-progress-board-head p,
+body[data-portal-role] .job-progress-meta,
+body[data-portal-role] .job-progress-overview-note,
+body[data-portal-role] .farm-progress-copy span,
+body[data-portal-role] .farm-fill-line,
+body[data-portal-role] .job-progress-facts dt,
+body[data-portal-role] .job-progress-worker span:not(.work-pill),
+body[data-portal-role] .job-date-row label,
+body[data-portal-role] .match-crew-note {
+  color: rgba(186, 216, 201, 0.78) !important;
+}
+
+body[data-portal-role] .farm-progress-bar {
+  background: rgba(255, 255, 255, 0.1) !important;
+}
+
+body[data-portal-role] .farm-progress-fill {
+  background: linear-gradient(90deg, #1ed760, #2dd4bf) !important;
+}
+
+body[data-portal-role] .job-activity-list li {
+  color: #dcefe5 !important;
+  border-top-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+body[data-portal-role] .job-activity-list li span {
+  color: rgba(173, 204, 189, 0.68) !important;
+}
+
+body[data-portal-role] .job-date-row input {
+  background: rgba(6, 14, 11, 0.78) !important;
+  border: 1px solid rgba(255, 255, 255, 0.15) !important;
+  color: #f4faf7 !important;
+}
+
+body[data-portal-role] .job-progress-board .btn-outline-sm {
+  background: rgba(255, 255, 255, 0.07) !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  color: #eaf7f0 !important;
+}
+
+body[data-portal-role] .job-progress-board .btn-outline-sm:hover {
+  background: rgba(29, 185, 84, 0.2) !important;
+  border-color: rgba(74, 222, 128, 0.45) !important;
+  color: #86efac !important;
+}
+
+/* 7. Full-Screen Fast-Navigation Attendance Roster (6-Col Grid) & 2-Col Spacious Cards */
+body[data-portal-role] .aw-cmd-bar {
+  position: sticky;
+  top: 76px;
+  z-index: 12;
+  padding: 10px 14px !important;
+  margin-bottom: 12px !important;
+}
+
+body[data-portal-role] .aw-job-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+body[data-portal-role] .aw-job-meta-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  color: rgba(186, 216, 201, 0.78);
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+}
+
+body[data-portal-role] .aw-bulk-present-btn {
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(74, 222, 128, 0.5);
+  background: linear-gradient(135deg, #1ed760, #16a34a);
+  color: #03150a;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  box-shadow: 0 6px 16px rgba(29, 185, 84, 0.28);
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+body[data-portal-role] .aw-bulk-present-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 10px 22px rgba(29, 185, 84, 0.4);
+}
+
+body[data-portal-role] .aw-roster-grid {
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 14px;
+  overflow: hidden;
+  background: rgba(6, 14, 11, 0.52);
+}
+
+body[data-portal-role] .aw-roster-head,
+body[data-portal-role] .aw-roster-row {
+  display: grid;
+  grid-template-columns: minmax(195px, 1.7fr) 232px 152px 152px 148px 66px;
+  gap: 10px;
+  align-items: center;
+  padding: 10px 14px;
+}
+
+body[data-portal-role] .aw-roster-head {
+  background: rgba(255, 255, 255, 0.055);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: rgba(186, 216, 201, 0.72);
+}
+
+body[data-portal-role] .aw-roster-row {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  transition: background 0.14s ease;
+}
+
+body[data-portal-role] .aw-roster-row:last-child {
+  border-bottom: none;
+}
+
+body[data-portal-role] .aw-roster-row:hover {
+  background: rgba(29, 185, 84, 0.075);
+}
+
+body[data-portal-role] .aw-roster-worker {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+body[data-portal-role] .aw-roster-log {
+  display: flex;
+  justify-content: flex-end;
+}
+
+body[data-portal-role] .aw-roster-empty {
+  padding: 20px 16px;
+  text-align: center;
+  color: rgba(186, 216, 201, 0.76);
+  font-size: 13px;
+}
+
+/* Spacious 2-column Glass Cards mode so time inputs never clip */
+body[data-portal-role] .aw-worker-grid {
+  grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)) !important;
+  gap: 14px !important;
+}
+
+@media (max-width: 1120px) {
+  body[data-portal-role] .aw-roster-head {
+    display: none;
+  }
+  body[data-portal-role] .aw-roster-row {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px 12px;
+    padding: 12px 14px;
+  }
+  body[data-portal-role] .aw-roster-worker,
+  body[data-portal-role] .aw-roster-att {
+    grid-column: 1 / -1;
+  }
+  body[data-portal-role] .aw-roster-log {
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 640px) {
+  body[data-portal-role] .aw-roster-row {
+    grid-template-columns: 1fr;
+  }
+  body[data-portal-role] .aw-worker-grid {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+/* Read-Only Auto-Calculated Track Progress Bar */
+body[data-portal-role] .aw-auto-prog {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+  width: 100%;
+}
+
+body[data-portal-role] .aw-auto-prog-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+body[data-portal-role] .aw-auto-prog-state {
+  font-size: 11px;
+  font-weight: 600;
+  color: rgba(186, 216, 201, 0.74);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+body[data-portal-role] .aw-auto-prog.is-confirmed .aw-auto-prog-state {
+  color: #86efac;
+}
+
+body[data-portal-role] .aw-auto-prog.is-shift .aw-auto-prog-state {
+  color: #fde68a;
+}
+
+body[data-portal-role] .aw-auto-prog.is-absent .aw-auto-prog-state {
+  color: #fca5a5;
+}
+
+body[data-portal-role] .aw-auto-prog-note {
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: rgba(29, 185, 84, 0.12);
+  border: 1px solid rgba(74, 222, 128, 0.28);
+  color: #d6ede1;
+  font-size: 12.5px;
+}
+
+body[data-portal-role] .aw-auto-prog-note strong {
+  color: #86efac;
+}

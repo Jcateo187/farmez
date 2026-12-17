@@ -199,6 +199,37 @@
     };
   }
 
+  function inclusiveJobDays(startDate, endDate) {
+    const a = String(startDate || '').slice(0, 10);
+    const b = String(endDate || '').slice(0, 10);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(a) || !/^\d{4}-\d{2}-\d{2}$/.test(b)) return 1;
+    const d1 = new Date(`${a}T12:00:00`);
+    const d2 = new Date(`${b}T12:00:00`);
+    if (Number.isNaN(d1.getTime()) || Number.isNaN(d2.getTime())) return 1;
+    return Math.max(1, Math.round((d2 - d1) / 86400000) + 1);
+  }
+
+  /**
+   * Computes honest Track Progress strictly from confirmed shifts
+   * (days where attendance is not absent AND both Clock In and Clock Out are confirmed).
+   */
+  function computeConfirmedProgress(dailyLog, totalDays) {
+    const daysTotal = Math.max(1, Number(totalDays) || 1);
+    const logs = Array.isArray(dailyLog) ? dailyLog : [];
+    const confirmedDates = new Set();
+    logs.forEach((item) => {
+      if (!item || !item.date) return;
+      const att = normalizeAttendanceMark(item.attendance);
+      if (att === 'absent') return;
+      const hasIn = Boolean(normalizeTimeValue(item.clockIn));
+      const hasOut = Boolean(normalizeTimeValue(item.clockOut));
+      if (hasIn && hasOut) confirmedDates.add(String(item.date));
+    });
+    const confirmedDays = confirmedDates.size;
+    const percent = Math.min(100, Math.round((confirmedDays / daysTotal) * 100));
+    return { confirmedDays, totalDays: daysTotal, percent };
+  }
+
   /**
    * Pure builder for updating a worker's track & dailyLog for a given work day.
    * Compatible with both ClientAssignedWorkersView and Agency workerTracks sync.
@@ -227,26 +258,29 @@
       ? normalizeTimeValue(patch.clockOut)
       : normalizeTimeValue(prevEntry.clockOut || (base.attendanceDate === date ? base.clockOut : ''));
 
-    const prevProgress = clampPercent(base.progress, 0);
-    let nextProgress = prevProgress;
-    if (patch.progress !== undefined && patch.progress !== null && patch.progress !== '') {
-      nextProgress = clampPercent(patch.progress, prevProgress);
-    }
+    const effIn = attendance === 'absent' && patch.clockIn === undefined ? '' : clockIn;
+    const effOut = attendance === 'absent' && patch.clockOut === undefined ? '' : clockOut;
+    const isConfirmedShift = attendance !== 'absent' && Boolean(effIn) && Boolean(effOut);
 
     const note = patch.note !== undefined
       ? String(patch.note || '').trim().slice(0, 300)
       : String(prevEntry.note || '');
 
+    const prevProgress = clampPercent(base.progress, 0);
+    const hasExplicitProgress = patch.progress !== undefined && patch.progress !== null && patch.progress !== '';
+    const totalDays = Math.max(1, Number(patch.totalDays) || 1);
+
     const dayEntry = {
       ...prevEntry,
       date,
       attendance,
-      clockIn: attendance === 'absent' && patch.clockIn === undefined ? '' : clockIn,
-      clockOut: attendance === 'absent' && patch.clockOut === undefined ? '' : clockOut,
-      progress: nextProgress,
+      clockIn: effIn,
+      clockOut: effOut,
+      confirmed: isConfirmedShift,
+      progress: hasExplicitProgress ? clampPercent(patch.progress, prevProgress) : prevProgress,
       dayShare: attendance === 'absent'
         ? 0
-        : (patch.dayShare != null ? clampPercent(patch.dayShare) : (prevEntry.dayShare ?? Math.max(0, nextProgress - prevProgress))),
+        : (patch.dayShare != null ? clampPercent(patch.dayShare) : (isConfirmedShift ? Math.round(100 / totalDays) : 0)),
       note,
       updatedBy: patch.updatedBy || 'client',
       at: new Date().toISOString(),
@@ -255,6 +289,12 @@
     if (prevIdx >= 0) prevLogs[prevIdx] = dayEntry;
     else prevLogs.push(dayEntry);
     prevLogs.sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+
+    const autoStats = computeConfirmedProgress(prevLogs, totalDays);
+    const nextProgress = hasExplicitProgress
+      ? clampPercent(patch.progress, prevProgress)
+      : autoStats.percent;
+    dayEntry.progress = nextProgress;
 
     const latest = prevLogs[0] || dayEntry;
     const updatedTrack = {
@@ -292,7 +332,7 @@
         statusFilter: 'all',        // 'all' | 'active' | 'pending' | 'completed'
         qualificationFilter: 'all', // 'all' | 'approved' | 'signed'
         sortBy: 'date_desc',        // 'date_desc' | 'date_asc' | 'workers' | 'name'
-        viewMode: 'cards',          // 'cards' | 'table'
+        viewMode: 'table',          // 'table' (6-col Roster Grid) | 'cards' (2-col Cards)
         groupByFarm: true,
         selectedAgencyKey: null,
         selectedJobId: 'all',
@@ -699,6 +739,8 @@
     normalizeTimeValue,
     getWorkerLogForDate,
     buildWorkerDayPatch,
+    computeConfirmedProgress,
+    inclusiveJobDays,
   });
 
   return {
@@ -712,5 +754,7 @@
     normalizeTimeValue,
     getWorkerLogForDate,
     buildWorkerDayPatch,
+    computeConfirmedProgress,
+    inclusiveJobDays,
   };
 });

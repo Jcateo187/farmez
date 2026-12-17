@@ -10,7 +10,7 @@
  *   - HTML & Live API / Database calls:
  *       Bypassed (Network-Only — never serve stale HTML, auth, Firestore, or Supabase data)
  */
-const CACHE_VERSION = 'farmez-v20261217t';
+const CACHE_VERSION = 'farmez-v20261217ac';
 const MEDIA_CACHE = `${CACHE_VERSION}-media`;
 const ASSET_CACHE = `${CACHE_VERSION}-assets`;
 

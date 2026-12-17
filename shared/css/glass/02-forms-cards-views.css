@@ -550,3 +550,80 @@ body[data-portal-role] .failed-panel {
   color: #fecaca !important;
   border-radius: 16px !important;
 }
+
+/* 6. Posting / Request Tab Bars, Search Clear Buttons & Count Pills */
+body[data-portal-role] .posting-status-tabs,
+body[data-portal-role] .request-tabs,
+body[data-portal-role] .posting-toolbar {
+  background: rgba(255, 255, 255, 0.055) !important;
+  backdrop-filter: blur(16px) saturate(150%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  border-radius: 999px !important;
+  padding: 5px !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+}
+
+body[data-portal-role] .posting-status-tabs button,
+body[data-portal-role] .request-tabs button {
+  background: transparent !important;
+  border: 1px solid transparent !important;
+  color: rgba(226, 245, 236, 0.78) !important;
+  border-radius: 999px !important;
+  font-weight: 600 !important;
+}
+
+body[data-portal-role] .posting-status-tabs button:hover,
+body[data-portal-role] .request-tabs button:hover {
+  background: rgba(255, 255, 255, 0.08) !important;
+  color: #ffffff !important;
+}
+
+body[data-portal-role] .posting-status-tabs button.active,
+body[data-portal-role] .request-tabs button.active {
+  background: linear-gradient(135deg, #1ed760, #16a34a) !important;
+  border-color: rgba(74, 222, 128, 0.5) !important;
+  color: #03150a !important;
+  font-weight: 700 !important;
+  box-shadow: 0 6px 18px rgba(29, 185, 84, 0.32) !important;
+}
+
+body[data-portal-role] .aw-search-clear,
+body[data-portal-role] .tp-search-clear {
+  background: rgba(255, 255, 255, 0.12) !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  color: #e6f5ed !important;
+}
+
+body[data-portal-role] .aw-search-clear:hover,
+body[data-portal-role] .tp-search-clear:hover {
+  background: rgba(255, 255, 255, 0.22) !important;
+  color: #ffffff !important;
+}
+
+body[data-portal-role] .aw-farm-count,
+body[data-portal-role] .aw-chip-count,
+body[data-portal-role] .posting-status-tabs button span,
+body[data-portal-role] .tab-count {
+  background: rgba(255, 255, 255, 0.12) !important;
+  color: #dff5e8 !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+}
+
+body[data-portal-role] .posting-status-tabs button.active span,
+body[data-portal-role] .aw-chip.is-active .aw-chip-count {
+  background: rgba(3, 21, 10, 0.2) !important;
+  border-color: rgba(3, 21, 10, 0.22) !important;
+  color: #03150a !important;
+}
+
+body[data-portal-role] .modal-content h3,
+body[data-portal-role] .modal-content h4,
+body[data-portal-role] .confirm-row strong {
+  color: #ffffff !important;
+}
+
+body[data-portal-role] .confirm-row {
+  background: rgba(255, 255, 255, 0.045) !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+  color: #d6ede1 !important;
+}

@@ -461,8 +461,13 @@ export async function saveClientWorkerDailyLog(payload) {
         dailyLog: [],
       };
 
+  const totalDays = inclusiveDayCount(
+    flow.deployment?.startDate || flow.startDate,
+    flow.deployment?.endDate || flow.endDate
+  );
+
   const built = VMClass && typeof VMClass.buildWorkerDayPatch === 'function'
-    ? VMClass.buildWorkerDayPatch(existing, { ...payload, updatedBy: 'client' })
+    ? VMClass.buildWorkerDayPatch(existing, { ...payload, totalDays, updatedBy: 'client' })
     : { track: { ...existing, ...payload }, dayEntry: payload };
 
   if (idx >= 0) existingTracks[idx] = built.track;
@@ -494,7 +499,7 @@ export async function saveClientWorkerDailyLog(payload) {
     if (built.dayEntry.attendance) summaryParts.push(built.dayEntry.attendance.toUpperCase());
     if (built.dayEntry.clockIn) summaryParts.push(`In ${formatClock(built.dayEntry.clockIn) || built.dayEntry.clockIn}`);
     if (built.dayEntry.clockOut) summaryParts.push(`Out ${formatClock(built.dayEntry.clockOut) || built.dayEntry.clockOut}`);
-    if (payload.progress !== undefined) summaryParts.push(`${built.track.progress}%`);
+    if (built.dayEntry.confirmed) summaryParts.push(`Track Progress ${built.track.progress}%`);
     Swal.fire({
       toast: true,
       position: 'top-end',
@@ -586,8 +591,10 @@ export function openClientWorkerDailyLogModal({ flowId, workerId, date }) {
           <input type="time" id="awLogModalOut" value="${escapeHtml(initial.clockOut || '')}">
         </div>
         <div class="aw-daylog-field is-full">
-          <label for="awLogModalProgress">Work Progress (%) — <strong id="awLogModalPctLabel">${Number(initial.progress) || 0}%</strong></label>
-          <input type="range" id="awLogModalProgress" min="0" max="100" step="5" value="${Number(initial.progress) || 0}" style="padding:0;accent-color:#1f7b3e;">
+          <label>Track Progress (Auto-calculated from confirmed Clock In &amp; Clock Out)</label>
+          <div class="aw-auto-prog-note" id="awLogModalAutoProg">
+            <strong>${Number(worker.progress) || 0}%</strong> · Updates automatically once both Clock In and Clock Out are confirmed.
+          </div>
         </div>
         <div class="aw-daylog-field is-full">
           <label for="awLogModalNote">Daily Work Note (optional)</label>
@@ -616,15 +623,10 @@ export function openClientWorkerDailyLogModal({ flowId, workerId, date }) {
         if (attEl) attEl.value = rec.attendance || '';
         if (inEl) inEl.value = rec.clockIn || '';
         if (outEl) outEl.value = rec.clockOut || '';
-        if (progEl) progEl.value = String(Number(rec.progress) || 0);
-        if (pctLabel) pctLabel.textContent = `${Number(rec.progress) || 0}%`;
         if (noteEl) noteEl.value = rec.note || '';
       };
 
       dateEl?.addEventListener('change', () => populateForDate(dateEl.value));
-      progEl?.addEventListener('input', () => {
-        if (pctLabel) pctLabel.textContent = `${progEl.value}%`;
-      });
       document.querySelectorAll('[data-pick-log-date]').forEach((btn) => {
         btn.addEventListener('click', () => {
           const picked = btn.getAttribute('data-pick-log-date');
@@ -639,13 +641,12 @@ export function openClientWorkerDailyLogModal({ flowId, workerId, date }) {
       const attendance = document.getElementById('awLogModalAttendance')?.value || '';
       const clockIn = document.getElementById('awLogModalIn')?.value || '';
       const clockOut = document.getElementById('awLogModalOut')?.value || '';
-      const progress = Number(document.getElementById('awLogModalProgress')?.value || 0);
       const note = document.getElementById('awLogModalNote')?.value?.trim() || '';
       if (clockIn && clockOut && clockOut < clockIn) {
         Swal.showValidationMessage('Clock Out time must be after Clock In time.');
         return false;
       }
-      return { flowId, workerId: worker.id, workerName: worker.name, date: d, attendance, clockIn, clockOut, progress, note };
+      return { flowId, workerId: worker.id, workerName: worker.name, date: d, attendance, clockIn, clockOut, note };
     },
   }).then((res) => {
     if (!res.isConfirmed || !res.value) return;

@@ -94,6 +94,43 @@
     };
   }
 
+  function autoProgressFor(vm, worker, entry, dayLog) {
+    const start = entry?.flow?.deployment?.startDate || entry?.flow?.startDate || entry?.job?.startDate || '';
+    const end = entry?.flow?.deployment?.endDate || entry?.flow?.endDate || entry?.job?.endDate || '';
+    const daysFn = vm && vm.constructor && vm.constructor.inclusiveJobDays;
+    const progFn = vm && vm.constructor && vm.constructor.computeConfirmedProgress;
+    const totalDays = typeof daysFn === 'function' ? daysFn(start, end) : 1;
+    const stats = typeof progFn === 'function'
+      ? progFn(worker?.dailyLog, totalDays)
+      : { confirmedDays: 0, totalDays, percent: Number(worker?.progress) || 0 };
+    const hasIn = Boolean(dayLog?.clockIn);
+    const hasOut = Boolean(dayLog?.clockOut);
+    let stateClass = 'is-pending';
+    let stateText = `${stats.confirmedDays}/${stats.totalDays}d confirmed`;
+    if (dayLog?.attendance === 'absent') {
+      stateClass = 'is-absent';
+      stateText = `Absent · ${stats.confirmedDays}/${stats.totalDays}d`;
+    } else if (hasIn && hasOut) {
+      stateClass = 'is-confirmed';
+      stateText = `Confirmed · ${stats.confirmedDays}/${stats.totalDays}d`;
+    } else if (hasIn) {
+      stateClass = 'is-shift';
+      stateText = 'On shift · set Out';
+    }
+    return { ...stats, stateClass, stateText };
+  }
+
+  function autoProgressHtml(vm, worker, entry, dayLog) {
+    const p = autoProgressFor(vm, worker, entry, dayLog);
+    return `<div class="aw-auto-prog ${p.stateClass}" title="Auto-calculated from confirmed Clock In & Clock Out (${p.confirmedDays} of ${p.totalDays} scheduled days)">
+      <div class="aw-auto-prog-top">
+        <span class="aw-auto-prog-state">${esc(p.stateText)}</span>
+        <strong class="aw-progress-pct">${p.percent}%</strong>
+      </div>
+      <div class="aw-progress-track"><div class="aw-progress-fill" style="width:${p.percent}%"></div></div>
+    </div>`;
+  }
+
   class ClientAssignedWorkersView {
     constructor(viewModel, options = {}) {
       this.vm = viewModel;
@@ -107,7 +144,8 @@
       this.onOpenWorkerDailyLog = options.onOpenWorkerDailyLog || null;
       this._unsubs = [];
       this._bound = false;
-      this._lastRenderedHash = '';
+      this._lastStageHtml = '';
+      this._lastListHtml = '';
     }
 
     mount() {
@@ -293,6 +331,38 @@
           return;
         }
 
+        // Quick 1-click "Mark All Present" for the selected workday
+        const markAllBtn = e.target.closest('[data-aw-mark-all-present]');
+        if (markAllBtn && typeof this.onSaveWorkerDailyLog === 'function') {
+          const date = this.vm.get('selectedWorkDate');
+          const stamp = nowLocalTimeHHMM();
+          const selectedAgency = this.vm.getSelectedAgency();
+          const activeJobId = this.vm.get('selectedJobId') || 'all';
+          const jobs = selectedAgency
+            ? (activeJobId === 'all'
+              ? selectedAgency.jobs
+              : selectedAgency.jobs.filter((j) => j.jobId === activeJobId))
+            : [];
+          jobs.forEach((entry) => {
+            const flowId = entry.flow?.id || '';
+            const list = entry.filteredWorkers || entry.workers || [];
+            list.forEach((worker) => {
+              const cur = workerLogFor(this.vm, worker, date);
+              if (cur.attendance === 'present') return;
+              const patch = {
+                flowId,
+                workerId: worker.id || '',
+                workerName: worker.name || '',
+                date,
+                attendance: 'present',
+              };
+              if (!cur.clockIn) patch.clockIn = stamp;
+              this.onSaveWorkerDailyLog(patch);
+            });
+          });
+          return;
+        }
+
         // Quick 1-click Attendance (Present / Late / Absent)
         const attBtn = e.target.closest('[data-aw-mark-att]');
         if (attBtn && typeof this.onSaveWorkerDailyLog === 'function') {
@@ -396,15 +466,8 @@
       const flowId = entry.flow?.id || '';
       const dayLog = workerLogFor(this.vm, worker, workDate);
       const logCount = Array.isArray(worker.dailyLog) ? worker.dailyLog.length : 0;
-      const skillsOtherBtn = worker.otherSkills && worker.otherSkills.length
-        ? `<button type="button" class="btn-outline-sm btn-icon" data-action="worker-skills" data-name="${esc(worker.name)}" data-skills="${encodeURIComponent(worker.otherSkills.join('|'))}" title="View more skills" aria-label="Other skills"><i class="fas fa-ellipsis-h" aria-hidden="true"></i></button>`
-        : '';
-      const note = String(dayLog.note || worker.note || worker.reason || '').trim();
-      const noteHtml = note && !/^\d+\s*%/.test(note)
-        ? `<div class="aw-worker-row"><i class="fas fa-sticky-note"></i><span class="work-note">${esc(note)}</span></div>`
-        : '';
-      const dateText = (worker.fromDateLabel || '—') + ' to ' + (worker.dueDateLabel || '—');
       const curProgress = Number(dayLog.progress != null ? dayLog.progress : worker.progress) || 0;
+      const primarySkill = String(worker.skills || '').split(',')[0].trim();
 
       return `<article class="aw-worker-card">
         <div class="aw-worker-top">
@@ -412,41 +475,17 @@
           <div class="aw-worker-idblock">
             <div class="aw-worker-name" title="${esc(worker.name)}">${esc(worker.name)}</div>
             <div class="aw-worker-sub">
-              <span><i class="fas fa-id-badge"></i> ${esc(worker.id || '—')}</span>
-              ${worker.gender ? `<span><i class="fas fa-venus-mars"></i> ${esc(worker.gender)}</span>` : ''}
-              <span><i class="fas fa-phone-alt"></i> ${esc(worker.contactLabel || '—')}</span>
+              <span>${esc(worker.id || '—')}</span>
+              <span>· ${esc(worker.farmLabel || 'Assigned Farm')}</span>
+              ${primarySkill ? `<span>· ${esc(primarySkill)}</span>` : ''}
             </div>
           </div>
-        </div>
-        <div class="aw-worker-details">
-          <div class="aw-worker-row">
-            <i class="fas fa-tools"></i>
-            <span style="flex:1;min-width:0;">${esc(worker.skills || '—')}</span>
-            ${skillsOtherBtn}
-          </div>
-          <div class="aw-worker-row">
-            <i class="fas fa-tractor"></i>
-            <span><strong>${esc(worker.farmLabel || 'Assigned Farm')}</strong></span>
-          </div>
-          <div class="aw-worker-row">
-            <i class="fas fa-map-marker-alt"></i>
-            <span>${worker.placeCellHtml || esc(worker.location || '—')}</span>
-          </div>
-          <div class="aw-worker-row">
-            <i class="fas fa-calendar-alt"></i>
-            <span>${esc(dateText)}</span>
-          </div>
-          ${noteHtml}
+          <button type="button" class="aw-log-btn" data-aw-open-log="1" data-flow-id="${esc(flowId)}" data-worker-id="${esc(worker.id)}" title="Open daily log & worker details">
+            <i class="fas fa-history"></i>${logCount ? ` ${logCount}d` : ''}
+          </button>
         </div>
 
-        <!-- Client Daily Attendance, Clock In/Out & Work Progress Controls -->
         <div class="aw-daily-panel">
-          <div class="aw-daily-panel-head">
-            <span><i class="fas fa-clipboard-check"></i> ${esc(formatReadableDate(workDate))}</span>
-            <button type="button" class="aw-log-btn" data-aw-open-log="1" data-flow-id="${esc(flowId)}" data-worker-id="${esc(worker.id)}" title="Open day-by-day attendance &amp; work progress log">
-              <i class="fas fa-history"></i> Daily Log${logCount ? ` (${logCount}d)` : ''}
-            </button>
-          </div>
           <div class="aw-att-group" role="group" aria-label="Attendance for ${esc(worker.name)} on ${esc(workDate)}">
             <button type="button" class="aw-att-btn is-present ${dayLog.attendance === 'present' ? 'is-active' : ''}" data-aw-mark-att="present" data-flow-id="${esc(flowId)}" data-worker-id="${esc(worker.id)}" data-worker-name="${esc(worker.name)}">
               <i class="fas fa-check-circle"></i> Present
@@ -460,93 +499,86 @@
           </div>
           <div class="aw-time-grid">
             <div class="aw-time-field">
-              <label><span><i class="fas fa-sign-in-alt"></i> Clock In</span></label>
+              <label><span><i class="fas fa-sign-in-alt"></i> In</span></label>
               <div class="aw-time-control">
                 <input type="time" class="aw-time-input" data-aw-time-field="clockIn" data-flow-id="${esc(flowId)}" data-worker-id="${esc(worker.id)}" data-worker-name="${esc(worker.name)}" value="${esc(dayLog.clockIn)}" aria-label="Clock in time for ${esc(worker.name)}">
-                <button type="button" class="aw-now-btn" data-aw-stamp-now="clockIn" data-flow-id="${esc(flowId)}" data-worker-id="${esc(worker.id)}" data-worker-name="${esc(worker.name)}" title="Set Clock In to current time">Now</button>
+                <button type="button" class="aw-now-btn" data-aw-stamp-now="clockIn" data-flow-id="${esc(flowId)}" data-worker-id="${esc(worker.id)}" data-worker-name="${esc(worker.name)}" title="Set Clock In to now">Now</button>
               </div>
             </div>
             <div class="aw-time-field">
-              <label><span><i class="fas fa-sign-out-alt"></i> Clock Out</span></label>
+              <label><span><i class="fas fa-sign-out-alt"></i> Out</span></label>
               <div class="aw-time-control">
                 <input type="time" class="aw-time-input" data-aw-time-field="clockOut" data-flow-id="${esc(flowId)}" data-worker-id="${esc(worker.id)}" data-worker-name="${esc(worker.name)}" value="${esc(dayLog.clockOut)}" aria-label="Clock out time for ${esc(worker.name)}">
-                <button type="button" class="aw-now-btn" data-aw-stamp-now="clockOut" data-flow-id="${esc(flowId)}" data-worker-id="${esc(worker.id)}" data-worker-name="${esc(worker.name)}" title="Set Clock Out to current time">Now</button>
+                <button type="button" class="aw-now-btn" data-aw-stamp-now="clockOut" data-flow-id="${esc(flowId)}" data-worker-id="${esc(worker.id)}" data-worker-name="${esc(worker.name)}" title="Set Clock Out to now">Now</button>
               </div>
             </div>
           </div>
-          <div class="aw-progress-editor" title="Set work progress percentage">
-            <span style="font-size:11px;font-weight:700;color:#547561;"><i class="fas fa-chart-line"></i> Progress</span>
-            <input type="range" class="aw-progress-slider" min="0" max="100" step="5" value="${curProgress}" data-aw-progress-input="1" data-flow-id="${esc(flowId)}" data-worker-id="${esc(worker.id)}" data-worker-name="${esc(worker.name)}" aria-label="Work progress percent for ${esc(worker.name)}">
-            <span class="aw-progress-pct">${curProgress}%</span>
-          </div>
-        </div>
-
-        <div class="aw-worker-foot">
-          <span>${worker.workPillHtml || ''}</span>
-          <span>${dayLog.attendance ? `<span class="work-pill attend-${esc(dayLog.attendance)}">${esc(dayLog.attendance.charAt(0).toUpperCase() + dayLog.attendance.slice(1))}</span>` : '<span class="work-note">Not marked</span>'}</span>
+          ${autoProgressHtml(this.vm, worker, entry, dayLog)}
         </div>
       </article>`;
     }
 
     _renderWorkersTable(workers, entry, workDate) {
       const flowId = entry.flow?.id || '';
-      const rows = workers.length
-        ? workers.map((worker) => {
-            const dayLog = workerLogFor(this.vm, worker, workDate);
-            const curProgress = Number(dayLog.progress != null ? dayLog.progress : worker.progress) || 0;
-            const logCount = Array.isArray(worker.dailyLog) ? worker.dailyLog.length : 0;
-            const note = String(dayLog.note || worker.note || worker.reason || '').trim();
-            const noteHtml = note && !/^\d+\s*%/.test(note) ? `<p class="work-note">${esc(note)}</p>` : '';
-            const skillsOtherBtn = worker.otherSkills && worker.otherSkills.length
-              ? `<button type="button" class="btn-outline-sm btn-icon" data-action="worker-skills" data-name="${esc(worker.name)}" data-skills="${encodeURIComponent(worker.otherSkills.join('|'))}" title="Other skills" aria-label="Other skills"><i class="fas fa-ellipsis-h" aria-hidden="true"></i></button>`
-              : '';
-            return `<tr>
-              <td><strong>${esc(worker.name)}</strong>${worker.gender ? `<br><small style="color:#658470;">${esc(worker.gender)}</small>` : ''}</td>
-              <td>${esc(worker.contactLabel || '—')}</td>
-              <td>${esc(worker.id || '—')}</td>
-              <td class="crew-skills"><span class="crew-skill-line">${esc(worker.skills || '—')}</span>${skillsOtherBtn}</td>
-              <td>${esc(worker.farmLabel || '—')}</td>
-              <td>${worker.placeCellHtml || esc(worker.location || '—')}</td>
-              <td>
-                <div style="display:flex;align-items:center;gap:6px;min-width:110px;">
-                  <input type="range" class="aw-progress-slider" min="0" max="100" step="5" value="${curProgress}" data-aw-progress-input="1" data-flow-id="${esc(flowId)}" data-worker-id="${esc(worker.id)}" data-worker-name="${esc(worker.name)}">
-                  <span class="aw-progress-pct">${curProgress}%</span>
-                </div>
-              </td>
-              <td><input type="time" class="aw-tbl-time" data-aw-time-field="clockIn" data-flow-id="${esc(flowId)}" data-worker-id="${esc(worker.id)}" data-worker-name="${esc(worker.name)}" value="${esc(dayLog.clockIn)}"></td>
-              <td><input type="time" class="aw-tbl-time" data-aw-time-field="clockOut" data-flow-id="${esc(flowId)}" data-worker-id="${esc(worker.id)}" data-worker-name="${esc(worker.name)}" value="${esc(dayLog.clockOut)}"></td>
-              <td>${worker.workPillHtml || ''}</td>
-              <td>
-                <div class="aw-tbl-att">
-                  <button type="button" class="aw-att-btn is-present ${dayLog.attendance === 'present' ? 'is-active' : ''}" data-aw-mark-att="present" data-flow-id="${esc(flowId)}" data-worker-id="${esc(worker.id)}" data-worker-name="${esc(worker.name)}" title="Mark Present">P</button>
-                  <button type="button" class="aw-att-btn is-late ${dayLog.attendance === 'late' ? 'is-active' : ''}" data-aw-mark-att="late" data-flow-id="${esc(flowId)}" data-worker-id="${esc(worker.id)}" data-worker-name="${esc(worker.name)}" title="Mark Late">L</button>
-                  <button type="button" class="aw-att-btn is-absent ${dayLog.attendance === 'absent' ? 'is-active' : ''}" data-aw-mark-att="absent" data-flow-id="${esc(flowId)}" data-worker-id="${esc(worker.id)}" data-worker-name="${esc(worker.name)}" title="Mark Absent">A</button>
-                </div>
-                ${noteHtml}
-              </td>
-              <td>
-                <button type="button" class="aw-log-btn" data-aw-open-log="1" data-flow-id="${esc(flowId)}" data-worker-id="${esc(worker.id)}">
-                  <i class="fas fa-history"></i> Log${logCount ? ` (${logCount})` : ''}
-                </button>
-              </td>
-            </tr>`;
-          }).join('')
-        : `<tr><td colspan="12">${entry.contractSigned
-            ? `Contract signed on file — awaiting worker deployment from ${esc(entry.agencyName || 'the agency')}.`
-            : `Approved by ${esc(entry.agencyName || 'the agency')} — complete walk-in contract signing and upload the signed contract to unlock worker deployment.`
-          }</td></tr>`;
+      if (!workers.length) {
+        return `<div class="aw-roster-empty">${entry.contractSigned
+          ? `Contract signed — awaiting crew deployment from ${esc(entry.agencyName || 'the agency')}.`
+          : `Approved by ${esc(entry.agencyName || 'the agency')} — upload signed contract to unlock crew deployment.`
+        }</div>`;
+      }
 
-      return `<div class="jobs-table-wrap">
-        <table class="jobs-table crew-table">
-          <thead>
-            <tr>
-              <th>Worker</th><th>Contact</th><th>ID</th><th>Skills</th><th>Farm</th><th>Location</th>
-              <th>Progress</th><th>Clock in</th><th>Clock out</th>
-              <th>Work status</th><th>Attendance (${esc(workDate)})</th><th>Daily Log</th>
-            </tr>
-          </thead>
-          <tbody>${rows}</tbody>
-        </table>
+      const rows = workers.map((worker) => {
+        const dayLog = workerLogFor(this.vm, worker, workDate);
+        const curProgress = Number(dayLog.progress != null ? dayLog.progress : worker.progress) || 0;
+        const logCount = Array.isArray(worker.dailyLog) ? worker.dailyLog.length : 0;
+        return `<div class="aw-roster-row" role="row">
+          <div class="aw-roster-worker" role="cell">
+            <div class="aw-worker-avatar">${esc(initials(worker.name))}</div>
+            <div class="aw-worker-idblock">
+              <div class="aw-worker-name" title="${esc(worker.name)}">${esc(worker.name)}</div>
+              <div class="aw-worker-sub">${esc(worker.id || '—')} · ${esc(worker.farmLabel || 'Assigned Farm')}</div>
+            </div>
+          </div>
+          <div class="aw-roster-att" role="cell">
+            <div class="aw-att-group" role="group" aria-label="Attendance for ${esc(worker.name)}">
+              <button type="button" class="aw-att-btn is-present ${dayLog.attendance === 'present' ? 'is-active' : ''}" data-aw-mark-att="present" data-flow-id="${esc(flowId)}" data-worker-id="${esc(worker.id)}" data-worker-name="${esc(worker.name)}">Present</button>
+              <button type="button" class="aw-att-btn is-late ${dayLog.attendance === 'late' ? 'is-active' : ''}" data-aw-mark-att="late" data-flow-id="${esc(flowId)}" data-worker-id="${esc(worker.id)}" data-worker-name="${esc(worker.name)}">Late</button>
+              <button type="button" class="aw-att-btn is-absent ${dayLog.attendance === 'absent' ? 'is-active' : ''}" data-aw-mark-att="absent" data-flow-id="${esc(flowId)}" data-worker-id="${esc(worker.id)}" data-worker-name="${esc(worker.name)}">Absent</button>
+            </div>
+          </div>
+          <div class="aw-roster-time" role="cell">
+            <div class="aw-time-control">
+              <input type="time" class="aw-time-input" data-aw-time-field="clockIn" data-flow-id="${esc(flowId)}" data-worker-id="${esc(worker.id)}" data-worker-name="${esc(worker.name)}" value="${esc(dayLog.clockIn)}" aria-label="Clock in for ${esc(worker.name)}">
+              <button type="button" class="aw-now-btn" data-aw-stamp-now="clockIn" data-flow-id="${esc(flowId)}" data-worker-id="${esc(worker.id)}" data-worker-name="${esc(worker.name)}" title="Stamp current time">Now</button>
+            </div>
+          </div>
+          <div class="aw-roster-time" role="cell">
+            <div class="aw-time-control">
+              <input type="time" class="aw-time-input" data-aw-time-field="clockOut" data-flow-id="${esc(flowId)}" data-worker-id="${esc(worker.id)}" data-worker-name="${esc(worker.name)}" value="${esc(dayLog.clockOut)}" aria-label="Clock out for ${esc(worker.name)}">
+              <button type="button" class="aw-now-btn" data-aw-stamp-now="clockOut" data-flow-id="${esc(flowId)}" data-worker-id="${esc(worker.id)}" data-worker-name="${esc(worker.name)}" title="Stamp current time">Now</button>
+            </div>
+          </div>
+          <div class="aw-roster-prog" role="cell">
+            ${autoProgressHtml(this.vm, worker, entry, dayLog)}
+          </div>
+          <div class="aw-roster-log" role="cell">
+            <button type="button" class="aw-log-btn" data-aw-open-log="1" data-flow-id="${esc(flowId)}" data-worker-id="${esc(worker.id)}" title="Daily log & worker info">
+              <i class="fas fa-history"></i>${logCount ? ` ${logCount}d` : ''}
+            </button>
+          </div>
+        </div>`;
+      }).join('');
+
+      return `<div class="aw-roster-grid" role="table" aria-label="Daily attendance roster for ${esc(workDate)}">
+        <div class="aw-roster-head" role="row">
+          <span role="columnheader">Worker</span>
+          <span role="columnheader">Attendance</span>
+          <span role="columnheader">Clock In</span>
+          <span role="columnheader">Clock Out</span>
+          <span role="columnheader">Track Progress</span>
+          <span role="columnheader" style="text-align:right;">Log</span>
+        </div>
+        ${rows}
       </div>`;
     }
 
@@ -580,7 +612,10 @@
       if (!selectedAgency) {
         if (mainScreen) mainScreen.hidden = false;
         stage.hidden = true;
-        stage.innerHTML = '';
+        if (this._lastStageHtml) {
+          stage.innerHTML = '';
+          this._lastStageHtml = '';
+        }
         return;
       }
 
@@ -615,38 +650,37 @@
 
       const focusedJob = activeJobId !== 'all' && jobsToRender.length === 1 ? jobsToRender[0] : null;
       const topNavBarHtml = `
-        <div class="aw-screen-topbar">
+        <div class="aw-screen-topbar aw-cmd-bar">
           <div class="aw-screen-topbar-left">
             <button type="button" class="aw-back-screen-btn" data-aw-close-agency="1">
-              <i class="fas fa-arrow-left"></i> Back to Approved &amp; Signed Jobs
+              <i class="fas fa-arrow-left"></i> Jobs
             </button>
             <span class="aw-screen-crumb">
-              Assigned Workers <i class="fas fa-chevron-right"></i> <strong>${esc(selectedAgency.agencyName)}</strong>${focusedJob ? ` <i class="fas fa-chevron-right"></i> <strong>${esc(focusedJob.jobTitle)}</strong>` : ''}
+              <strong>${esc(selectedAgency.agencyName)}</strong>${focusedJob ? ` <i class="fas fa-chevron-right"></i> <strong>${esc(focusedJob.jobTitle)}</strong>` : ''}
             </span>
           </div>
           <div class="aw-screen-topbar-controls">
-            <div class="aw-icon-group" role="group" aria-label="Worker display mode">
-              <button type="button" class="aw-icon-btn ${state.viewMode === 'cards' ? 'is-active' : ''}" data-aw-view="cards" title="Worker cards view">
-                <i class="fas fa-th-large"></i> Cards
+            <div class="aw-icon-group" role="group" aria-label="Attendance display mode">
+              <button type="button" class="aw-icon-btn ${state.viewMode === 'table' ? 'is-active' : ''}" data-aw-view="table" title="Compact 6-column roster">
+                <i class="fas fa-list"></i> Roster
               </button>
-              <button type="button" class="aw-icon-btn ${state.viewMode === 'table' ? 'is-active' : ''}" data-aw-view="table" title="Worker table view">
-                <i class="fas fa-table"></i> Table
+              <button type="button" class="aw-icon-btn ${state.viewMode === 'cards' ? 'is-active' : ''}" data-aw-view="cards" title="2-column cards">
+                <i class="fas fa-th-large"></i> Cards
               </button>
             </div>
             <button type="button" class="aw-standalone-btn ${state.groupByFarm ? 'is-active' : ''}" data-aw-group-farm="1" aria-pressed="${state.groupByFarm ? 'true' : 'false'}">
               <i class="fas fa-tractor"></i> By Farm
             </button>
-            <button type="button" class="aw-standalone-btn" data-aw-toggle-date-sort="1" title="Switch job date order between Newest to Oldest and Oldest to Newest">
-              <i class="fas ${isOldestFirst ? 'fa-sort-amount-up-alt' : 'fa-sort-amount-down'}"></i> ${isOldestFirst ? 'Old → New' : 'New → Old'}
-            </button>
+            ${selectedAgency.agencyId ? `<button type="button" class="aw-standalone-btn" data-aw-message-agency="${esc(selectedAgency.agencyId)}" data-aw-job-id="${esc(firstJobId)}" title="Message agency"><i class="fas fa-comments"></i></button>` : ''}
+            <button type="button" class="aw-standalone-btn" data-aw-open-contracts="1" title="Open contracts"><i class="fas fa-file-contract"></i></button>
           </div>
         </div>
       `;
 
+      const hasAnyWorkers = selectedAgency.totalWorkers > 0;
       const workdayBarHtml = `
-        <div class="aw-workday-bar" aria-label="Daily attendance and clock-in date">
+        <div class="aw-workday-bar" aria-label="Daily attendance date and summary">
           <div class="aw-workday-picker">
-            <span class="aw-workday-label"><i class="fas fa-calendar-day"></i> Daily Work Log:</span>
             <button type="button" class="aw-date-nav-btn" data-aw-date-prev="1" title="Previous day" aria-label="Previous day"><i class="fas fa-chevron-left"></i></button>
             <input type="date" id="awWorkDateInput" class="aw-date-input" value="${esc(workDate)}" aria-label="Select work date">
             <button type="button" class="aw-date-nav-btn" data-aw-date-next="1" title="Next day" aria-label="Next day"><i class="fas fa-chevron-right"></i></button>
@@ -656,7 +690,8 @@
             <span class="aw-day-pill is-present"><i class="fas fa-check-circle"></i> ${daySummary.present} Present</span>
             <span class="aw-day-pill is-late"><i class="fas fa-clock"></i> ${daySummary.late} Late</span>
             <span class="aw-day-pill is-absent"><i class="fas fa-times-circle"></i> ${daySummary.absent} Absent</span>
-            ${daySummary.unmarked ? `<span class="aw-day-pill is-unmarked"><i class="fas fa-minus-circle"></i> ${daySummary.unmarked} Unmarked</span>` : ''}
+            ${daySummary.unmarked ? `<span class="aw-day-pill is-unmarked">${daySummary.unmarked} Unmarked</span>` : ''}
+            ${hasAnyWorkers ? `<button type="button" class="aw-bulk-present-btn" data-aw-mark-all-present="1" title="Mark all listed workers Present for this day"><i class="fas fa-check-double"></i> Mark All Present</button>` : ''}
           </div>
         </div>
       `;
@@ -668,81 +703,51 @@
         const workersSectionHtml = state.groupByFarm
           ? farms.map((farm) => {
               const quotaText = farm.workersNeeded > 0
-                ? `${farm.workers.length} / ${farm.workersNeeded} worker${farm.workersNeeded === 1 ? '' : 's'}`
-                : `${farm.workers.length} worker${farm.workers.length === 1 ? '' : 's'}`;
+                ? `${farm.workers.length}/${farm.workersNeeded}`
+                : `${farm.workers.length}`;
               return `<div class="aw-farm-section">
                 <div class="aw-farm-head">
-                  <div>
-                    <div class="aw-farm-title"><i class="fas fa-tractor"></i> ${esc(farm.name)}</div>
-                    ${farm.location ? `<div class="aw-farm-loc"><i class="fas fa-map-marker-alt"></i> ${esc(farm.location)}</div>` : ''}
-                  </div>
+                  <div class="aw-farm-title"><i class="fas fa-tractor"></i> ${esc(farm.name)}</div>
                   <span class="aw-farm-count"><i class="fas fa-users"></i> ${esc(quotaText)}</span>
                 </div>
                 ${this._renderWorkersBody(farm.workers, entry, state.viewMode, workDate)}
               </div>`;
             }).join('')
           : `<div class="aw-farm-section">
-              <div class="aw-farm-head">
-                <div class="aw-farm-title"><i class="fas fa-users"></i> Assigned Workers</div>
-                <span class="aw-farm-count"><i class="fas fa-user-check"></i> ${allWorkers.length} worker${allWorkers.length === 1 ? '' : 's'}</span>
-              </div>
               ${this._renderWorkersBody(allWorkers, entry, state.viewMode, workDate)}
             </div>`;
 
         return `<section class="aw-job-block">
           <div class="aw-job-block-head">
-            <div class="aw-job-title-wrap">
-              <div class="aw-job-title-line">
-                <h3><i class="fas fa-briefcase" style="color:#1f7b3e;"></i> ${esc(entry.jobTitle)}</h3>
-                ${qualificationBadgeHtml(entry)}
-                <span class="aw-job-status-pill ${statusPillClass(entry.statusBucket)}">${esc(entry.statusLabel || statusShortText(entry.statusBucket, entry))}</span>
-              </div>
-              <div class="aw-job-meta-row">
-                ${entry.sortDate ? `<span><i class="fas fa-calendar-plus"></i> ${esc(formatListDate(entry.sortDate))}</span>` : ''}
-                ${entry.scheduleLabel ? `<span><i class="fas fa-calendar-alt"></i> ${esc(entry.scheduleLabel)}</span>` : ''}
-                ${entry.clockInLabel && entry.clockInLabel !== '—' ? `<span><i class="fas fa-clock"></i> Shift ${esc(entry.clockInLabel)} – ${esc(entry.clockOutLabel || '—')}</span>` : ''}
-                <span><i class="fas fa-tractor"></i> ${farms.length} farm${farms.length === 1 ? '' : 's'}</span>
-                <span><i class="fas fa-users"></i> ${allWorkers.length} worker${allWorkers.length === 1 ? '' : 's'}</span>
-              </div>
+            <div class="aw-job-title-line">
+              <h3><i class="fas fa-briefcase"></i> ${esc(entry.jobTitle)}</h3>
+              ${qualificationBadgeHtml(entry)}
+              <span class="aw-job-status-pill ${statusPillClass(entry.statusBucket)}">${esc(entry.statusLabel || statusShortText(entry.statusBucket, entry))}</span>
+              ${entry.scheduleLabel ? `<span class="aw-job-meta-chip"><i class="fas fa-calendar-alt"></i> ${esc(entry.scheduleLabel)}</span>` : ''}
             </div>
-            ${entry.payButtonHtml ? `<div>${entry.payButtonHtml}</div>` : ''}
+            <div class="aw-job-head-actions">
+              ${entry.jobId ? `<button type="button" class="aw-standalone-btn" data-action="job-progress" data-job-id="${esc(entry.jobId)}"><i class="fas fa-chart-bar"></i> Progress</button>` : ''}
+              ${entry.payButtonHtml || ''}
+            </div>
           </div>
-          ${entry.progressBoardHtml ? `<div style="margin-bottom:12px;">${entry.progressBoardHtml}</div>` : ''}
           ${workersSectionHtml}
         </section>`;
       }).join('');
 
-      stage.hidden = false;
-      stage.innerHTML = `
+      const nextStageHtml = `
         ${topNavBarHtml}
         <div class="aw-detail-stage">
-          <div class="aw-detail-hero">
-            <div class="aw-detail-hero-left">
-              <div class="aw-agency-avatar">${esc(initials(selectedAgency.agencyName))}</div>
-              <div>
-                <div class="aw-detail-breadcrumb">
-                  <i class="fas fa-building"></i> Partner Agency
-                  <i class="fas fa-chevron-right" style="font-size:9px;"></i> Jobs &amp; Farm Workers
-                </div>
-                <h2>${esc(selectedAgency.agencyName)}</h2>
-                <div class="aw-detail-substats">
-                  <span><i class="fas fa-briefcase"></i> ${selectedAgency.jobCount} job${selectedAgency.jobCount === 1 ? '' : 's'}</span>
-                  <span><i class="fas fa-users"></i> ${selectedAgency.totalWorkers} worker${selectedAgency.totalWorkers === 1 ? '' : 's'}</span>
-                  <span><i class="fas fa-tractor"></i> ${selectedAgency.farmCount} farm${selectedAgency.farmCount === 1 ? '' : 's'}</span>
-                  <span><i class="fas fa-calendar-alt"></i> Updated ${esc(formatListDate(selectedAgency.latestUpdatedAt))}</span>
-                </div>
-              </div>
-            </div>
-            <div class="aw-detail-hero-actions">
-              ${selectedAgency.agencyId ? `<button type="button" class="aw-hero-btn" data-aw-message-agency="${esc(selectedAgency.agencyId)}" data-aw-job-id="${esc(firstJobId)}"><i class="fas fa-comments"></i> Message</button>` : ''}
-              <button type="button" class="aw-hero-btn" data-aw-open-contracts="1"><i class="fas fa-file-contract"></i> Contracts</button>
-            </div>
-          </div>
           ${workdayBarHtml}
           ${jobTabsHtml}
           ${jobBlocksHtml}
         </div>
       `;
+      const wasHidden = stage.hidden;
+      stage.hidden = false;
+      if (wasHidden || nextStageHtml !== this._lastStageHtml) {
+        this._lastStageHtml = nextStageHtml;
+        stage.innerHTML = nextStageHtml;
+      }
     }
 
     _renderJobsList(jobs, state) {
@@ -753,8 +758,14 @@
 
       const totalRaw = (state.entries || []).length;
 
+      const setListHtml = (html) => {
+        if (html === this._lastListHtml) return;
+        this._lastListHtml = html;
+        mount.innerHTML = html;
+      };
+
       if (!totalRaw) {
-        mount.innerHTML = `<div class="aw-empty-box">
+        setListHtml(`<div class="aw-empty-box">
           <i class="fas fa-clipboard-check aw-empty-icon"></i>
           <h4>No approved or contract-signed jobs yet</h4>
           <p>Jobs appear here once an agency approves your job request or after a signed contract is uploaded in Contract Vault.</p>
@@ -762,23 +773,23 @@
             <button type="button" class="post-job-btn" data-aw-post-job="1"><i class="fas fa-plus"></i> Post a Job</button>
             <button type="button" class="aw-standalone-btn" data-aw-open-contracts="1"><i class="fas fa-file-contract"></i> Open Contracts</button>
           </div>
-        </div>`;
+        </div>`);
         return;
       }
 
       if (!jobs.length) {
-        mount.innerHTML = `<div class="aw-empty-box">
+        setListHtml(`<div class="aw-empty-box">
           <i class="fas fa-search aw-empty-icon"></i>
           <h4>No matching approved or contract-signed jobs</h4>
           <p>Try a different job title, agency name, farm location, skill, or worker name.</p>
           <button type="button" class="aw-standalone-btn" data-aw-reset-filters="1"><i class="fas fa-undo"></i> Clear filters</button>
-        </div>`;
+        </div>`);
         return;
       }
 
       const isOldestFirst = state.sortBy === 'date_asc';
 
-      mount.innerHTML = `<div class="aw-agency-list" role="list" aria-label="Approved and contract-signed jobs list">
+      setListHtml(`<div class="aw-agency-list" role="list" aria-label="Approved and contract-signed jobs list">
         <div class="aw-agency-list-head" aria-hidden="true">
           <span>Job &amp; Agency</span>
           <span>Date (${isOldestFirst ? 'Old → New' : 'New → Old'})</span>
@@ -836,7 +847,7 @@
             </div>
           </button>`;
         }).join('')}
-      </div>`;
+      </div>`);
     }
 
     _syncToolbarState(state, jobs) {

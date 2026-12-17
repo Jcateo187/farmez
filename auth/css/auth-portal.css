@@ -1,6 +1,7 @@
 /* FarmEZ auth portal — static admin-style shell with subtle field-contour brand texture */
 @import url("../../shared/css/tokens.css");
 @import url("../../shared/css/components.css");
+@import url("../../shared/css/glass/03-auth-glass.css?v=20261217u");
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
 

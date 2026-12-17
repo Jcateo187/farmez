@@ -79,7 +79,7 @@ const modal = document.getElementById('loginModal');
                     entry.target.classList.add('in');
                     detailWatch.unobserve(entry.target);
                 });
-            }, { threshold: 0.35 });
+            }, { threshold: 0.05 });
             detailCards.forEach((card) => detailWatch.observe(card));
         } else {
             detailCards.forEach((card) => card.classList.add('in'));

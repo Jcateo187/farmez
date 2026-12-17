@@ -122,6 +122,20 @@
     if (target) target.click();
   }
 
+  let lastTodoSig = '';
+  let todoLoadedOnce = false;
+  let lastAnnHtml = '';
+  let lastUpHtml = '';
+
+  function setTodoLoading(todoBox, html) {
+    // Once real To-do items have rendered, never flash back to a loading spinner
+    if (todoLoadedOnce) return;
+    const sig = 'loading:' + html;
+    if (sig === lastTodoSig) return;
+    lastTodoSig = sig;
+    todoBox.innerHTML = html;
+  }
+
   function renderRoleTodoAndUpcoming() {
     const todoBox = document.getElementById('fzRailTodoBody');
     const upBox = document.getElementById('fzRailUpcomingBody');
@@ -137,7 +151,7 @@
       const active = readNumericText('kpiActiveOngoing');
       const hired = readNumericText('kpiWorkersHired');
       if (total === null) {
-        todoBox.innerHTML = skel ? skel.panelRingHtml('Syncing tasks…', true) : '';
+        setTodoLoading(todoBox, skel ? skel.panelRingHtml('Syncing tasks…', true) : '');
       } else {
         const items = [];
         if (active > 0) {
@@ -169,7 +183,7 @@
       const avail = readNumericText('kpiAvailableWorkers');
       const contracts = readNumericText('kpiContractsAction');
       if (avail === null && pending === null) {
-        todoBox.innerHTML = skel ? skel.panelRingHtml('Syncing queue…', true) : '';
+        setTodoLoading(todoBox, skel ? skel.panelRingHtml('Syncing queue…', true) : '');
       } else {
         const items = [];
         if (pending) {
@@ -200,7 +214,7 @@
       const agPend = readNumericText('dash-agency-pending');
       const clPend = readNumericText('dash-client-pending');
       if (agPend === null && clPend === null) {
-        todoBox.innerHTML = skel ? skel.panelRingHtml('Loading verification queue…', true) : '';
+        setTodoLoading(todoBox, skel ? skel.panelRingHtml('Loading verification queue…', true) : '');
       } else {
         const items = [
           {
@@ -229,7 +243,7 @@
       const clients = readNumericText('statClients');
       const agencies = readNumericText('statAgencies');
       if (admins === null && agencies === null) {
-        todoBox.innerHTML = skel ? skel.panelRingHtml('Loading governance queue…', true) : '';
+        setTodoLoading(todoBox, skel ? skel.panelRingHtml('Loading governance queue…', true) : '');
       } else {
         const items = [
           {
@@ -260,8 +274,9 @@
     try {
       announcements = global.FarmEZNotifications?.getAnnouncements?.() || [];
     } catch (e) { /* ignore */ }
+    let nextAnnHtml = '';
     if (announcements.length) {
-      annBox.innerHTML = `<div class="fz-rail-list">${announcements.slice(0, 3).map((a) => `
+      nextAnnHtml = `<div class="fz-rail-list">${announcements.slice(0, 3).map((a) => `
         <div class="fz-rail-item">
           <i class="fas fa-bullhorn" aria-hidden="true"></i>
           <div><strong>${escapeHtml(a.title || 'Announcement')}</strong><span>${escapeHtml(a.message || a.body || '')}</span></div>
@@ -270,7 +285,7 @@
       const sbOff = (() => {
         try { return Number(localStorage.getItem('farmez_sb_offline_until') || 0) > Date.now(); } catch { return false; }
       })();
-      annBox.innerHTML = `<div class="fz-rail-list">
+      nextAnnHtml = `<div class="fz-rail-list">
         <div class="fz-rail-item">
           <i class="fas fa-bolt" aria-hidden="true"></i>
           <div>
@@ -279,6 +294,10 @@
           </div>
         </div>
       </div>`;
+    }
+    if (nextAnnHtml !== lastAnnHtml) {
+      lastAnnHtml = nextAnnHtml;
+      annBox.innerHTML = nextAnnHtml;
     }
 
     // 3. Upcoming Schedule Panel
@@ -299,8 +318,9 @@
         });
     } catch (e) { /* ignore */ }
 
+    let nextUpHtml = '';
     if (upcoming.length) {
-      upBox.innerHTML = `<div class="fz-rail-list">${upcoming.map((u) => `
+      nextUpHtml = `<div class="fz-rail-list">${upcoming.map((u) => `
         <div class="fz-rail-item">
           <i class="fas fa-calendar-check" aria-hidden="true"></i>
           <div>
@@ -311,7 +331,7 @@
         </div>`).join('')}</div>`;
     } else {
       const todayLabel = new Date().toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
-      upBox.innerHTML = `<div class="fz-rail-list">
+      nextUpHtml = `<div class="fz-rail-list">
         <div class="fz-rail-item">
           <i class="fas fa-calendar-day" aria-hidden="true"></i>
           <div>
@@ -322,12 +342,22 @@
         </div>
       </div>`;
     }
+    if (nextUpHtml !== lastUpHtml) {
+      lastUpHtml = nextUpHtml;
+      upBox.innerHTML = nextUpHtml;
+    }
   }
 
   function renderActionItems(container, items) {
+    const sig = 'items:' + items.map((i) => `${i.icon}|${i.title}|${i.sub}`).join('||');
+    if (sig === lastTodoSig) return;
+    const isFirstReveal = !todoLoadedOnce;
+    lastTodoSig = sig;
+    todoLoadedOnce = true;
+
     container.innerHTML = '';
     const list = document.createElement('div');
-    list.className = 'fz-rail-list fz-loaded-fade';
+    list.className = isFirstReveal ? 'fz-rail-list fz-loaded-fade' : 'fz-rail-list';
     items.forEach((item) => {
       const row = document.createElement('button');
       row.type = 'button';

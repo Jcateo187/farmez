@@ -1,0 +1,397 @@
+/* ==========================================================================
+   FarmEZ Midnight Glassmorphism — Auth Portals (Login / Register / Reset / Pending)
+   Imported automatically by auth/css/auth-portal.css so every portal shares
+   the exact Spotify-inspired frosted obsidian aesthetic.
+   ========================================================================== */
+
+body.auth-portal {
+  color-scheme: dark;
+  accent-color: #1ed760;
+  background:
+    radial-gradient(circle at 14% 12%, rgba(29, 185, 84, 0.24) 0%, transparent 42%),
+    radial-gradient(circle at 86% 18%, rgba(20, 184, 166, 0.18) 0%, transparent 44%),
+    radial-gradient(circle at 50% 92%, rgba(16, 185, 129, 0.14) 0%, transparent 48%),
+    linear-gradient(155deg, #060b09 0%, #09130f 52%, #050a08 100%) !important;
+  color: #f0f8f4 !important;
+}
+
+.reg-home-header {
+  background: rgba(7, 15, 12, 0.72) !important;
+  backdrop-filter: blur(20px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(160%) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
+}
+
+.reg-home-header .brand-icon {
+  background: linear-gradient(135deg, #1ed760, #16a34a) !important;
+  color: #04150a !important;
+  box-shadow: 0 6px 20px rgba(29, 185, 84, 0.32) !important;
+}
+
+.reg-home-header .brand-name span,
+.home-logo i {
+  color: #1ed760 !important;
+}
+
+.auth-brand .logo,
+.home-logo span {
+  background: linear-gradient(135deg, #ffffff 0%, #86efac 100%) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  color: transparent !important;
+}
+
+.auth-brand p {
+  color: rgba(196, 224, 210, 0.78) !important;
+}
+
+/* Main frosted-glass auth card */
+.auth-card,
+.login-card,
+.reg-card {
+  background: rgba(13, 25, 20, 0.72) !important;
+  backdrop-filter: blur(28px) saturate(170%) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(170%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.13) !important;
+  border-radius: 26px !important;
+  box-shadow:
+    0 28px 70px rgba(0, 0, 0, 0.56),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
+  color: #f0f8f4 !important;
+}
+
+.auth-title,
+.login-title,
+.reg-title {
+  color: #ffffff !important;
+  letter-spacing: -0.02em;
+}
+
+.auth-sub,
+.login-sub,
+.reg-sub {
+  color: rgba(186, 216, 201, 0.78) !important;
+}
+
+.reg-sub {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
+}
+
+/* Role toggle pills */
+.role-toggle {
+  background: rgba(255, 255, 255, 0.06) !important;
+  border: 1px solid rgba(255, 255, 255, 0.11) !important;
+}
+
+.role-btn {
+  color: rgba(206, 232, 219, 0.75) !important;
+}
+
+.role-btn.active {
+  background: linear-gradient(135deg, #1ed760, #16a34a) !important;
+  color: #04150a !important;
+  box-shadow: 0 6px 18px rgba(29, 185, 84, 0.34) !important;
+}
+
+/* Labels & Inputs */
+body.auth-portal label,
+body.auth-portal .field-label {
+  color: #dcefe5 !important;
+}
+
+body.auth-portal label i,
+body.auth-portal .field-label i {
+  color: #4ade80 !important;
+}
+
+body.auth-portal input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+body.auth-portal select,
+body.auth-portal textarea {
+  background: rgba(6, 14, 11, 0.72) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  border-radius: 14px !important;
+  color: #f4faf7 !important;
+}
+
+body.auth-portal input:not([type="checkbox"]):not([type="radio"]):focus,
+body.auth-portal select:focus,
+body.auth-portal textarea:focus {
+  border-color: #1ed760 !important;
+  background: rgba(8, 19, 15, 0.88) !important;
+  box-shadow: 0 0 0 3px rgba(30, 215, 96, 0.2) !important;
+}
+
+body.auth-portal input::placeholder,
+body.auth-portal textarea::placeholder {
+  color: rgba(164, 198, 181, 0.5) !important;
+}
+
+body.auth-portal select option {
+  background: #0c1914;
+  color: #f0f8f4;
+}
+
+body.auth-portal .checkbox-group label {
+  color: rgba(200, 226, 213, 0.84) !important;
+}
+
+.phone-input {
+  background: rgba(6, 14, 11, 0.72) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  border-radius: 14px !important;
+}
+
+.phone-input .country-code,
+.phone-input span {
+  background: rgba(29, 185, 84, 0.18) !important;
+  color: #86efac !important;
+}
+
+.phone-input input {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+.upload-area {
+  background: rgba(255, 255, 255, 0.04) !important;
+  border: 1.5px dashed rgba(74, 222, 128, 0.34) !important;
+  border-radius: 18px !important;
+  color: #d6ede1 !important;
+}
+
+.upload-area:hover {
+  background: rgba(29, 185, 84, 0.1) !important;
+  border-color: #1ed760 !important;
+}
+
+/* Primary & Secondary CTA buttons */
+.auth-btn,
+.login-btn,
+.register-btn,
+.terms-modal-accept {
+  background: linear-gradient(135deg, #1ed760 0%, #16a34a 100%) !important;
+  color: #04150a !important;
+  font-weight: 800 !important;
+  box-shadow: 0 10px 26px rgba(29, 185, 84, 0.32) !important;
+}
+
+.auth-btn:hover,
+.login-btn:hover,
+.register-btn:hover,
+.terms-modal-accept:hover {
+  background: linear-gradient(135deg, #34e874 0%, #1db954 100%) !important;
+  transform: translateY(-1px);
+  box-shadow: 0 14px 32px rgba(29, 185, 84, 0.44) !important;
+}
+
+.register-btn:disabled,
+.auth-btn:disabled,
+.login-btn:disabled {
+  background: rgba(255, 255, 255, 0.12) !important;
+  color: rgba(206, 232, 219, 0.45) !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+
+.btn.btn-secondary {
+  background: rgba(255, 255, 255, 0.07) !important;
+  color: #e6f5ed !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+}
+
+.btn.btn-secondary:hover {
+  background: rgba(255, 255, 255, 0.13) !important;
+  border-color: rgba(74, 222, 128, 0.42) !important;
+}
+
+/* Links, dividers, notes & footers */
+.forgot-link,
+.forgot-link a,
+.create-link,
+.register-link a,
+.login-link a,
+.terms-link,
+.otp-btn-link,
+.portal-note strong,
+.security-footer i,
+.otp-phone-display,
+.otp-demo-hint i {
+  color: #4ade80 !important;
+}
+
+.create-account,
+.register-link,
+.login-link,
+.portal-note,
+.security-footer {
+  border-top: 1px solid rgba(255, 255, 255, 0.1) !important;
+  color: rgba(182, 212, 197, 0.76) !important;
+}
+
+.create-account p,
+.register-link p,
+.login-link p,
+.otp-sent-msg,
+.otp-demo-hint,
+#otpCountdown,
+.terms-panel-note {
+  color: rgba(182, 212, 197, 0.78) !important;
+}
+
+.divider {
+  color: rgba(164, 198, 181, 0.65) !important;
+}
+
+.divider::before,
+.divider::after {
+  border-bottom-color: rgba(255, 255, 255, 0.12) !important;
+}
+
+.auth-feature {
+  background: rgba(13, 25, 20, 0.56) !important;
+  backdrop-filter: blur(16px) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+}
+
+.auth-feature i {
+  color: #4ade80 !important;
+}
+
+.error-msg {
+  color: #fca5a5 !important;
+}
+
+/* Registration Stepper, OTP & Review Summary */
+.reg-stepper li {
+  color: rgba(173, 204, 189, 0.62) !important;
+}
+
+.reg-stepper li span {
+  background: rgba(10, 20, 16, 0.85) !important;
+  border-color: rgba(255, 255, 255, 0.16) !important;
+  color: rgba(196, 224, 210, 0.7) !important;
+}
+
+.reg-stepper li:not(:last-child)::after {
+  background: rgba(255, 255, 255, 0.14) !important;
+}
+
+.reg-stepper li.is-current {
+  color: #ffffff !important;
+}
+
+.reg-stepper li.is-current span {
+  background: linear-gradient(135deg, #1ed760, #16a34a) !important;
+  border-color: #4ade80 !important;
+  color: #04150a !important;
+}
+
+.reg-stepper li.is-done {
+  color: #86efac !important;
+}
+
+.reg-stepper li.is-done span {
+  background: rgba(29, 185, 84, 0.22) !important;
+  border-color: rgba(74, 222, 128, 0.5) !important;
+  color: #86efac !important;
+}
+
+.reg-stepper li.is-done:not(:last-child)::after {
+  background: #1ed760 !important;
+}
+
+.review-list,
+.terms-panel {
+  background: rgba(255, 255, 255, 0.045) !important;
+  border: 1px solid rgba(255, 255, 255, 0.11) !important;
+  color: #d6ede1 !important;
+}
+
+.review-row {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+
+.review-row span {
+  color: rgba(173, 204, 189, 0.76) !important;
+}
+
+.review-row strong,
+.terms-panel h4 {
+  color: #ffffff !important;
+}
+
+.otp-status-badge.otp-pending,
+.reset-demo-code {
+  background: rgba(245, 158, 11, 0.16) !important;
+  border: 1px solid rgba(251, 191, 36, 0.36) !important;
+  color: #fde68a !important;
+}
+
+.reset-demo-code strong {
+  color: #fef08a !important;
+}
+
+.otp-status-badge.otp-verified,
+.otp-verified-banner {
+  background: rgba(29, 185, 84, 0.18) !important;
+  border: 1px solid rgba(74, 222, 128, 0.36) !important;
+  color: #bbf7d0 !important;
+}
+
+.reset-channel {
+  background: rgba(255, 255, 255, 0.045) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+}
+
+.reset-channel:hover,
+.reset-channel.selected {
+  background: rgba(29, 185, 84, 0.16) !important;
+  border-color: rgba(74, 222, 128, 0.45) !important;
+}
+
+.reset-channel i {
+  color: #4ade80 !important;
+}
+
+.reset-channel-title {
+  color: #ffffff !important;
+}
+
+.reset-channel-hint {
+  color: rgba(173, 204, 189, 0.75) !important;
+}
+
+/* Terms Modal Overlay */
+.terms-modal-overlay {
+  background: rgba(3, 9, 7, 0.76) !important;
+  backdrop-filter: blur(12px) !important;
+}
+
+.terms-modal {
+  background: rgba(13, 25, 20, 0.94) !important;
+  backdrop-filter: blur(26px) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  color: #e6f5ed !important;
+  box-shadow: 0 32px 80px rgba(0, 0, 0, 0.65) !important;
+}
+
+.terms-modal-header,
+.terms-modal-footer {
+  border-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+.terms-modal-header h3,
+.terms-section h4 {
+  color: #ffffff !important;
+}
+
+.terms-modal-body {
+  color: #d6ede1 !important;
+}
+
+.terms-intro {
+  background: rgba(29, 185, 84, 0.14) !important;
+  border-left-color: #1ed760 !important;
+  color: #d9f9e6 !important;
+}

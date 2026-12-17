@@ -445,6 +445,21 @@ async function run() {
     vm.selectAgency('ag_1');
     const summary = vm.getAttendanceSummaryForAgency(vm.getSelectedAgency(), '2026-12-06');
     assert.deepStrictEqual(summary, { present: 1, late: 1, absent: 0, unmarked: 0, total: 2 });
+
+    // Auto-calculated Track Progress: only advances when BOTH Clock In and Clock Out are confirmed
+    let autoTrack = { workerId: 'w9', name: 'Elena', progress: 0, dailyLog: [] };
+    autoTrack = ClientAssignedWorkersViewModel.buildWorkerDayPatch(autoTrack, {
+      date: '2026-12-16', attendance: 'present', clockIn: '06:30', totalDays: 5,
+    }).track;
+    assert.strictEqual(autoTrack.progress, 0, 'Clock In alone should not advance Track Progress');
+    autoTrack = ClientAssignedWorkersViewModel.buildWorkerDayPatch(autoTrack, {
+      date: '2026-12-16', clockOut: '15:30', totalDays: 5,
+    }).track;
+    assert.strictEqual(autoTrack.progress, 20, 'Confirming Clock In + Clock Out on 1/5 days = 20%');
+    autoTrack = ClientAssignedWorkersViewModel.buildWorkerDayPatch(autoTrack, {
+      date: '2026-12-17', attendance: 'late', clockIn: '07:00', clockOut: '16:00', totalDays: 5,
+    }).track;
+    assert.strictEqual(autoTrack.progress, 40, 'Confirming 2/5 days = 40%');
   });
 
   // 11. AgencyTrackProgressViewModel: shows deployed job titles, workers, and client-set Present/Late/Absent per day

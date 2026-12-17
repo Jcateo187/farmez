@@ -78,6 +78,7 @@
       this.onOpenWorkerHistory = options.onOpenWorkerHistory || null;
       this._unsubs = [];
       this._bound = false;
+      this._lastDetailHtml = '';
     }
 
     mount() {
@@ -375,7 +376,7 @@
           }).join('')
         : '<tr><td colspan="8" style="text-align:center;padding:22px;color:#6f9a7c;">No deployed workers match the active filter for this day.</td></tr>';
 
-      detail.innerHTML = `
+      const nextDetailHtml = `
         <div class="tp-screen-topbar">
           <button type="button" class="tp-back-btn" data-tp-back="1">
             <i class="fas fa-arrow-left"></i> Back to Track Progress
@@ -442,6 +443,10 @@
           </div>
         </div>
       `;
+      if (nextDetailHtml !== this._lastDetailHtml) {
+        this._lastDetailHtml = nextDetailHtml;
+        detail.innerHTML = nextDetailHtml;
+      }
     }
 
     render() {

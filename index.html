@@ -11,15 +11,16 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Inter:opsz,wght@14..32,400..800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="shared/css/beta-mobile.css">
     <link rel="stylesheet" href="shared/css/tokens.css?v=20261207ds2">
     <link rel="stylesheet" href="shared/css/components.css?v=20261207ds2">
-    <link rel="stylesheet" href="landing/css/landing.css?v=20261207ds1">
+    <link rel="stylesheet" href="landing/css/landing.css?v=20261217w">
+    <link rel="stylesheet" href="shared/css/glass/04-landing-glass.css?v=20261217w">
 </head>
 
-<body>
+<body class="landing-glass">
 
     <header class="site-header">
         <div class="wrap">
@@ -41,13 +42,23 @@
     <section class="hero">
         <div class="wrap">
             <div class="hero-copy">
-                <div class="hero-kicker">Farm labor, kept in one place</div>
-                <h1>Connect farms with the agencies that supply the crew.</h1>
-                <p>Post a harvest, planting, or hauling job. Matched agencies confirm the offer, deploy workers, and both sides sign the agreement face to face, then upload the signed scan.</p>
+                <h1>Farm labor,<span class="hero-accent">connected.</span></h1>
+                <p>Connect farms with the agencies that supply the crew. Post a harvest, planting, or hauling job — matched agencies confirm the offer, deploy workers, and both sides sign face to face.</p>
                 <div class="hero-actions">
                     <a class="btn btn-white post-request-btn" href="client/register.html">I'm a farm owner</a>
                     <a class="btn btn-line agency-register-btn" href="agency/register.html">I'm an agency</a>
                 </div>
+                <a class="hero-explore" href="#how">
+                    <span class="hero-explore-ring" aria-hidden="true">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                    </span>
+                    <span>Explore how a job moves</span>
+                </a>
+            </div>
+
+            <div class="hero-meta-bar">
+                <span>EST. 2026</span>
+                <span>HARVEST &nbsp;/&nbsp; PLANTING &nbsp;/&nbsp; HAULING</span>
             </div>
         </div>
     </section>
@@ -82,7 +93,7 @@
         </div>
     </section>
 
-    <section id="work" style="background: var(--panel);">
+    <section id="work">
         <div class="wrap">
             <div class="section-kicker">Farm work</div>
             <h2 class="section-title">The jobs this network is built for.</h2>
@@ -205,7 +216,7 @@
             </div>
             <div class="footer-base">
                 <span>FarmEZ &copy; 2026</span>
-                <span>Field photo by Ngoc Nguyen Phuong on Unsplash</span>
+                <span>Negros Occidental &middot; Verified Farm Labor Network</span>
             </div>
         </div>
     </footer>
