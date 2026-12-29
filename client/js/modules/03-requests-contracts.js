@@ -20,11 +20,11 @@ export function sentAgenciesLine(job) {
       return `${name} · ${label}`;
     });
     const heading = flows.length === 1 ? 'Sent to' : 'Sent to agencies';
-    return `<p class="request-agency-line" style="font-size:13px;color:#0f4b2b;margin-top:6px;"><strong>${heading}:</strong> ${escapeHtml(lines.join(', '))}</p>`;
+    return `<p class="request-agency-line" style="font-size:13px;color:#86efac;margin-top:6px;"><strong>${heading}:</strong> ${escapeHtml(lines.join(', '))}</p>`;
   }
   const fallback = String(job.agencyName || '').trim();
   if (fallback && fallback !== '—' && job.agencyId) {
-    return `<p class="request-agency-line" style="font-size:13px;color:#0f4b2b;margin-top:6px;"><strong>Sent to:</strong> ${escapeHtml(fallback)}</p>`;
+    return `<p class="request-agency-line" style="font-size:13px;color:#86efac;margin-top:6px;"><strong>Sent to:</strong> ${escapeHtml(fallback)}</p>`;
   }
   return '';
 }
@@ -105,7 +105,7 @@ export function jobActionButtons(j) {
     <button type="button" class="btn-primary-sm" data-action="chat-job" data-job-id="${j.id}">Message Agency</button>
     ${actions.includes('Confirm Agency') ? `<button type="button" class="btn-primary-sm" data-action="confirm-agency" data-job-id="${j.id}">Confirm agency</button>` : ''}
     ${actions.includes('Confirm Offer') ? `<button type="button" class="btn-primary-sm" data-action="confirm-offer" data-job-id="${j.id}">Confirm Offer</button>` : ''}
-    ${signedFlow?.contract?.fileName ? `<p class="request-status-msg" style="font-size:13px;color:#0f4b2b;margin-top:8px;"><strong>Signed scan:</strong> ${escapeHtml(signedFlow.contract.fileName)}${signedFlow.contract.fileOmitted ? ` — ${escapeHtml(signedFlow.contract.omitReason || 'The file was too large to open. Ask the agency for a smaller PDF.')}` : ''}</p>` : (canUploadScan ? '<span class="wait-contract">Sign face to face, then upload the signed scan in Contract Vault</span>' : '')}
+    ${signedFlow?.contract?.fileName ? `<p class="request-status-msg" style="font-size:13px;color:#86efac;margin-top:8px;"><strong>Signed scan:</strong> ${escapeHtml(signedFlow.contract.fileName)}${signedFlow.contract.fileOmitted ? ` — ${escapeHtml(signedFlow.contract.omitReason || 'The file was too large to open. Ask the agency for a smaller PDF.')}` : ''}</p>` : (canUploadScan ? '<span class="wait-contract">Sign face to face, then upload the signed scan in Contract Vault</span>' : '')}
     ${actions.includes('Review Agreement') ? `<button type="button" class="btn-outline-sm" data-action="review-contract" data-job-id="${j.id}">Review Agreement</button>` : ''}
     ${actions.includes('Upload Signed Scan') ? `<button type="button" class="btn-primary-sm" data-action="upload-signed-scan" data-job-id="${j.id}">Upload signed scan</button>` : ''}
     ${agreed ? `<button type="button" class="btn-outline-sm" data-action="open-agreement" data-job-id="${escapeHtml(j.id)}" data-agency-id="${escapeHtml(j.agencyId || '')}">Agreement</button>` : ''}
@@ -132,19 +132,19 @@ export function renderRequestsView() {
   const visibleJobs = dedupeJobs(state.jobs).filter(jobMatchesPostingFilter);
   el.innerHTML = visibleJobs.length
     ? visibleJobs.map((j) => {
-      const msg = j.clientMessage ? `<p class="request-status-msg" style="font-size:13px;color:#6f5a1c;background:#fff8e6;padding:8px 12px;border-radius:8px;margin-top:8px;">${escapeHtml(j.clientMessage)}</p>` : '';
+      const msg = j.clientMessage ? `<p class="request-status-msg" style="font-size:13px;color:#fde68a;background:rgba(245,158,11,0.16);border:1px solid rgba(251,191,36,0.32);padding:8px 12px;border-radius:10px;margin-top:8px;">${escapeHtml(j.clientMessage)}</p>` : '';
       const canRate = jobRatesAllowed(j, j.agencyId);
       const priorRating = canRate ? existingJobRating(j, j.agencyId) : null;
       const ratingNote = priorRating
-        ? `<p style="font-size:13px;color:#0f4b2b;margin-top:6px;"><strong>Your rating:</strong> ${yourRatingHtml(priorRating)}</p>`
+        ? `<p style="font-size:13px;color:#86efac;margin-top:6px;"><strong>Your rating:</strong> ${yourRatingHtml(priorRating)}</p>`
         : '';
       const agreed = agreementFlows().some((flow) => flow.jobId === j.id);
       const agreedNote = agreed
-        ? '<p style="font-size:12px;color:#0f4b2b;margin-top:6px;"><strong>Agreement in place</strong> with this agency.</p>'
+        ? '<p style="font-size:12px;color:#86efac;margin-top:6px;"><strong>Agreement in place</strong> with this agency.</p>'
         : '';
       return `
       <div class="request-card confirm-row" role="button" tabindex="0" data-action="open-job" data-job-id="${escapeHtml(j.id)}" aria-label="Review ${escapeHtml(j.title)}">
-        <div><h4>${escapeHtml(j.title)}</h4>${jobNeedLine(j)}${scheduleCardHtml(j)}<p style="font-size:12px;color:#6f9a7c;">Posted ${escapeHtml(formatTime(j.datePosted) || formatDate(j.datePosted))}</p>${sentAgenciesLine(j)}${approvedAgenciesLine(j)}${agreedNote}${ratingNote}${msg}</div>
+        <div><h4>${escapeHtml(j.title)}</h4>${jobNeedLine(j)}${scheduleCardHtml(j)}<p style="font-size:12px;color:rgba(196,224,210,0.75);">Posted ${escapeHtml(formatTime(j.datePosted) || formatDate(j.datePosted))}</p>${sentAgenciesLine(j)}${approvedAgenciesLine(j)}${agreedNote}${ratingNote}${msg}</div>
         <span class="status-badge ${statusClass(j.status)}">${escapeHtml(j.status)}</span>
         <div class="request-card-actions">${jobActionButtons(j)}</div>
       </div>`;
@@ -253,21 +253,54 @@ export function openScaleDetails(kicker, title, lead, cards) {
   const titleEl = document.getElementById('scaleDetailsTitle');
   const leadEl = document.getElementById('scaleDetailsLead');
   const body = document.getElementById('scaleDetailsBody');
+  const pillEl = document.getElementById('scaleOverallPill');
+  const trackEl = document.getElementById('scaleOverallTrack');
+  const fillEl = document.getElementById('scaleOverallFill');
   if (!modal || !body) return;
   if (kickerEl) kickerEl.textContent = kicker;
   if (titleEl) titleEl.textContent = title;
   if (leadEl) leadEl.textContent = lead;
-  body.innerHTML = (cards || []).map((card) => `
+
+  const overallMatch = String(lead || '').match(/(\d{1,3})%/);
+  const overallPct = overallMatch ? Math.max(0, Math.min(100, Number(overallMatch[1]))) : null;
+  if (pillEl) {
+    if (overallPct != null) {
+      pillEl.hidden = false;
+      pillEl.textContent = `${overallPct}% overall match`;
+      pillEl.className = `scale-overall-pill${overallPct >= 70 ? ' is-high' : (overallPct >= 45 ? ' is-mid' : ' is-low')}`;
+    } else {
+      pillEl.hidden = true;
+    }
+  }
+  if (trackEl && fillEl) {
+    if (overallPct != null) {
+      trackEl.hidden = false;
+      fillEl.style.width = `${overallPct}%`;
+    } else {
+      trackEl.hidden = true;
+    }
+  }
+
+  body.innerHTML = (cards || []).map((card) => {
+    const pctMatch = String(card.value || '').match(/(\d{1,3})%/);
+    const pctVal = pctMatch ? Math.max(0, Math.min(100, Number(pctMatch[1]))) : null;
+    const toneClass = scaleLabelClass(card.label);
+    return `
     <article class="scale-detail-card">
       <div class="scale-detail-top">
         <h3>${escapeHtml(card.name)}</h3>
-        <span class="scale-detail-label ${scaleLabelClass(card.label)}">${escapeHtml(card.label)}</span>
+        <span class="scale-detail-label ${toneClass}">${escapeHtml(card.label)}</span>
       </div>
-      <p class="scale-detail-value">${escapeHtml(card.value)}</p>
-      ${card.meta ? `<p class="scale-detail-meta">${escapeHtml(card.meta)}</p>` : ''}
+      <div class="scale-detail-score-row">
+        <p class="scale-detail-value">${escapeHtml(card.value)}</p>
+        ${card.meta ? `<span class="scale-detail-meta">${escapeHtml(card.meta)}</span>` : ''}
+      </div>
+      ${pctVal != null ? `<div class="scale-factor-track" aria-hidden="true"><span class="scale-factor-fill ${toneClass}" style="width:${pctVal}%"></span></div>` : ''}
       ${card.note ? `<p class="scale-detail-note">${escapeHtml(card.note)}</p>` : ''}
-    </article>`).join('');
+    </article>`;
+  }).join('');
   modal.style.display = 'flex';
+  document.getElementById('closeScaleDetailsBtn')?.focus?.();
 }
 
 

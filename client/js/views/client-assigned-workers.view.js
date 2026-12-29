@@ -717,6 +717,17 @@
               ${this._renderWorkersBody(allWorkers, entry, state.viewMode, workDate)}
             </div>`;
 
+        const farmSummaryPills = farms.map((farm) => {
+          const avg = farm.workers.length
+            ? Math.round(farm.workers.reduce((s, w) => s + autoProgressFor(this.vm, w, entry, workerLogFor(this.vm, w, workDate)).percent, 0) / farm.workers.length)
+            : 0;
+          const cap = farm.workersNeeded > 0 ? `${farm.workers.length}/${farm.workersNeeded}` : `${farm.workers.length}`;
+          return `<span class="aw-mf-pill"><i class="fas fa-tractor"></i> ${esc(farm.name)}: <strong>${esc(cap)}</strong> · ${avg}%</span>`;
+        }).join('');
+        const multiFarmStripHtml = farms.length
+          ? `<div class="aw-multifarm-strip" aria-label="Farm-level progress overview">${farmSummaryPills}</div>`
+          : '';
+
         return `<section class="aw-job-block">
           <div class="aw-job-block-head">
             <div class="aw-job-title-line">
@@ -730,6 +741,7 @@
               ${entry.payButtonHtml || ''}
             </div>
           </div>
+          ${multiFarmStripHtml}
           ${workersSectionHtml}
         </section>`;
       }).join('');

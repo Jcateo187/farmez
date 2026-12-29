@@ -862,30 +862,17 @@ export function pendingWalkinContractFlows() {
 
 export function renderClientWalkinContractBanner() {
   const pending = pendingWalkinContractFlows();
-  const banner = document.getElementById('clientWalkinContractBanner');
-  const titleEl = document.getElementById('clientWalkinBannerTitle');
-  const metaEl = document.getElementById('clientWalkinBannerMeta');
   const badgeEl = document.getElementById('clientContractsRedBadge');
 
   if (badgeEl) {
     badgeEl.hidden = pending.length === 0;
     badgeEl.textContent = String(pending.length);
   }
-  if (!banner) return;
-  if (!pending.length) {
-    banner.hidden = true;
-    return;
-  }
-  const latest = pending[0];
-  if (titleEl) {
-    titleEl.textContent = pending.length === 1
-      ? 'Walk-in contract signing'
-      : `${pending.length} contracts need walk-in signing`;
-  }
-  if (metaEl) {
-    metaEl.textContent = `${latest.agencyName || 'Agency'} accepted "${latest.jobTitle || 'your job'}". Visit their office to sign if good with the deal.`;
-  }
-  banner.hidden = false;
+  window.FarmEZClientWalkin = {
+    pending: pendingWalkinContractFlows,
+    open: openWalkinContractBannerDetails,
+  };
+  window.FarmEZDashboardRail?.refresh?.();
 }
 
 
@@ -903,23 +890,29 @@ export function openWalkinContractBannerDetails() {
 
   Swal.fire({
     title: 'Walk-in Contract Signing',
-    width: 560,
+    width: 620,
     showCancelButton: true,
+    showCloseButton: true,
     confirmButtonText: 'Open Messages',
     cancelButtonText: 'Go to Contracts',
-    confirmButtonColor: '#1f7b3e',
-    html: `<div class="jp-draft-summary">
+    customClass: { popup: 'fz-walkin-modal' },
+    html: `<div class="jp-draft-summary fz-walkin-summary">
+      <div class="fz-walkin-badge-row">
+        <span class="fz-walkin-pill"><i class="fas fa-file-signature" aria-hidden="true"></i> Action Required</span>
+        <span class="fz-walkin-count">${pending.length === 1 ? '1 pending contract' : `${pending.length} pending contracts`}</span>
+      </div>
       <div class="jp-draft-grid">
         <div class="jp-draft-cell is-full"><span>Agency</span><strong>${escapeHtml(flow.agencyName || 'Agency')}</strong></div>
         <div class="jp-draft-cell is-full"><span>Job title</span><strong>${escapeHtml(flow.jobTitle || 'Job posting')}</strong></div>
         <div class="jp-draft-cell is-full"><span>Office / location</span><strong>${escapeHtml(office)}</strong></div>
-        <div class="jp-draft-cell"><span>Workers</span><strong>${escapeHtml(String(flow.workersNeeded || 1))}</strong></div>
+        <div class="jp-draft-cell"><span>Workers</span><strong>${escapeHtml(String(flow.workersNeeded || 1))} worker${Number(flow.workersNeeded) === 1 ? '' : 's'}</strong></div>
         <div class="jp-draft-cell"><span>Daily rate</span><strong>${escapeHtml(formatPeso(flow.hourlyRate))}</strong></div>
         <div class="jp-draft-cell"><span>Schedule</span><strong>${escapeHtml(formatDateRange(flow))} (${days} day${days === 1 ? '' : 's'})</strong></div>
-        <div class="jp-draft-cell"><span>Estimated total</span><strong>₱${estTotal.toLocaleString('en-PH')}</strong></div>
+        <div class="jp-draft-cell"><span>Estimated total</span><strong class="is-accent">₱${estTotal.toLocaleString('en-PH')}</strong></div>
       </div>
-      <div class="jp-draft-farm-item" style="border-color:#fecaca;background:#fef2f2;color:#991b1b;font-size:12.5px;line-height:1.5;">
-        <strong>Next step:</strong> Visit the agency office to review and sign the physical contract if you agree with the deal. Once signed, the agency will upload the notarized contract and proceed to worker deployment.
+      <div class="fz-walkin-callout">
+        <i class="fas fa-info-circle" aria-hidden="true"></i>
+        <div><strong>Next step:</strong> Visit the agency office to review and sign the physical contract if you agree with the deal. Once signed, the agency will upload the notarized copy and proceed to worker deployment.</div>
       </div>
     </div>`,
   }).then((res) => {
@@ -954,7 +947,92 @@ export function renderAll() {
 }
 
 
+export function openCustomizeMatchWeightsModal() {
+  const cfg = window.FarmEZMatchingConfig;
+  if (!cfg) return;
+  const active = cfg.getActiveWeights();
+  const keys = Object.keys(cfg.DEFAULT_WEIGHTS);
+  const rowsHtml = keys.map((key) => {
+    const label = cfg.WEIGHT_LABELS[key] || key;
+    const pct = Math.round((Number(active[key]) || 0) * 100);
+    const defPct = Math.round((Number(cfg.DEFAULT_WEIGHTS[key]) || 0) * 100);
+    return `<div class="aw-daylog-field is-full" style="margin-bottom:8px;">
+      <label for="mw_${key}" style="display:flex;justify-content:space-between;align-items:center;">
+        <span>${escapeHtml(label)} <small style="opacity:0.7;">(default ${defPct}%)</small></span>
+        <strong id="mwVal_${key}" style="color:#4ade80;">${pct}%</strong>
+      </label>
+      <input type="range" id="mw_${key}" data-mw-key="${key}" min="0" max="60" step="5" value="${pct}" style="padding:0;accent-color:#1ed760;">
+    </div>`;
+  }).join('');
+
+  Swal.fire({
+    title: 'Customize Rule-Based Match Weights',
+    width: 540,
+    showCancelButton: true,
+    showDenyButton: true,
+    confirmButtonText: 'Apply Weights',
+    denyButtonText: 'Reset Defaults',
+    cancelButtonText: 'Cancel',
+    confirmButtonColor: '#1f7b3e',
+    denyButtonColor: '#475569',
+    html: `<div class="aw-daylog-modal">
+      <p style="margin:0 0 12px;font-size:12.5px;opacity:0.85;">Adjust how FarmEZ prioritizes each of the 6 matching criteria. Values are automatically normalized to <strong>100%</strong> so rankings stay fair and deterministic.</p>
+      <div class="aw-daylog-form" style="display:block;">${rowsHtml}</div>
+      <div class="aw-auto-prog-note" id="mwNormPreview">Active mix: <strong>${escapeHtml(cfg.weightsSummary(active))}</strong></div>
+    </div>`,
+    didOpen: () => {
+      const updatePreview = () => {
+        const raw = {};
+        keys.forEach((k) => {
+          const el = document.getElementById(`mw_${k}`);
+          raw[k] = Number(el?.value || 0);
+        });
+        const norm = cfg.normalizeWeights(raw);
+        keys.forEach((k) => {
+          const out = document.getElementById(`mwVal_${k}`);
+          if (out) out.textContent = `${Math.round((norm[k] || 0) * 100)}%`;
+        });
+        const preview = document.getElementById('mwNormPreview');
+        if (preview) preview.innerHTML = `Normalized (100%): <strong>${escapeHtml(cfg.weightsSummary(norm))}</strong>`;
+      };
+      keys.forEach((k) => document.getElementById(`mw_${k}`)?.addEventListener('input', updatePreview));
+    },
+    preConfirm: () => {
+      const raw = {};
+      keys.forEach((k) => {
+        raw[k] = Number(document.getElementById(`mw_${k}`)?.value || 0);
+      });
+      return cfg.saveClientWeights(raw);
+    },
+  }).then((res) => {
+    if (res.isDenied) {
+      cfg.resetClientWeights();
+    } else if (!res.isConfirmed) {
+      return;
+    }
+    (state.jobs || []).forEach((j) => matchAgenciesForJob(j));
+    renderAll();
+    Swal.fire({
+      toast: true,
+      position: 'top-end',
+      icon: 'success',
+      title: res.isDenied ? 'Reset to platform default weights' : 'Match weights updated',
+      text: cfg.weightsSummary(),
+      showConfirmButton: false,
+      timer: 2600,
+    });
+  });
+}
+
+
 export function bindGlobalActions() {
+  document.addEventListener('click', (e) => {
+    if (e.target.closest('[data-action="customize-match-weights"]')) {
+      e.preventDefault();
+      openCustomizeMatchWeightsModal();
+    }
+  });
+
   document.getElementById('workTypePicker')?.addEventListener('change', (e) => {
     if (e.target.id !== 'workTypeSelect') return;
     const job = e.target.value;

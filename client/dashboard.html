@@ -31,11 +31,11 @@
     <link rel="stylesheet" href="../shared/css/dashboard-scale.css?v=20261207ds1">
     <link rel="stylesheet" href="../shared/css/post-job-page.css?v=20261202a">
     <link rel="stylesheet" href="../shared/css/dashboard-shell.css?v=20261207ds1">
-    <link rel="stylesheet" href="../shared/css/glass-theme.css?v=20261217ac">
-    <link rel="stylesheet" href="../shared/css/glass/01-overlays-modals.css?v=20261217ac">
-    <link rel="stylesheet" href="../shared/css/glass/02-forms-cards-views.css?v=20261217ac">
-    <link rel="stylesheet" href="../shared/css/glass/05-assigned-workers-crew.css?v=20261217ac">
-    <link rel="stylesheet" href="../shared/css/skeleton.css?v=20261217ac">
+    <link rel="stylesheet" href="../shared/css/glass-theme.css?v=20261230h">
+    <link rel="stylesheet" href="../shared/css/glass/01-overlays-modals.css?v=20261230h">
+    <link rel="stylesheet" href="../shared/css/glass/02-forms-cards-views.css?v=20261230h">
+    <link rel="stylesheet" href="../shared/css/glass/05-assigned-workers-crew.css?v=20261230h">
+    <link rel="stylesheet" href="../shared/css/skeleton.css?v=20261230h">
 </head>
 
 <body data-portal-role="client">
@@ -52,16 +52,6 @@
         <button type="button" class="logo-details" id="sidebarLogo" aria-label="Go to dashboard">
             <img src="../images/brand/farmez-mark.svg" alt="" class="fz-brand-mark" width="34" height="34">
             <span class="logo_name">FarmEZ</span>
-        </button>
-        <button type="button" class="sidebar-red-banner" id="clientWalkinContractBanner" hidden>
-            <span class="sidebar-red-banner-top">
-                <span class="sidebar-red-pulse" aria-hidden="true"></span>
-                <i class="fas fa-file-signature" aria-hidden="true"></i>
-                <span>Action Required</span>
-            </span>
-            <strong id="clientWalkinBannerTitle">Sign contract (walk-in)</strong>
-            <span id="clientWalkinBannerMeta">Agency accepted your request. Visit the agency office to sign if good with the deal.</span>
-            <span class="sidebar-red-banner-cta">View details <i class="fas fa-arrow-right" aria-hidden="true"></i></span>
         </button>
         <ul class="nav-links">
             <li class="nav-section-label" aria-hidden="true">Overview</li>
@@ -178,10 +168,16 @@
                 </div>
 
                 <div class="section-block crew-match-board" id="recommendedAgenciesSection" hidden>
-                    <div class="crew-match-head">
-                        <p class="crew-match-kicker">Best matches</p>
-                        <h3>Crews that fit your posted job</h3>
-                        <p>Ranked by skills, location, capacity, rate, experience and rating.</p>
+                    <div class="crew-match-head" style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;">
+                        <div>
+                            <p class="crew-match-kicker">Best matches</p>
+                            <h3>Crews that fit your posted job</h3>
+                            <p>Ranked by skills, location, capacity, rate, experience and rating.</p>
+                        </div>
+                        <button type="button" class="fz-filter-toggle" data-action="customize-match-weights" title="Customize 6-factor rule-based matching weights">
+                            <i class="fas fa-sliders-h" aria-hidden="true"></i>
+                            <span>Match Weights</span>
+                        </button>
                     </div>
                     <div class="crew-fit-grid" id="recommendedAgenciesGrid"></div>
                 </div>
@@ -387,6 +383,11 @@
                                 <i class="fas fa-sliders-h" aria-hidden="true"></i>
                                 <span>Filters</span>
                                 <span class="fz-filter-count" id="fzMatchFiltersCount" hidden>0</span>
+                            </button>
+                            <button type="button" class="fz-filter-toggle" data-action="customize-match-weights"
+                                title="Customize 6-factor rule-based matching weights">
+                                <i class="fas fa-balance-scale-right" aria-hidden="true"></i>
+                                <span>Match Weights</span>
                             </button>
                         </div>
                         <button type="button" class="btn-primary-sm" id="requestsCostCompareBtn"><i
@@ -1178,6 +1179,11 @@
                         </div>
                     </div>
                     <div class="jp-topbar-actions">
+                        <button type="button" id="matchedCustomizeWeightsBtn" class="jp-btn jp-btn-secondary"
+                            data-action="customize-match-weights" title="Customize 6-factor DSS matching weights">
+                            <i class="fas fa-sliders-h" aria-hidden="true"></i>
+                            <span>Match Weights</span>
+                        </button>
                         <button type="button" id="matchedFindMoreBtn" class="jp-btn jp-btn-secondary">
                             <i class="fas fa-search-plus" aria-hidden="true"></i>
                             <span>Find more</span>
@@ -1191,16 +1197,15 @@
             </div>
 
             <div class="jp-workspace ma-workspace">
-                <div class="jp-card" id="matchedJobSummaryCard">
-                    <div class="jp-card-header">
-                        <span class="jp-card-heading"><i class="fas fa-briefcase" aria-hidden="true"></i> Job
-                            summary</span>
+                <div class="jp-card ma-unified-card">
+                    <div class="ma-summary-band" id="matchedJobSummaryCard">
+                        <div class="ma-summary-band-head">
+                            <span class="ma-summary-band-title"><i class="fas fa-briefcase" aria-hidden="true"></i> Job summary</span>
+                        </div>
+                        <div class="ma-job-summary-grid" id="matchedJobSummaryGrid"></div>
                     </div>
-                    <div class="ma-job-summary-grid" id="matchedJobSummaryGrid"></div>
-                </div>
 
-                <div class="jp-card">
-                    <div class="jp-card-header">
+                    <div class="jp-card-header ma-agencies-header">
                         <span class="jp-card-heading" id="matchedAgenciesHeading">
                             <i class="fas fa-building" aria-hidden="true"></i> Top 5 Agencies
                         </span>
@@ -1298,14 +1303,35 @@
         </div>
     </div>
 
-    <div id="scaleDetailsModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="scaleDetailsTitle">
+    <div id="scaleDetailsModal" class="modal scale-screen-modal" role="dialog" aria-modal="true" aria-labelledby="scaleDetailsTitle">
         <div class="modal-content scale-sheet">
-            <button type="button" id="closeScaleDetailsBtn" class="sheet-close" aria-label="Close"><i
-                    class="fas fa-times"></i></button>
-            <p class="scale-kicker" id="scaleDetailsKicker">Details</p>
-            <h2 id="scaleDetailsTitle">Scales</h2>
-            <p class="scale-lead" id="scaleDetailsLead"></p>
-            <div id="scaleDetailsBody" class="scale-detail-list"></div>
+            <header class="scale-screen-topbar">
+                <div class="scale-screen-topbar-left">
+                    <button type="button" id="closeScaleDetailsBtn" class="scale-back-btn" aria-label="Back">
+                        <i class="fas fa-arrow-left" aria-hidden="true"></i>
+                        <span>Back</span>
+                    </button>
+                    <div class="scale-screen-title-wrap">
+                        <p class="scale-kicker" id="scaleDetailsKicker">Match breakdown</p>
+                        <h2 id="scaleDetailsTitle">Score details</h2>
+                    </div>
+                </div>
+                <div class="scale-screen-topbar-right">
+                    <span class="scale-overall-pill" id="scaleOverallPill" hidden></span>
+                    <button type="button" class="sheet-close" onclick="document.getElementById('closeScaleDetailsBtn')?.click()" aria-label="Close">
+                        <i class="fas fa-times" aria-hidden="true"></i>
+                    </button>
+                </div>
+            </header>
+            <div class="scale-screen-body">
+                <div class="scale-hero-banner">
+                    <p class="scale-lead" id="scaleDetailsLead"></p>
+                    <div class="scale-hero-track" id="scaleOverallTrack" hidden>
+                        <span class="scale-hero-fill" id="scaleOverallFill"></span>
+                    </div>
+                </div>
+                <div id="scaleDetailsBody" class="scale-detail-list"></div>
+            </div>
         </div>
     </div>
 

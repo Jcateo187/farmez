@@ -139,11 +139,26 @@ const server = http.createServer((req, res) => {
   });
 });
 
-server.listen(PORT, HOST, () => {
-  console.log(`\n  FarmEZ running at http://localhost:${PORT}/`);
-  console.log(`  Client:      http://localhost:${PORT}/client/login.html`);
-  console.log(`  Agency:      http://localhost:${PORT}/agency/login.html`);
-  console.log(`  Admin:       http://localhost:${PORT}/admin/login.html`);
-  console.log(`  Super Admin: http://localhost:${PORT}/super-admin/login.html`);
-  console.log(`  Design Sys:  http://localhost:${PORT}/tools/design-system.html\n`);
+let activePort = PORT;
+const explicitPort = Boolean(process.env.PORT);
+
+server.on('error', (err) => {
+  if (err && err.code === 'EADDRINUSE' && !explicitPort && activePort < PORT + 20) {
+    const busyPort = activePort;
+    activePort += 1;
+    console.warn(`  Port ${busyPort} is already in use — trying http://localhost:${activePort}/ ...`);
+    server.listen(activePort, HOST);
+    return;
+  }
+  console.error(`\n  Could not start FarmEZ on ${HOST}:${activePort} (${err.code || err.message}).\n`);
+  process.exit(1);
+});
+
+server.listen(activePort, HOST, () => {
+  console.log(`\n  FarmEZ running at http://localhost:${activePort}/`);
+  console.log(`  Client:      http://localhost:${activePort}/client/login.html`);
+  console.log(`  Agency:      http://localhost:${activePort}/agency/login.html`);
+  console.log(`  Admin:       http://localhost:${activePort}/admin/login.html`);
+  console.log(`  Super Admin: http://localhost:${activePort}/super-admin/login.html`);
+  console.log(`  Design Sys:  http://localhost:${activePort}/tools/design-system.html\n`);
 });

@@ -678,6 +678,35 @@ body[data-portal-role] .aw-qual-pill.is-active {
   gap: 16px;
   position: sticky;
   top: 84px;
+  max-height: calc(100vh - 102px);
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  padding-right: 4px;
+  padding-bottom: 12px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(74, 222, 128, 0.28) transparent;
+}
+
+.fz-elms-rail::-webkit-scrollbar {
+  width: 5px;
+}
+
+.fz-elms-rail::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.fz-elms-rail::-webkit-scrollbar-thumb {
+  background: rgba(74, 222, 128, 0.24);
+  border-radius: 999px;
+}
+
+.fz-elms-rail::-webkit-scrollbar-thumb:hover {
+  background: rgba(74, 222, 128, 0.48);
+}
+
+.fz-elms-rail > .fz-rail-card {
+  flex-shrink: 0;
 }
 
 @media (max-width: 1240px) {
@@ -686,6 +715,10 @@ body[data-portal-role] .aw-qual-pill.is-active {
   }
   .fz-elms-rail {
     position: static;
+    max-height: none;
+    overflow-y: visible;
+    padding-right: 0;
+    padding-bottom: 0;
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
   }

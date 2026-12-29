@@ -46,9 +46,32 @@ export function jaccardSkills(jobSkills, agencyTypes) {
 }
 
 
+function haversineKm(lat1, lon1, lat2, lon2) {
+  const a1 = Number(lat1); const o1 = Number(lon1);
+  const a2 = Number(lat2); const o2 = Number(lon2);
+  if (!Number.isFinite(a1) || !Number.isFinite(o1) || !Number.isFinite(a2) || !Number.isFinite(o2) || (!a1 && !o1) || (!a2 && !o2)) {
+    return Infinity;
+  }
+  const R = 6371;
+  const dLat = (a2 - a1) * Math.PI / 180;
+  const dLon = (o2 - o1) * Math.PI / 180;
+  const a = Math.sin(dLat / 2) ** 2 +
+    Math.cos(a1 * Math.PI / 180) * Math.cos(a2 * Math.PI / 180) *
+    Math.sin(dLon / 2) ** 2;
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+
 export function locationFitScore(job, agency) {
+  const dist = haversineKm(
+    job?.latitude ?? job?.lat,
+    job?.longitude ?? job?.lng,
+    agency?.latitude ?? agency?.lat,
+    agency?.longitude ?? agency?.lng
+  );
+  if (Number.isFinite(dist)) return Math.max(0, 1 - dist / 100);
   const jobLoc = String(job?.location || '').toLowerCase();
-  const area = String(agency?.serviceArea || '').toLowerCase();
+  const area = String(agency?.serviceArea || agency?.service_area || '').toLowerCase();
   if (!jobLoc || !area) return 0.5;
   const city = jobLoc.split(',')[0].trim();
   if (city && area.includes(city)) return 1;
@@ -59,14 +82,20 @@ export function locationFitScore(job, agency) {
 }
 
 
-export function rateFitScore(jobRate, agencyRate) {
+export function rateFitScore(jobRate, agencyRate, agencyMinRate, agencyMaxRate) {
   const jr = Number(jobRate) || 0;
-  const ar = Number(agencyRate) || 0;
-  if (!jr || !ar) return 0.5;
-  if (jr >= 450 && jr <= 500 && ar >= 450 && ar <= 500) {
-    const diff = Math.abs(jr - ar);
-    return Math.max(0, 1 - diff / 50);
+  if (!jr) return 0.5;
+  const min = Number(agencyMinRate) || 0;
+  const max = Number(agencyMaxRate) || 0;
+  if (min > 0 || max > 0) {
+    const low = min > 0 ? min : 0;
+    const high = max > 0 ? max : Infinity;
+    if (jr >= low && jr <= high) return 1;
+    const diff = jr < low ? low - jr : jr - high;
+    return Math.max(0, 1 - diff / Math.max(jr, 1));
   }
+  const ar = Number(agencyRate) || 0;
+  if (!ar) return 0.5;
   const diff = Math.abs(jr - ar);
   return Math.max(0, 1 - diff / Math.max(jr, 1));
 }
@@ -312,8 +341,8 @@ export function topWorkersHtml(job, workers) {
     </li>`;
   }).join('');
   return `<div class="top-workers-panel" style="margin-top:12px;">
-    <p style="font-size:13px;color:#0f4b2b;margin:0 0 6px;"><strong>Top ${list.length} workers closest to your requirements</strong> (rule-based)</p>
-    <ol style="margin:0;padding-left:18px;font-size:13px;color:#1c3a2b;">${rows}</ol>
+    <p style="font-size:13px;color:#86efac;margin:0 0 6px;"><strong>Top ${list.length} workers closest to your requirements</strong> (rule-based)</p>
+    <ol style="margin:0;padding-left:18px;font-size:13px;color:#dcefe5;">${rows}</ol>
   </div>`;
 }
 
@@ -336,7 +365,12 @@ export function scoreAgencyMatch(job, agency) {
   const skill = jaccardSkills(job?.skills || (job?.workType ? [job.workType] : []), agency?.jobTypes);
   const location = locationFitScore(job, agency);
   const capacity = capacityFitScore(job, agency);
-  const rate = rateFitScore(job?.hourlyRate, crewDailyRate(job, agency));
+  const rate = rateFitScore(
+    job?.hourlyRate,
+    crewDailyRate(job, agency),
+    agency?.rateMin ?? agency?.rate_min ?? agency?.dailyRateMin,
+    agency?.rateMax ?? agency?.rate_max ?? agency?.dailyRateMax
+  );
   const experience = experienceFitScore(job, agency);
   const rating = ratingFitScore(agency); // 15% of total when using defaults
   const total =
@@ -1004,5 +1038,5 @@ export function approvedAgenciesLine(job) {
   ].includes(f.flowStatus));
   if (!approved.length) return '';
   const names = approved.map((f) => `${f.agencyName} (${Flow ? Flow.getClientLabel(f.flowStatus) : 'Approved'})`).join(', ');
-  return `<p style="font-size:12px;color:#0f4b2b;margin-top:6px;"><strong>Approved for this job:</strong> ${escapeHtml(names)}</p>`;
+  return `<p style="font-size:12px;color:#86efac;margin-top:6px;"><strong>Approved for this job:</strong> ${escapeHtml(names)}</p>`;
 }

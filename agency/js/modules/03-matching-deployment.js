@@ -38,20 +38,36 @@ export function openScaleDetails(kicker, title, lead, cards) {
   const titleEl = document.getElementById('scaleDetailsTitle');
   const leadEl = document.getElementById('scaleDetailsLead');
   const body = document.getElementById('scaleDetailsBody');
+  const pillEl = document.getElementById('scaleOverallPill');
+  const trackEl = document.getElementById('scaleOverallTrack');
+  const fillEl = document.getElementById('scaleOverallFill');
   if (!modal || !body) return;
   if (kickerEl) kickerEl.textContent = kicker;
   if (titleEl) titleEl.textContent = title;
   if (leadEl) leadEl.textContent = lead;
-  body.innerHTML = (cards || []).map((card) => `
+  if (pillEl) pillEl.hidden = true;
+  if (trackEl && fillEl) trackEl.hidden = true;
+
+  body.innerHTML = (cards || []).map((card) => {
+    const pctMatch = String(card.value || '').match(/(\d{1,3})%/);
+    const pctVal = pctMatch ? Math.max(0, Math.min(100, Number(pctMatch[1]))) : null;
+    const toneClass = scaleLabelClass(card.label);
+    return `
     <article class="scale-detail-card">
       <div class="scale-detail-top">
         <h3>${escapeHtml(card.name)}</h3>
-        <span class="scale-detail-label ${scaleLabelClass(card.label)}">${escapeHtml(card.label)}</span>
+        <span class="scale-detail-label ${toneClass}">${escapeHtml(card.label)}</span>
       </div>
-      <p class="scale-detail-value">${escapeHtml(card.value)}</p>
+      <div class="scale-detail-score-row">
+        <p class="scale-detail-value">${escapeHtml(card.value)}</p>
+        ${card.meta ? `<span class="scale-detail-meta">${escapeHtml(card.meta)}</span>` : ''}
+      </div>
+      ${pctVal != null ? `<div class="scale-factor-track" aria-hidden="true"><span class="scale-factor-fill ${toneClass}" style="width:${pctVal}%"></span></div>` : ''}
       ${card.note ? `<p class="scale-detail-note">${escapeHtml(card.note)}</p>` : ''}
-    </article>`).join('');
+    </article>`;
+  }).join('');
   modal.style.display = 'flex';
+  document.getElementById('closeScaleDetailsBtn')?.focus?.();
 }
 
 

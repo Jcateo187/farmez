@@ -41,10 +41,10 @@
   const MATCH_STRONG = 75;
 
   /**
-   * REVIEW: Keep false so clients cannot change scoring weights.
-   * Platform defaults stay authoritative until this is approved.
+   * Clients can optionally customize matching priority weights (auto-normalized to 100%)
+   * or reset back to the platform's standardized defaults (30/20/15/10/10/15).
    */
-  const ALLOW_CLIENT_CUSTOM_WEIGHTS = false;
+  const ALLOW_CLIENT_CUSTOM_WEIGHTS = true;
 
   const STORAGE_KEY = 'farmez_client_match_weights';
 
@@ -68,6 +68,21 @@
       cleaned[key] = cleaned[key] / sum;
     });
     return cleaned;
+  }
+
+  function saveClientWeights(raw) {
+    const normalized = normalizeWeights(raw);
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(normalized));
+    } catch (e) { /* ignore quota */ }
+    return normalized;
+  }
+
+  function resetClientWeights() {
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+    } catch (e) { /* ignore */ }
+    return { ...DEFAULT_WEIGHTS };
   }
 
   function readClientWeightOverrides() {
@@ -113,6 +128,8 @@
     ALLOW_CLIENT_CUSTOM_WEIGHTS,
     STORAGE_KEY,
     normalizeWeights,
+    saveClientWeights,
+    resetClientWeights,
     getActiveWeights,
     weightPercent,
     weightsSummary,

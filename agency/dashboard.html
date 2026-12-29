@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+s<!DOCTYPE html>
 <html lang="en">
 
 <head>
@@ -27,11 +27,11 @@
     <link rel="stylesheet" href="../shared/css/dashboard-scale.css?v=20261207ds1">
     <link rel="stylesheet" href="../shared/css/post-job-page.css?v=20261202a">
     <link rel="stylesheet" href="../shared/css/dashboard-shell.css?v=20261207ds1">
-    <link rel="stylesheet" href="../shared/css/glass-theme.css?v=20261217ac">
-    <link rel="stylesheet" href="../shared/css/glass/01-overlays-modals.css?v=20261217ac">
-    <link rel="stylesheet" href="../shared/css/glass/02-forms-cards-views.css?v=20261217ac">
-    <link rel="stylesheet" href="../shared/css/glass/05-assigned-workers-crew.css?v=20261217ac">
-    <link rel="stylesheet" href="../shared/css/skeleton.css?v=20261217ac">
+    <link rel="stylesheet" href="../shared/css/glass-theme.css?v=20261230h">
+    <link rel="stylesheet" href="../shared/css/glass/01-overlays-modals.css?v=20261230h">
+    <link rel="stylesheet" href="../shared/css/glass/02-forms-cards-views.css?v=20261230h">
+    <link rel="stylesheet" href="../shared/css/glass/05-assigned-workers-crew.css?v=20261230h">
+    <link rel="stylesheet" href="../shared/css/skeleton.css?v=20261230h">
 </head>
 
 <body data-portal-role="agency">
@@ -1283,14 +1283,35 @@
         </div>
     </div>
 
-    <div id="scaleDetailsModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="scaleDetailsTitle">
+    <div id="scaleDetailsModal" class="modal scale-screen-modal" role="dialog" aria-modal="true" aria-labelledby="scaleDetailsTitle">
         <div class="modal-content scale-sheet">
-            <button type="button" id="closeScaleDetailsBtn" class="sheet-close" aria-label="Close"><i
-                    class="fas fa-times"></i></button>
-            <p class="scale-kicker" id="scaleDetailsKicker">Details</p>
-            <h2 id="scaleDetailsTitle">Job scales</h2>
-            <p class="scale-lead" id="scaleDetailsLead"></p>
-            <div id="scaleDetailsBody" class="scale-detail-list"></div>
+            <header class="scale-screen-topbar">
+                <div class="scale-screen-topbar-left">
+                    <button type="button" id="closeScaleDetailsBtn" class="scale-back-btn" aria-label="Back">
+                        <i class="fas fa-arrow-left" aria-hidden="true"></i>
+                        <span>Back</span>
+                    </button>
+                    <div class="scale-screen-title-wrap">
+                        <p class="scale-kicker" id="scaleDetailsKicker">Details</p>
+                        <h2 id="scaleDetailsTitle">Job scales</h2>
+                    </div>
+                </div>
+                <div class="scale-screen-topbar-right">
+                    <span class="scale-overall-pill" id="scaleOverallPill" hidden></span>
+                    <button type="button" class="sheet-close" onclick="document.getElementById('closeScaleDetailsBtn')?.click()" aria-label="Close">
+                        <i class="fas fa-times" aria-hidden="true"></i>
+                    </button>
+                </div>
+            </header>
+            <div class="scale-screen-body">
+                <div class="scale-hero-banner">
+                    <p class="scale-lead" id="scaleDetailsLead"></p>
+                    <div class="scale-hero-track" id="scaleOverallTrack" hidden>
+                        <span class="scale-hero-fill" id="scaleOverallFill"></span>
+                    </div>
+                </div>
+                <div id="scaleDetailsBody" class="scale-detail-list"></div>
+            </div>
         </div>
     </div>
 

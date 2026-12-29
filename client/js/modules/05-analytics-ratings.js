@@ -52,11 +52,11 @@ export function renderDashboardTrendChart() {
       datasets: [{
         label: 'Job requests',
         data: series.counts,
-        borderColor: '#1f7b3e',
-        backgroundColor: 'rgba(31,123,62,0.05)',
+        borderColor: '#1ed760',
+        backgroundColor: 'rgba(30,215,96,0.16)',
         fill: true,
         tension: 0.3,
-        pointBackgroundColor: '#1f7b3e',
+        pointBackgroundColor: '#1ed760',
       }],
     },
     options: {

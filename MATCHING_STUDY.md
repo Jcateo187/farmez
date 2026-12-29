@@ -117,19 +117,15 @@ Defined next to the weights:
 
 `matchGate` builds those labels. Nothing in the portal calls it. An agency under 50% is still listed and can still be selected. There is no cutoff that hides a low score.
 
-### The stored Firebase score can differ
+### Unified Client & Firebase Scoring
 
-`js/firebase-matching-engine.js` uses the **same six weights** and writes the top 20 agencies into `job_matches`. A score of 0 is still saved and sorted last. The request status becomes “Agencies Matched” when at least one agency is saved. The comment in that file says the UI highlights the top 3.
+`client/js/modules/02-matching.js` and `shared/js/services/firebase-matching-engine.js` now share the **same six-factor formulas** and default weights (`30 / 20 / 15 / 10 / 10 / 15`):
 
-The factor math is not identical to the client screen:
-
-- **Location** uses map distance. 0 km is 100% of that part. 100 km is 0%. Missing coordinates score 0.5.
-- **Rate** uses the agency listing min/max (or the agency’s own min/max). Inside the range is 1. Outside, the score falls by how far the job rate is from the range, divided by the job rate. A missing job rate, or an agency with no rate, scores 0.5.
-- **Experience** is always average years of the proposed crew divided by 10. It does not use the job’s minimum years.
-
-The agency dashboard reads those stored rows in `loadFirebaseAgencyMatches` and shows the **top 5** as “N% match.” A stored value of 1 or less is treated as a fraction and multiplied by 100.
-
-Because the location and rate formulas differ, the percent on the client card and the percent stored in Firebase can disagree for the same agency and job.
+- **Location (20%)** uses Haversine map distance (`0 km = 100%`, `100 km = 0%`) whenever both coordinates exist, and falls back to the same city / Negros text-matching rubric when coordinates are missing.
+- **Rate (10%)** uses the agency's `[min, max]` range (`1.0` inside range; `1 - diff / jobRate` outside) and falls back to single-rate deviation when only one rate is listed.
+- **Experience (10%)** checks the fraction of the proposed crew meeting `experienceYears` when a minimum is set, otherwise `averageYears / 10` capped at `1`.
+- **Agency ratings (15%)** uses real client ratings (`avgStars / 5`, `0` when unrated).
+- **Client customization:** Clients may optionally tune priority weights via the **Match Weights** control (`shared/js/core/farmez-matching-config.js`), which auto-normalizes all six factors to `100%` or resets to platform defaults.
 
 ---
 

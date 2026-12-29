@@ -62,10 +62,22 @@ function skillScore(requestSkills, agencyJobTypes) {
   return intersection / union;
 }
 
-function locationScore(lat1, lon1, lat2, lon2, maxKm = 100) {
+function textLocationScore(jobLocation, agencyArea) {
+  const jobLoc = String(jobLocation || '').toLowerCase().trim();
+  const area = String(agencyArea || '').toLowerCase().trim();
+  if (!jobLoc || !area) return 0.5;
+  const city = jobLoc.split(',')[0].trim();
+  if (city && area.includes(city)) return 1;
+  if (jobLoc.includes('negros') && area.includes('negros')) return 0.75;
+  const tokens = jobLoc.split(/[\s,]+/).filter((t) => t.length > 3);
+  if (tokens.some((t) => area.includes(t))) return 0.55;
+  return 0.2;
+}
+
+function locationScore(lat1, lon1, lat2, lon2, jobLocation, agencyArea, maxKm = 100) {
   const dist = haversineKm(lat1, lon1, lat2, lon2);
-  if (dist === Infinity) return 0.5;
-  return Math.max(0, 1 - (dist / maxKm));
+  if (Number.isFinite(dist)) return Math.max(0, 1 - (dist / maxKm));
+  return textLocationScore(jobLocation, agencyArea);
 }
 
 function capacityScore(availableWorkers, workersNeeded) {
@@ -103,6 +115,11 @@ function experienceScore(workers, request) {
     .slice()
     .sort((a, b) => (Number(b.experience ?? b.years_experience) || 0) - (Number(a.experience ?? a.years_experience) || 0))
     .slice(0, needed);
+  const wanted = Number(request?.experience_years ?? request?.experienceYears) || 0;
+  if (wanted > 0) {
+    const met = team.filter((w) => (Number(w.experience ?? w.years_experience) || 0) >= wanted).length;
+    return met / team.length;
+  }
   const average = team.reduce((sum, worker) => sum + (Number(worker.experience ?? worker.years_experience) || 0), 0) / team.length;
   return Math.min(1, average / 10);
 }
@@ -129,7 +146,14 @@ function ratingScore(agency) {
 
 function computeScore(request, agency, agencyWorkerCount, agencyListings, weights = DEFAULT_WEIGHTS, workers = []) {
   const sScore = skillScore(request.skills, agency.job_types || agency.jobTypes);
-  const lScore = locationScore(request.latitude, request.longitude, agency.latitude, agency.longitude);
+  const lScore = locationScore(
+    request.latitude,
+    request.longitude,
+    agency.latitude,
+    agency.longitude,
+    request.location || request.city,
+    agency.service_area || agency.serviceArea || agency.location
+  );
   const roster = (workers && workers.length) ? workers : (Array.isArray(agency?.crew) ? agency.crew : []);
   const qualified = roster.length ? qualifiedWorkers(roster, request).length : agencyWorkerCount;
   const cScore = capacityScore(qualified, request.workers_needed || request.workersNeeded);

@@ -1259,19 +1259,79 @@ export function renderAnalytics() {
   set('anCompletedTotalSub', delta(kpis.completed, prevKpis.completed));
   set('anWorkersHiredSub', 'Sum of workers assigned on requests in this range');
 
+  // Compute live workforce attendance & worker performance rankings from confirmed daily logs (Objective 3)
+  const Flow = flowApi();
+  const clientInfo = getClientInfo();
+  const clientFlows = Flow && typeof Flow.getFlowsForClient === 'function'
+    ? Flow.getFlowsForClient(clientInfo.id, clientInfo.name)
+    : [];
+  let attPresent = 0; let attLate = 0; let attAbsent = 0; let confirmedShifts = 0;
+  const workerPerfMap = new Map();
+  clientFlows.forEach((f) => {
+    const tracks = workersForFlow(f);
+    tracks.forEach((t) => {
+      const wid = String(t.id || t.workerId || t.name || '');
+      if (!wid) return;
+      const rec = workerPerfMap.get(wid) || {
+        name: t.name || wid,
+        agency: f.agencyName || 'Agency',
+        present: 0,
+        late: 0,
+        absent: 0,
+        confirmed: 0,
+        progressSum: 0,
+        jobs: 0,
+      };
+      rec.jobs += 1;
+      rec.progressSum += Number(t.progress) || 0;
+      const logs = Array.isArray(t.dailyLog) ? t.dailyLog : [];
+      logs.forEach((d) => {
+        const mark = String(d?.attendance || '').toLowerCase();
+        if (mark === 'present') { attPresent += 1; rec.present += 1; }
+        else if (mark === 'late') { attLate += 1; rec.late += 1; }
+        else if (mark === 'absent') { attAbsent += 1; rec.absent += 1; }
+        if (mark !== 'absent' && d?.clockIn && d?.clockOut) {
+          confirmedShifts += 1;
+          rec.confirmed += 1;
+        }
+      });
+      workerPerfMap.set(wid, rec);
+    });
+  });
+  const totalMarked = attPresent + attLate + attAbsent;
+  const reliabilityPct = totalMarked ? Math.round(((attPresent + attLate) / totalMarked) * 100) : 0;
+  const topWorkers = [...workerPerfMap.values()]
+    .map((w) => {
+      const marked = w.present + w.late + w.absent;
+      const attRate = marked ? Math.round(((w.present + w.late) / marked) * 100) : 0;
+      const avgProg = w.jobs ? Math.round(w.progressSum / w.jobs) : 0;
+      return { ...w, attRate, avgProg, score: w.confirmed * 20 + attRate + avgProg };
+    })
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 5);
+
   const breakdownEl = document.getElementById('anStatusBreakdown');
   if (breakdownEl) {
-    breakdownEl.innerHTML = Object.entries(statusBreakdown).length
+    const statusRows = Object.entries(statusBreakdown).length
       ? Object.entries(statusBreakdown).map(([k, v]) =>
         `<div class="an-breakdown-row"><span>${escapeHtml(k)}</span><strong>${v}</strong></div>`).join('')
       : '<p class="empty-note">No job data yet.</p>';
+    const rankingRows = topWorkers.length
+      ? `<div style="margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,0.09);">
+          <div style="font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:#86efac;margin-bottom:8px;">Top Worker Performance Rankings</div>
+          ${topWorkers.map((w, idx) => `<div class="an-breakdown-row">
+            <span>#${idx + 1} ${escapeHtml(w.name)} <small style="opacity:0.7;">· ${escapeHtml(w.agency)}</small></span>
+            <strong>${w.confirmed} shift${w.confirmed === 1 ? '' : 's'} · ${w.attRate}% att · ${w.avgProg}%</strong>
+          </div>`).join('')}
+        </div>`
+      : '';
+    breakdownEl.innerHTML = statusRows + rankingRows;
   }
 
   const insights = [];
   if (!jobs.length) {
     insights.push('No job postings fall in this period — post a request or widen the date range.');
   } else {
-    const fillRate = kpis.workersHired && jobs.reduce((sum, j) => sum + (Number(j.workersNeeded) || 0), 0);
     const needed = jobs.reduce((sum, j) => sum + (Number(j.workersNeeded) || 0), 0);
     insights.push(`${kpis.total} job posting(s) in range: ${kpis.active} active, ${kpis.completed} completed.`);
     if (needed) {
@@ -1282,19 +1342,26 @@ export function renderAnalytics() {
     if (topAgency && topAgency !== '—') insights.push(`Most selected agency in this range is ${topAgency}.`);
     if (estCost) insights.push(`Estimated labor cost for ranged postings is ₱${estCost.toLocaleString('en-PH')} (workers × daily rate × days).`);
   }
-  insights.push('Worker rankings, attendance rates, and harvest performance are tracked on the agency side from worker daily logs — not on this client job dashboard.');
+  if (totalMarked > 0 || confirmedShifts > 0) {
+    insights.push(`Field attendance & reliability: ${confirmedShifts} confirmed shift(s) (Clock In + Out), ${attPresent} Present, ${attLate} Late, ${attAbsent} Absent (${reliabilityPct}% attendance rate).`);
+    if (topWorkers[0]) {
+      insights.push(`Top-ranked worker on your farms: ${topWorkers[0].name} (${topWorkers[0].agency}) — ${topWorkers[0].confirmed} confirmed shift(s), ${topWorkers[0].avgProg}% Track Progress.`);
+    }
+  } else {
+    insights.push('Confirm worker Clock In & Clock Out on Assigned Workers to populate live attendance reliability and worker performance rankings.');
+  }
   const insightList = document.getElementById('anInsightList');
   if (insightList) {
     insightList.innerHTML = insights.map((line) => `<li>${escapeHtml(line)}</li>`).join('');
   }
   const coverage = document.getElementById('anDataCoverageNote');
   if (coverage) {
-    coverage.textContent = `Data coverage: ${kpis.total} ranged postings · ${Object.keys(statusBreakdown).length} status groups · ${Object.keys(skillCount).length} service tags.`;
+    coverage.textContent = `Data coverage: ${kpis.total} postings · ${workerPerfMap.size} tracked worker(s) · ${confirmedShifts} confirmed shift(s) · ${Object.keys(skillCount).length} service tags.`;
   }
 
   const byService = buildJobsByServiceSeries(jobs);
   const overTime = buildRequestsOverTimeSeries(jobs, 6);
-  const palette = ['#0f4b2b', '#1f7b3e', '#3d9a5c', '#6fbf86', '#a8d7b8', '#d7eee0', '#eef6f1', '#6f9a7c'];
+  const palette = ['#1ed760', '#2dd4bf', '#38bdf8', '#fbbf24', '#a78bfa', '#fb7185', '#4ade80', '#94a3b8'];
 
   renderOrUpdateChart('jobsByService', 'anJobsByServiceChart', {
     type: 'doughnut',
@@ -1302,7 +1369,7 @@ export function renderAnalytics() {
       labels: byService.labels.length ? byService.labels : ['No data'],
       datasets: [{
         data: byService.counts.length ? byService.counts : [1],
-        backgroundColor: byService.counts.length ? palette.slice(0, byService.counts.length) : ['#e5e7eb'],
+        backgroundColor: byService.counts.length ? palette.slice(0, byService.counts.length) : ['rgba(255,255,255,0.14)'],
         borderWidth: 0,
       }],
     },
@@ -1310,7 +1377,7 @@ export function renderAnalytics() {
       responsive: true,
       maintainAspectRatio: false,
       plugins: {
-        legend: { position: 'bottom', labels: { boxWidth: 12, color: '#3d5246', font: { size: 11 } } },
+        legend: { position: 'bottom', labels: { boxWidth: 12, color: '#cde7da', font: { size: 11 } } },
       },
     },
   });
@@ -1322,11 +1389,11 @@ export function renderAnalytics() {
       datasets: [{
         label: 'Requests posted',
         data: overTime.counts,
-        borderColor: '#1f7b3e',
-        backgroundColor: 'rgba(31,123,62,0.08)',
+        borderColor: '#1ed760',
+        backgroundColor: 'rgba(30,215,96,0.16)',
         fill: true,
         tension: 0.35,
-        pointBackgroundColor: '#1f7b3e',
+        pointBackgroundColor: '#1ed760',
       }],
     },
     options: {

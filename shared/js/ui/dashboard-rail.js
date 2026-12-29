@@ -154,6 +154,41 @@
         setTodoLoading(todoBox, skel ? skel.panelRingHtml('Syncing tasks…', true) : '');
       } else {
         const items = [];
+        let pendingWalkin = [];
+        try {
+          if (typeof global.FarmEZClientWalkin?.pending === 'function') {
+            pendingWalkin = global.FarmEZClientWalkin.pending() || [];
+          } else {
+            const Flow = global.JobRequestFlow;
+            const u = JSON.parse(localStorage.getItem('farmez_user') || '{}');
+            if (Flow && Flow.FLOW && typeof Flow.getFlowsForClient === 'function') {
+              const F = Flow.FLOW;
+              const wait = [F.AGENCY_APPROVED, F.OFFER_CONFIRMED, F.WORKERS_CONFIRMED, F.CONTRACT_PENDING, F.REVISION_REQUESTED];
+              pendingWalkin = Flow.getFlowsForClient(u.id || null, u.name || u.fullName || '').filter((f) => (
+                wait.includes(f.flowStatus) && !f.contract?.fileName
+              ));
+            }
+          }
+        } catch (e) { /* ignore */ }
+        if (pendingWalkin.length > 0) {
+          const latest = pendingWalkin[0];
+          items.push({
+            icon: 'fa-file-signature',
+            variant: 'action-required',
+            badge: 'Action Required',
+            title: pendingWalkin.length === 1
+              ? 'Walk-in contract signing'
+              : `${pendingWalkin.length} contracts need signing`,
+            sub: `${latest.agencyName || 'Agency'} · ${latest.jobTitle || 'View contract details'}`,
+            onClick: () => {
+              if (typeof global.FarmEZClientWalkin?.open === 'function') {
+                global.FarmEZClientWalkin.open();
+              } else {
+                clickNav('[data-tab="contracts"] a');
+              }
+            },
+          });
+        }
         if (active > 0) {
           items.push({
             icon: 'fa-briefcase',
@@ -349,7 +384,7 @@
   }
 
   function renderActionItems(container, items) {
-    const sig = 'items:' + items.map((i) => `${i.icon}|${i.title}|${i.sub}`).join('||');
+    const sig = 'items:' + items.map((i) => `${i.variant || ''}|${i.badge || ''}|${i.icon}|${i.title}|${i.sub}`).join('||');
     if (sig === lastTodoSig) return;
     const isFirstReveal = !todoLoadedOnce;
     lastTodoSig = sig;
@@ -361,10 +396,15 @@
     items.forEach((item) => {
       const row = document.createElement('button');
       row.type = 'button';
-      row.className = 'fz-rail-item';
+      row.className = item.variant === 'action-required'
+        ? 'fz-rail-item is-action-required'
+        : 'fz-rail-item';
       row.style.width = '100%';
       row.style.textAlign = 'left';
-      row.innerHTML = `<i class="fas ${item.icon}" aria-hidden="true"></i><div><strong>${escapeHtml(item.title)}</strong><span>${escapeHtml(item.sub)}</span></div>`;
+      const badgeHtml = item.badge
+        ? `<span class="fz-rail-action-badge"><span class="fz-rail-action-dot" aria-hidden="true"></span>${escapeHtml(item.badge)}</span>`
+        : '';
+      row.innerHTML = `<i class="fas ${item.icon}" aria-hidden="true"></i><div>${badgeHtml}<strong>${escapeHtml(item.title)}</strong><span>${escapeHtml(item.sub)}</span></div>`;
       if (typeof item.onClick === 'function') row.addEventListener('click', item.onClick);
       list.appendChild(row);
     });
