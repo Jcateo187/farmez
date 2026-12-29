@@ -265,11 +265,15 @@ if (window.FarmEZLaborTypes) {
         if (registerBtn) registerBtn.addEventListener('click', handleAgencyRegister);
         if (registrationForm) registrationForm.addEventListener('submit', handleAgencyRegister);
 
-        // Login link redirects to login.html
+        // Login link switches right column in-place when split layout is active
         const loginLink = document.getElementById('loginLink');
         if (loginLink) {
             loginLink.addEventListener('click', (e) => {
                 e.preventDefault();
+                if (window.FarmEZAuthSplit && typeof window.FarmEZAuthSplit.setMode === 'function') {
+                    window.FarmEZAuthSplit.setMode('login', { focus: true });
+                    return;
+                }
                 window.location.href = 'login.html';
             });
         }

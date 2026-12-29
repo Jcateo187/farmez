@@ -1,6 +1,7 @@
 /**
  * Extracted controller for client/login.html
  */
+(function () {
 FarmEZSession.noteEnded();
 
 function canAutoResumeClient() {
@@ -30,8 +31,9 @@ const clientEmail = document.getElementById('clientEmail');
     const clientPassword = document.getElementById('clientPassword');
     const loginBtn = document.getElementById('loginBtn');
     const loginForm = document.getElementById('loginForm');
-    const emailError = document.getElementById('emailError');
-    const passwordError = document.getElementById('passwordError');
+    if (!loginForm || !clientEmail || !clientPassword) return;
+    const emailError = document.getElementById('loginEmailError') || document.getElementById('emailError');
+    const passwordError = document.getElementById('loginPasswordError') || document.getElementById('passwordError');
     const createAccountLink = document.getElementById('createAccountLink');
     const forgotPasswordLink = document.getElementById('forgotPasswordLink');
 
@@ -72,49 +74,63 @@ const clientEmail = document.getElementById('clientEmail');
         loginBtn.innerHTML = '<i class="fas fa-spinner fa-pulse"></i> Verifying...';
         loginBtn.disabled = true;
 
-        farmezAPI.login(clientEmail.value.trim(), clientPassword.value, 'client')
+        const selectedRole = (window.FarmEZAuthSplit && typeof window.FarmEZAuthSplit.getRole === 'function')
+            ? window.FarmEZAuthSplit.getRole()
+            : 'client';
+        farmezAPI.login(clientEmail.value.trim(), clientPassword.value, selectedRole)
         .then(data => {
-            if (data.success && data.user && data.user.role === 'agency') {
+            const resolvedRole = (data && data.user && data.user.role) || (data && data.role) || '';
+            if (data.success && data.user && resolvedRole === 'agency') {
                 persistAgencySession(data.user, clientEmail.value.trim());
+                try { sessionStorage.setItem('farmez_just_logged_in_agency', '1'); } catch (e) {}
                 const dest = typeof getAgencyDashboardUrl === 'function'
                   ? getAgencyDashboardUrl(data.user.status, data.user.is_verified)
                   : '../agency/dashboard.html';
-                showToast('This email is an agency account. Opening the agency portal...');
+                showToast('Login successful! Opening the agency portal...');
                 window.location.replace(dest);
-            } else if (data.success && data.user && data.user.role === 'client') {
+            } else if (data.success && data.user && resolvedRole === 'client') {
                 persistClientSession(data.user, clientEmail.value.trim());
                 try { sessionStorage.setItem('farmez_just_logged_in_client', '1'); } catch (e) {}
                 const dest = typeof getClientDashboardUrl === 'function'
                   ? getClientDashboardUrl(data.user.status, data.user.is_verified)
                   : 'pending.html';
-                showToast(dest.indexOf('Verified') !== -1
+                showToast(dest.indexOf('dashboard') !== -1
                   ? 'Login successful! Opening your client portal...'
                   : 'Login successful! Your account is pending admin verification...');
                 window.location.replace(dest);
             } else {
                 showToast(data.message || 'Invalid email or password.', true);
                 loginBtn.disabled = false;
-                loginBtn.innerHTML = 'SIGN IN TO PORTAL <i class="fas fa-arrow-right"></i>';
+                loginBtn.innerHTML = 'Sign In <i class="fas fa-arrow-right"></i>';
             }
         })
         .catch((err) => {
             const msg = (err && err.message) ? err.message : 'Login failed. Please try again.';
             showToast(msg, true);
             loginBtn.disabled = false;
-            loginBtn.innerHTML = 'SIGN IN TO PORTAL <i class="fas fa-arrow-right"></i>';
+            loginBtn.innerHTML = 'Sign In <i class="fas fa-arrow-right"></i>';
         });
     });
 
-    createAccountLink.addEventListener('click', (e) => {
-        e.preventDefault();
-        window.location.href = 'register.html';
-    });
+    if (createAccountLink) {
+        createAccountLink.addEventListener('click', (e) => {
+            e.preventDefault();
+            if (window.FarmEZAuthSplit && typeof window.FarmEZAuthSplit.setMode === 'function') {
+                window.FarmEZAuthSplit.setMode('register', { focus: true });
+                return;
+            }
+            window.location.href = 'register.html';
+        });
+    }
 
-    forgotPasswordLink.addEventListener('click', (e) => {
-        e.preventDefault();
-        const email = clientEmail.value.trim();
-        window.location.href = 'forgot-password.html' + (email ? `?email=${encodeURIComponent(email)}` : '');
-    });
+    if (forgotPasswordLink) {
+        forgotPasswordLink.addEventListener('click', (e) => {
+            e.preventDefault();
+            const email = clientEmail.value.trim();
+            window.location.href = 'forgot-password.html' + (email ? `?email=${encodeURIComponent(email)}` : '');
+        });
+    }
 
-    clientEmail.addEventListener('input', () => emailError.classList.remove('show'));
-    clientPassword.addEventListener('input', () => passwordError.classList.remove('show'));
+    clientEmail.addEventListener('input', () => emailError?.classList.remove('show'));
+    clientPassword.addEventListener('input', () => passwordError?.classList.remove('show'));
+})();

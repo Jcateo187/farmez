@@ -2,62 +2,238 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
     <link rel="icon" type="image/svg+xml" href="../images/brand/farmez-favicon.svg">
-    <!-- CSP removed for Firebase compatibility -->
-    <title>FarmEZ | Agency Login</title>
+    <title>FarmEZ | Agency Sign In</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="../auth/css/auth-portal.css?v=20261028bc">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="../auth/css/auth-portal.css?v=20261230r">
+    <link rel="stylesheet" href="css/register.css?v=20261230r">
 </head>
-<body class="auth-portal auth-scroll">
+<body class="auth-portal auth-scroll auth-split-page">
 
 <header class="reg-home-header">
-    <a href="../index.html" class="brand" aria-label="FarmEZ home">
+    <a href="../index.html" class="brand" aria-label="Back to FarmEZ home">
         <div class="brand-icon"><i class="fas fa-leaf"></i></div>
         <div class="brand-name">Farm<span>EZ</span></div>
     </a>
 </header>
 
-<div class="auth-shell">
-    <div class="auth-card">
-        <div class="auth-title">Agency Login</div>
-        <div class="auth-sub">Enter your credentials to access the labor management dashboard</div>
-
-        <form id="loginForm">
-            <div class="form-group">
-                <label><i class="fas fa-envelope"></i> Agency Email Address</label>
-                <input type="email" id="agencyEmail" placeholder="name@agency.com" autocomplete="username">
-                <div class="error-msg" id="emailError">Please enter a valid email address</div>
+<main class="auth-split-shell" data-auth-role="agency" data-default-mode="login">
+    <div class="auth-unified-card">
+        <!-- Left Column (65%): Persistent About FarmEZ Carousel -->
+        <section class="auth-about-col" aria-label="About FarmEZ">
+            <div class="auth-about-top">
+                <a href="../index.html" class="auth-back-icon-btn" aria-label="Back to FarmEZ Home" title="Back to Home">
+                    <i class="fas fa-arrow-left" aria-hidden="true"></i>
+                </a>
             </div>
-            <div class="form-group">
-                <label><i class="fas fa-lock"></i> Password</label>
-                <input type="password" id="agencyPassword" placeholder="Enter your password" autocomplete="current-password">
-                <div class="error-msg" id="passwordError">Please enter your password</div>
-            </div>
-            <div class="options-row" style="justify-content:flex-end;">
-                <a href="#" class="forgot-link" id="forgotPasswordLink">Forgot Password?</a>
-            </div>
-            <button type="submit" class="auth-btn" id="loginBtn">
-                Sign In to Portal <i class="fas fa-arrow-right"></i>
-            </button>
-        </form>
 
-        <div class="register-link">
-            <p>NEW TO FARMEZ?</p>
-            <a href="#" id="registerAgencyLink">Register Your Agency <i class="fas fa-arrow-right"></i></a>
-        </div>
+            <div class="auth-carousel" data-auth-carousel>
+                <div class="auth-carousel-stage">
+                    <article class="auth-slide is-active" aria-hidden="false">
+                        <div class="auth-slide-visual">
+                            <img src="../images/hero-verdant-glass.jpg" alt="FarmEZ Agency Workforce">
+                        </div>
+                        <h1 class="auth-about-title">Deploy skilled crews with <span>clarity and speed.</span></h1>
+                        <p class="auth-about-desc">Receive matched client labor requests, manage worker pools, and coordinate multi-farm deployments.</p>
+                    </article>
+                    <article class="auth-slide" aria-hidden="true">
+                        <div class="auth-slide-visual">
+                            <span class="auth-slide-glyph"><i class="fas fa-users" aria-hidden="true"></i></span>
+                        </div>
+                        <h2 class="auth-about-title">Top-10 rule-based <span>worker recommendations.</span></h2>
+                        <p class="auth-about-desc">Surface your strongest workers per job while keeping final deployment selection in your hands.</p>
+                    </article>
+                    <article class="auth-slide" aria-hidden="true">
+                        <div class="auth-slide-visual">
+                            <span class="auth-slide-glyph"><i class="fas fa-file-signature" aria-hidden="true"></i></span>
+                        </div>
+                        <h2 class="auth-about-title">Digital contract vault &amp; <span>live attendance.</span></h2>
+                        <p class="auth-about-desc">Upload signed agreements, monitor deployed headcount, and review client-confirmed daily attendance.</p>
+                    </article>
+                </div>
 
-        <div class="security-footer">
-            <i class="fas fa-shield-alt"></i> Authorized access only. All activity is logged and monitored.
-        </div>
+                <div class="auth-carousel-controls">
+                    <div class="auth-carousel-dots" role="tablist" aria-label="Highlights">
+                        <button type="button" class="auth-dot is-active" role="tab" aria-selected="true" aria-label="Slide 1"></button>
+                        <button type="button" class="auth-dot" role="tab" aria-selected="false" aria-label="Slide 2"></button>
+                        <button type="button" class="auth-dot" role="tab" aria-selected="false" aria-label="Slide 3"></button>
+                    </div>
+                    <div class="auth-carousel-arrows">
+                        <button type="button" class="auth-arrow-btn" data-carousel-prev aria-label="Previous slide"><i class="fas fa-chevron-left" aria-hidden="true"></i></button>
+                        <button type="button" class="auth-arrow-btn" data-carousel-next aria-label="Next slide"><i class="fas fa-chevron-right" aria-hidden="true"></i></button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Right Column (45%): In-Place Register / Log In Form -->
+        <section class="auth-form-col" aria-label="Account Access">
+            <div class="auth-form-topbar">
+                <div class="auth-role-toggle" role="group" aria-label="Switch portal role">
+                    <button type="button" class="auth-role-btn" aria-pressed="false" data-role-switch="client">Client</button>
+                    <button type="button" class="auth-role-btn is-active" aria-pressed="true" data-role-switch="agency">Agency</button>
+                </div>
+            </div>
+
+            <!-- Pane 1: Agency Registration -->
+            <div id="authPaneRegister" class="auth-form-pane" data-auth-pane="register" hidden>
+                <ol class="reg-progress" id="regStepper" aria-label="Registration steps">
+                    <li class="is-current" data-reg-step="1"><span class="reg-progress-num">1</span><span class="reg-progress-name">Details</span></li>
+                    <li data-reg-step="2"><span class="reg-progress-num">2</span><span class="reg-progress-name">Verify</span></li>
+                    <li data-reg-step="3"><span class="reg-progress-num">3</span><span class="reg-progress-name">Documents</span></li>
+                </ol>
+
+                <form id="registrationForm">
+                    <div id="regStep1" class="reg-step reg-step-info reg-step-active">
+                        <div class="form-group">
+                            <label><i class="fas fa-building"></i> Agency Name</label>
+                            <input type="text" id="agencyName" placeholder="e.g., Negros Harvest Pro">
+                            <div class="error-msg" id="nameError">Please enter agency name</div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label><i class="fas fa-phone-alt"></i> Contact</label>
+                                <div class="phone-input">
+                                    <span>+63</span>
+                                    <input type="tel" id="contactNumber" placeholder="9123456789" maxlength="10">
+                                </div>
+                                <div class="error-msg" id="phoneError">Enter valid 10-digit number</div>
+                            </div>
+                            <div class="form-group">
+                                <label><i class="fas fa-envelope"></i> Email</label>
+                                <input type="email" id="email" placeholder="admin@agency.com">
+                                <div class="error-msg" id="emailError">Enter valid email</div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label><i class="fas fa-lock"></i> Password</label>
+                            <input type="password" id="password" placeholder="Min. 6 characters">
+                            <div class="error-msg" id="passwordError">Password must be at least 6 characters</div>
+                        </div>
+
+                        <div class="form-group" style="margin-bottom: 18px;">
+                            <label><i class="fas fa-map"></i> Office Location</label>
+                            <p id="exactLocationLabel" style="font-size: 12px; color: #86efac; margin-bottom: 8px;">Pin your office on the map or use GPS.</p>
+                            <input type="hidden" id="exactLocation" value="">
+                            <button type="button" id="gpsBtn" class="btn btn-secondary" style="margin-bottom: 8px; width: auto; padding: 7px 14px; font-size: 12.5px;">
+                                <i class="fas fa-crosshairs"></i> Use GPS
+                            </button>
+                            <div id="map" style="height: 220px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.14); z-index: 1;"></div>
+                            <input type="hidden" id="latitude">
+                            <input type="hidden" id="longitude">
+                            <div class="error-msg" id="mapError">Please pin your location on the map</div>
+                        </div>
+
+                        <div class="form-group">
+                            <label><i class="fas fa-tasks"></i> Job Types Supported</label>
+                            <div class="job-types" id="agencyJobTypes"></div>
+                            <div class="error-msg" id="jobError">Please select at least one job type</div>
+                        </div>
+
+                        <button type="button" class="register-btn" id="continueBtn">
+                            Continue <i class="fas fa-arrow-right"></i>
+                        </button>
+                    </div>
+
+                    <div id="regStepOtp" class="reg-step reg-step-otp" hidden>
+                        <div class="otp-status-badge otp-pending" id="otpStatusBadge">OTP Pending</div>
+                        <div class="form-group">
+                            <label><i class="fas fa-shield-alt"></i> Verification code</label>
+                            <input type="text" id="otpInput" class="otp-input" inputmode="numeric" autocomplete="one-time-code" placeholder="6-digit code">
+                            <div class="error-msg" id="otpError">That code does not match the FarmEZ email.</div>
+                        </div>
+                        <button type="button" class="register-btn" id="verifyOtpBtn">
+                            <i class="fas fa-check-circle"></i> Verify code
+                        </button>
+                        <div class="otp-actions">
+                            <button type="button" class="otp-btn-link" id="resendOtpBtn">Resend email</button>
+                            <span id="otpCountdown"></span>
+                        </div>
+                        <button type="button" class="btn btn-secondary otp-back-btn" id="otpBackBtn">
+                            <i class="fas fa-arrow-left"></i> Back
+                        </button>
+                    </div>
+
+                    <div id="regStep2" class="reg-step reg-step-docs" hidden>
+                        <div class="otp-verified-banner" id="otpVerifiedBanner">
+                            <i class="fas fa-check-circle"></i> Email verified
+                        </div>
+
+                        <div class="doc-section">
+                            <div class="doc-title">REQUIRED DOCUMENTATION</div>
+                            <div class="form-group upload-wrapper">
+                                <div class="field-label"><i class="fas fa-id-card"></i> Business Permit</div>
+                                <div class="upload-area" id="uploadIdArea">
+                                    <input type="file" id="idUpload" accept="image/*,.pdf,.png,.jpg,.jpeg,.webp,application/pdf">
+                                    <div class="upload-content">
+                                        <i class="fas fa-cloud-upload-alt"></i>
+                                        <p>Upload permit (PDF or JPG · max 5MB)</p>
+                                        <div class="file-name" id="idFileName">No file chosen</div>
+                                    </div>
+                                </div>
+                                <div class="error-msg" id="idError">Please upload the business permit</div>
+                            </div>
+                        </div>
+
+                        <div class="checkbox-group terms-checkbox">
+                            <input type="checkbox" id="termsCheckbox">
+                            <label for="termsCheckbox">I agree to the <a href="#" id="termsLink" class="terms-link">Terms and Agreement</a>.</label>
+                        </div>
+                        <div class="error-msg" id="termsError" style="margin-bottom: 12px;">You must agree to the Terms and Agreement</div>
+
+                        <button type="button" class="register-btn" id="registerBtn" disabled>
+                            <i class="fas fa-user-check"></i> Register Agency
+                        </button>
+                    </div>
+                </form>
+
+                <div class="auth-bottom-switch">
+                    Already have an account?<button type="button" id="loginLink" data-auth-goto="login">Log in</button>
+                </div>
+            </div>
+
+            <!-- Pane 2: Agency Sign In -->
+            <div id="authPaneLogin" class="auth-form-pane is-active" data-auth-pane="login">
+                <div class="auth-pane-head">
+                    <h2>Welcome back</h2>
+                    <p>Sign in to manage client requests and crews.</p>
+                </div>
+
+                <form id="loginForm">
+                    <div class="form-group">
+                        <label><i class="fas fa-envelope"></i> Agency Email</label>
+                        <input type="email" id="agencyEmail" placeholder="name@agency.com" autocomplete="username">
+                        <div class="error-msg" id="loginEmailError">Please enter a valid email address</div>
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-lock"></i> Password</label>
+                        <input type="password" id="agencyPassword" placeholder="Enter your password" autocomplete="current-password">
+                        <div class="error-msg" id="loginPasswordError">Please enter your password</div>
+                    </div>
+                    <div class="options-row" style="justify-content:flex-end;">
+                        <a href="#" class="forgot-link" id="forgotPasswordLink">Forgot Password?</a>
+                    </div>
+                    <button type="submit" class="auth-btn" id="loginBtn">
+                        Sign In <i class="fas fa-arrow-right"></i>
+                    </button>
+                </form>
+
+                <div class="auth-bottom-switch">
+                    Don't have an account?<button type="button" id="registerAgencyLink" data-auth-goto="register">Register</button>
+                </div>
+            </div>
+        </section>
     </div>
+</main>
 
-    <a href="../index.html" class="back-link"><i class="fas fa-arrow-left"></i> Back to FarmEZ Home</a>
-</div>
-    <script src="../shared/js/main.js?v=20261217p" data-app-page="agency-login"></script>
+<script src="../shared/js/main.js?v=20261230r" data-app-page="agency-login"></script>
 </body>
 </html>

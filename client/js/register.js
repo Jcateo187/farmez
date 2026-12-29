@@ -267,12 +267,18 @@
         }
     });
 
-    // Back to Login button
+    // Back to Login button (switches right column in-place when split layout is active)
     const backBtn = document.getElementById('backToLogin');
-    backBtn.addEventListener('click', (e) => {
-        e.preventDefault();
-        window.location.href = 'login.html';
-    });
+    if (backBtn) {
+        backBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            if (window.FarmEZAuthSplit && typeof window.FarmEZAuthSplit.setMode === 'function') {
+                window.FarmEZAuthSplit.setMode('login', { focus: true });
+                return;
+            }
+            window.location.href = 'login.html';
+        });
+    }
     // Social sign-up handlers (removed)
 
     // Real-time validation cleanup

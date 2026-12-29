@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none">
+  <defs>
+    <linearGradient id="fg4" x1="10" y1="8" x2="38" y2="40" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#e2f7ec"/>
+      <stop offset="100%" stop-color="#4ade80"/>
+    </linearGradient>
+  </defs>
+  <!-- Sculpted minimalist verified agency shield -->
+  <path d="M24 9L36 13.8V23.2C36 30.8 30.8 36.8 24 39.5C17.2 36.8 12 30.8 12 23.2V13.8L24 9Z" stroke="url(#fg4)" stroke-width="2" stroke-linejoin="round" fill="rgba(74,222,128,0.1)"/>
+  <path d="M18.8 24.2L22.3 27.7L29.6 20.4" stroke="#bbf7d0" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

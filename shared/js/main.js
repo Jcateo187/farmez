@@ -13,7 +13,7 @@
 (function (global) {
   'use strict';
 
-  const APP_VERSION = '20261217s';
+  const APP_VERSION = '20261230s';
   const ROLE_DIRS = /^\/?(?:.*\/)?(client|agency|admin|super-admin|auth|landing|tools)\/[^/]*$/i;
 
   /* ------------------------------------------------------------------------
@@ -158,13 +158,18 @@
       ...BUNDLES.firebaseBridge,
       'auth/js/session-guard.js',
       'auth/js/account-status.js',
+      ...BUNDLES.authOtpEmail,
+      'auth/js/auth-split-switcher.js',
       'client/js/login.js',
+      'client/js/register.js',
     ],
     'client-register': [
       ...BUNDLES.firebaseBridge,
       'auth/js/session-guard.js',
       'auth/js/account-status.js',
       ...BUNDLES.authOtpEmail,
+      'auth/js/auth-split-switcher.js',
+      'client/js/login.js',
       'client/js/register.js',
     ],
     'client-pending': [
@@ -198,7 +203,13 @@
       ...BUNDLES.firebaseBridge,
       'auth/js/session-guard.js',
       'auth/js/account-status.js',
+      'shared/js/core/farmez-labor-types.js',
+      ...BUNDLES.authOtpEmail,
+      'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js',
+      'shared/js/core/farmez-place-map.js',
+      'auth/js/auth-split-switcher.js',
       'agency/js/login.js',
+      'agency/js/register.js',
     ],
     'agency-register': [
       ...BUNDLES.firebaseBridge,
@@ -208,6 +219,8 @@
       ...BUNDLES.authOtpEmail,
       'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js',
       'shared/js/core/farmez-place-map.js',
+      'auth/js/auth-split-switcher.js',
+      'agency/js/login.js',
       'agency/js/register.js',
     ],
     'agency-pending': [

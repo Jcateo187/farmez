@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none">
+  <defs>
+    <linearGradient id="fg1" x1="8" y1="8" x2="40" y2="40" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#d8f8e4"/>
+      <stop offset="100%" stop-color="#34d399"/>
+    </linearGradient>
+  </defs>
+  <!-- Minimalist architectural farmer hat (salakot / wide brim) + subtle collar -->
+  <path d="M9 22.5C13.5 19.5 19 18 24 18C29 18 34.5 19.5 39 22.5" stroke="url(#fg1)" stroke-width="2" stroke-linecap="round"/>
+  <path d="M15 20.2C16.2 14.5 19.6 11.5 24 11.5C28.4 11.5 31.8 14.5 33 20.2" stroke="url(#fg1)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="rgba(52,211,153,0.12)"/>
+  <circle cx="24" cy="26.5" r="4.2" stroke="url(#fg1)" stroke-width="1.9"/>
+  <path d="M14.5 37.5C16.2 33.4 19.8 31.5 24 31.5C28.2 31.5 31.8 33.4 33.5 37.5" stroke="url(#fg1)" stroke-width="2" stroke-linecap="round"/>
+</svg>

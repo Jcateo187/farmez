@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none">
+  <defs>
+    <linearGradient id="fg3" x1="8" y1="8" x2="40" y2="40" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#e6fcf0"/>
+      <stop offset="100%" stop-color="#1ed760"/>
+    </linearGradient>
+  </defs>
+  <!-- Precision 6-factor DSS match rings & cardinal ticks -->
+  <circle cx="24" cy="24" r="14" stroke="url(#fg3)" stroke-width="1.9" fill="rgba(30,215,96,0.08)"/>
+  <circle cx="24" cy="24" r="8" stroke="url(#fg3)" stroke-width="1.7" stroke-dasharray="3 3"/>
+  <circle cx="24" cy="24" r="2.8" fill="#86efac"/>
+  <path d="M24 6.5V10.5M24 37.5V41.5M6.5 24H10.5M37.5 24H41.5" stroke="url(#fg3)" stroke-width="1.9" stroke-linecap="round"/>
+</svg>

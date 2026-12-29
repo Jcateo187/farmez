@@ -17,7 +17,7 @@
     <link rel="stylesheet" href="shared/css/tokens.css?v=20261207ds2">
     <link rel="stylesheet" href="shared/css/components.css?v=20261207ds2">
     <link rel="stylesheet" href="landing/css/landing.css?v=20261217w">
-    <link rel="stylesheet" href="shared/css/glass/04-landing-glass.css?v=20261217w">
+    <link rel="stylesheet" href="shared/css/glass/04-landing-glass.css?v=20261230p">
 </head>
 
 <body class="landing-glass">
@@ -40,6 +40,13 @@
     </header>
 
     <section class="hero">
+        <!-- Living Volumetric Light (Strictly Right-Side 45deg Shaft + Ground Caustic) -->
+        <div class="hero-light-fx" aria-hidden="true">
+            <span class="hero-light-beam beam-a"></span>
+            <span class="hero-light-beam beam-b"></span>
+            <span class="hero-light-caustic"></span>
+            <span class="hero-light-ground"></span>
+        </div>
         <div class="wrap">
             <div class="hero-copy">
                 <h1>Farm labor,<span class="hero-accent">connected.</span></h1>
@@ -54,6 +61,74 @@
                     </span>
                     <span>Explore how a job moves</span>
                 </a>
+            </div>
+
+            <!-- Right-Side Interactive 3D Floating Glass Icon Orbs -->
+            <div class="hero-3d-stage" id="hero3dStage" aria-label="Interactive FarmEZ feature icons">
+                <div class="hero-3d-orb" data-float-idx="0">
+                    <button type="button" class="hero-3d-btn" aria-label="Farm Owners — click for details">
+                        <span class="hero-3d-shine" aria-hidden="true"></span>
+                        <img src="images/icons/float-farmer.svg" alt="" width="34" height="34">
+                    </button>
+                    <div class="hero-3d-popover" role="tooltip">
+                        <span class="hero-3d-tag">Farm Owners</span>
+                        <strong>Hire verified farm crews</strong>
+                        <p>Post multi-farm labor requests with dates, daily rates, and worker counts—matched transparently to trusted agencies.</p>
+                        <a href="client/register.html" class="hero-3d-cta">Register as Client <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+                    </div>
+                </div>
+
+                <div class="hero-3d-orb" data-float-idx="1">
+                    <button type="button" class="hero-3d-btn" aria-label="Farm Jobs — click for details">
+                        <span class="hero-3d-shine" aria-hidden="true"></span>
+                        <img src="images/icons/float-jobs.svg" alt="" width="34" height="34">
+                    </button>
+                    <div class="hero-3d-popover" role="tooltip">
+                        <span class="hero-3d-tag">Farm Jobs</span>
+                        <strong>Multi-site labor postings</strong>
+                        <p>Organize harvesting, planting, weeding, and hauling jobs across separate farm locations under a single request.</p>
+                        <a href="#work" class="hero-3d-cta">Explore farm work <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+                    </div>
+                </div>
+
+                <div class="hero-3d-orb" data-float-idx="2">
+                    <button type="button" class="hero-3d-btn" aria-label="Rule-Based Matching — click for details">
+                        <span class="hero-3d-shine" aria-hidden="true"></span>
+                        <img src="images/icons/float-match.svg" alt="" width="34" height="34">
+                    </button>
+                    <div class="hero-3d-popover" role="tooltip">
+                        <span class="hero-3d-tag">6-Factor DSS</span>
+                        <strong>Rule-based agency matching</strong>
+                        <p>Scores agencies by skills, proximity, crew capacity, daily rate, experience, and ratings—with customizable client weights.</p>
+                        <a href="#how" class="hero-3d-cta">See how matching works <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+                    </div>
+                </div>
+
+                <div class="hero-3d-orb" data-float-idx="3">
+                    <button type="button" class="hero-3d-btn" aria-label="Verified Agencies — click for details">
+                        <span class="hero-3d-shine" aria-hidden="true"></span>
+                        <img src="images/icons/float-agency.svg" alt="" width="34" height="34">
+                    </button>
+                    <div class="hero-3d-popover" role="tooltip">
+                        <span class="hero-3d-tag">Verified Agencies</span>
+                        <strong>Vetted Negros labor network</strong>
+                        <p>Every agency is verified with business permits and office locations before deploying crews or uploading signed contracts.</p>
+                        <a href="agency/register.html" class="hero-3d-cta">Register as Agency <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+                    </div>
+                </div>
+
+                <div class="hero-3d-orb" data-float-idx="4">
+                    <button type="button" class="hero-3d-btn" aria-label="Harvest & Attendance — click for details">
+                        <span class="hero-3d-shine" aria-hidden="true"></span>
+                        <img src="images/icons/float-harvest.svg" alt="" width="34" height="34">
+                    </button>
+                    <div class="hero-3d-popover" role="tooltip">
+                        <span class="hero-3d-tag">Live Operations</span>
+                        <strong>Attendance-driven progress</strong>
+                        <p>Confirmed daily clock-in and clock-out logs automatically advance farm progress and power descriptive analytics.</p>
+                        <a href="#roles" class="hero-3d-cta">View platform roles <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+                    </div>
+                </div>
             </div>
 
             <div class="hero-meta-bar">

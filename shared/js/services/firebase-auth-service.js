@@ -603,9 +603,11 @@ async function login(email, password, preferredRole) {
     admins: "admins",
   };
 
-  const rolesToCheck = preferredRole
-    ? [roleMap[preferredRole] || preferredRole]
-    : ["agencies", "clients", "workers", "admins"];
+  const preferredCol = preferredRole ? (roleMap[preferredRole] || preferredRole) : null;
+  const allCols = ["clients", "agencies", "workers", "admins"];
+  const rolesToCheck = preferredCol
+    ? [preferredCol, ...allCols.filter((c) => c !== preferredCol)]
+    : allCols;
 
   let cred;
   try {
@@ -629,11 +631,12 @@ async function login(email, password, preferredRole) {
     const snap = await getDoc(doc(db, col, uid));
     if (!snap.exists()) continue;
     const data = snap.data();
-    const role = data.role || col.replace(/s$/, "");
+    const role = data.role || (col === "agencies" ? "agency" : col.replace(/s$/, ""));
     await stripStoredPasswords(col, uid, data);
     await issueAuthToken(cred.user);
-    saveSession(role, { id: uid, ...data });
-    return { success: true, role, user: { id: uid, ...data } };
+    const userRecord = { id: uid, ...data, role };
+    saveSession(role, userRecord);
+    return { success: true, role, user: userRecord };
   }
 
   throw new Error(
